@@ -1,7 +1,7 @@
 # LEVEL 2 - Explorer
 
 
-**Latest: Round 11.** [Read the current round at this level](../round11.md#user-content-reading-level-2). The Round 4 foundation below is retained for context.
+**Latest: Round 12.** [Read the current round at this level](../round12.md#user-content-reading-level-2). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨2.md)
 
@@ -99,7 +99,7 @@ A source-row ID identifies a contract; a cluster ID identifies an apartment; the
 [Round 10 at this level](../round10.md#user-content-reading-level-2) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#user-content-reading-level-2)
 
 
-## Latest Round 11
+## Round 11 record
 
 Validate finite nonempty vectors of equal length before computing error. A missing radius leaves interval measures unmeasured; insufficient residuals still return None.
 
@@ -110,3 +110,18 @@ Validate finite nonempty vectors of equal length before computing error. A missi
 | Residuals | Finite nonnegative vector | Fixed rank or `None` |
 
 [Round 11 at this level](../round11.md#user-content-reading-level-2) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-2) · [Round 11 source](../../../11차/)
+
+
+## Latest Round 12
+
+Pass the exact hashed bytes to the CSV validator. Require a timezone on acquisition timestamps. Compare the research-code file inventory and hashes across execution boundaries.
+
+| Connection | Check | Evidence |
+|---|---|---|
+| Raw file to table | NUL, headers, rows and cell counts | Raw SHA-256 and preserved string IDs |
+| Acquisition to provenance | Explicit timezone | Not historical truth certification |
+| Code to execution | Module and parser hashes | Failed state if changed |
+
+[Round 12 at this level](../round12.md#user-content-reading-level-2) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-2) · [Round 12 source](../../../12차/)
+
+Source-number validation checks both Decimal finiteness and the converted float.

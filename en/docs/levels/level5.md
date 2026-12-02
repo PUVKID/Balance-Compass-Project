@@ -1,7 +1,7 @@
 # LEVEL 5 - Expert
 
 
-**Latest: Round 11.** [Read the current round at this level](../round11.md#user-content-reading-level-5). The Round 4 foundation below is retained for context.
+**Latest: Round 12.** [Read the current round at this level](../round12.md#user-content-reading-level-5). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨5.md)
 
@@ -100,7 +100,7 @@ BallTree outputs were compared with direct haversine atan2 arithmetic. This esta
 [Round 10 at this level](../round10.md#user-content-reading-level-5) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#user-content-reading-level-5)
 
 
-## Latest Round 11
+## Round 11 record
 
 Input validation prevents ambiguous arrays from producing misleading scores. It establishes no real predictive performance, historical availability, surveyed location accuracy, representative population or hypothesis support.
 
@@ -111,3 +111,18 @@ Input validation prevents ambiguous arrays from producing misleading scores. It 
 | Unchanged stop record | No real-data training | Completed large experiment |
 
 [Round 11 at this level](../round11.md#user-content-reading-level-5) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-5) · [Round 11 source](../../../11차/)
+
+
+## Latest Round 12
+
+Strict parsing and code-file consistency do not establish empirical validity. The fixed splits and hypothesis computations were reviewed against the current specification; temporal shift, selection bias and historical vintages remain limitations.
+
+| Evidence | Established scope | Not established |
+|---|---|---|
+| Strict CSV | Structure of the consumed bytes | Truth of reported contracts |
+| Code inventory | File bytes at observed boundaries | Full environment, loaded objects or temporary changes reverted |
+| 200 controlled tests | Regression and failure behavior | Real performance, location truth or absolute absence of defects |
+
+[Round 12 at this level](../round12.md#user-content-reading-level-5) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-5) · [Round 12 source](../../../12차/)
+
+A finite Decimal can overflow the float range. Rejecting that boundary does not establish statistical validity or source truth.

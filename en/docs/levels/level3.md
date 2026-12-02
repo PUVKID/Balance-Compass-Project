@@ -1,7 +1,7 @@
 # LEVEL 3 - Practitioner
 
 
-**Latest: Round 11.** [Read the current round at this level](../round11.md#user-content-reading-level-3). The Round 4 foundation below is retained for context.
+**Latest: Round 12.** [Read the current round at this level](../round12.md#user-content-reading-level-3). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨3.md)
 
@@ -100,7 +100,7 @@ With Python 3.12, fixed dependencies and the Rust parser, run python -B -X utf8 
 [Round 10 at this level](../round10.md#user-content-reading-level-3) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#user-content-reading-level-3)
 
 
-## Latest Round 11
+## Round 11 record
 
 Use Python 3.12 and fixed dependencies. Build the local Rust parser with `scripts/build_rust.ps1`, then run `python -B -X utf8 -m unittest discover -s tests -v`. The original suite contains 184 tests; four added regression methods bring the current verified total to **188 tests**. Real-data training remains stopped.
 
@@ -112,3 +112,18 @@ Use Python 3.12 and fixed dependencies. Build the local Rust parser with `script
 | Rust dependency | `scripts/build_rust.ps1` | Build current source explicitly |
 
 [Round 11 at this level](../round11.md#user-content-reading-level-3) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-3) · [Round 11 source](../../../11차/)
+
+
+## Latest Round 12
+
+Use Python 3.12 and fixed dependencies. Build the parser with scripts/build_rust.ps1, then run python -B -X utf8 -m unittest discover -s tests -v. All 200 tests passed. Real-data training remains stopped.
+
+| Check | Location | Observation |
+|---|---|---|
+| Six raw-input methods | test_raw_input_boundaries_v12.py | UTF-8/CP949, IDs and bytes preserved |
+| Four code-guard methods | test_execution_code_guard_v12.py | Controlled mutations cannot complete |
+| Full suite | unittest discover | 200 passed; no real training |
+
+[Round 12 at this level](../round12.md#user-content-reading-level-3) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-3) · [Round 12 source](../../../12차/)
+
+Two source-number regressions cover overflow rejection and valid formatted, integer, empty and large finite values.

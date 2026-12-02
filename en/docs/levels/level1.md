@@ -1,7 +1,7 @@
 # LEVEL 1 - Beginner
 
 
-**Latest: Round 11.** [Read the current round at this level](../round11.md#user-content-reading-level-1). The Round 4 foundation below is retained for context.
+**Latest: Round 12.** [Read the current round at this level](../round12.md#user-content-reading-level-1). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨1.md)
 
@@ -98,7 +98,7 @@ Repeated table-row labels do not mean the apartments are the same. The fix preve
 [Round 10 at this level](../round10.md#user-content-reading-level-1) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#user-content-reading-level-1)
 
 
-## Latest Round 11
+## Round 11 record
 
 Two actual values require two corresponding predictions. Wrong shapes and missing values must not become performance scores.
 
@@ -109,3 +109,18 @@ Two actual values require two corresponding predictions. Wrong shapes and missin
 | Negative radius | Invalid interval | Reject the calculation |
 
 [Round 11 at this level](../round11.md#user-content-reading-level-1) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-1) · [Round 11 source](../../../11차/)
+
+
+## Latest Round 12
+
+A loose parser can truncate a value or skip a row even when the file hash is correct. Raw contracts now use the same strict CSV contract as stored results.
+
+| Case | Meaning | Behavior |
+|---|---|---|
+| NUL in an amount | Displayed value differs from raw cell | Reject before calculation |
+| Duplicate header or blank row | Ambiguous structure | Reject instead of automatic repair |
+| Code changes during execution | Methods could be mixed | Do not report completion |
+
+[Round 12 at this level](../round12.md#user-content-reading-level-1) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-1) · [Round 12 source](../../../12차/)
+
+Source numbers are also rejected if conversion would produce infinity.

@@ -1,7 +1,7 @@
 # LEVEL 4 - Advanced
 
 
-**Latest: Round 11.** [Read the current round at this level](../round11.md#user-content-reading-level-4). The Round 4 foundation below is retained for context.
+**Latest: Round 12.** [Read the current round at this level](../round12.md#user-content-reading-level-4). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨4.md)
 
@@ -100,7 +100,7 @@ station_features resets the internal row index and restores the original index a
 [Round 10 at this level](../round10.md#user-content-reading-level-4) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#user-content-reading-level-4)
 
 
-## Latest Round 11
+## Round 11 record
 
 `metrics` uses `_real_array` to reject complex values before conversion and `_validated_alpha` to require a finite real scalar between 0 and 1. It then validates vector dimensions, matching shapes and finite values before subtraction. `conformal_radius` requires a residual vector. `errstate` and finite-output checks reject arithmetic overflow.
 
@@ -111,3 +111,18 @@ station_features resets the internal row index and restores the original index a
 | Arithmetic | Catch overflow/invalid/divide | No in-place input mutation |
 
 [Round 11 at this level](../round11.md#user-content-reading-level-4) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-4) · [Round 11 source](../../../11차/)
+
+
+## Latest Round 12
+
+read_manifest reuses input_contracts.strict_csv. The engine and runner share runtime.research_code_snapshot, avoiding a guard that only checks engine.py while other research modules change.
+
+| Module | Responsibility | Failure behavior |
+|---|---|---|
+| engine | Raw-byte validation and pre-publication code check | ValueError; staged output cleaned |
+| runtime | Relative-path SHA-256 inventory | Detect additions, deletions and modifications |
+| experiment_runner | Checks after each execution stage | Failed state; stop ownership preserved |
+
+[Round 12 at this level](../round12.md#user-content-reading-level-4) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-4) · [Round 12 source](../../../12차/)
+
+national_sources.number checks math.isfinite after float conversion and preserves its integer path.
