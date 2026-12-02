@@ -60,13 +60,14 @@ Source-number validation checks both Decimal finiteness and the converted float.
 
 ### Separate input errors from execution failures
 
-Use Python 3.12 and fixed dependencies. Build the parser with scripts/build_rust.ps1, then run python -B -X utf8 -m unittest discover -s tests -v. All 200 tests passed. Real-data training remains stopped.
+Use Python 3.12 and fixed dependencies. Build the parser with `scripts/build_rust.ps1`, then run `python -B -X utf8 -m unittest discover -s tests -v`. All 200 tests passed. Real-data training remains stopped.
 
 | Check | Location | Observation |
 |---|---|---|
-| Six raw-input methods | test_raw_input_boundaries_v12.py | UTF-8/CP949, IDs and bytes preserved |
-| Four code-guard methods | test_execution_code_guard_v12.py | Controlled mutations cannot complete |
-| Full suite | unittest discover | 200 passed; no real training |
+| Six raw-input methods | `test_raw_input_boundaries_v12.py` | UTF-8/CP949, IDs and bytes preserved |
+| Four code-guard methods | `test_execution_code_guard_v12.py` | Controlled mutations cannot complete |
+| Two source-number methods | `test_source_numeric_limits_v12.py` | Reject float overflow; preserve valid values |
+| Full suite | `unittest discover` | 200 passed; no real training |
 
 [English project guide](levels/level3.md) · [한국어 같은 수준](../../12차/docs/차수설명.md#user-content-reading-level-3) · [Previous round at this level](round11.md#user-content-reading-level-3)
 
@@ -79,18 +80,18 @@ Two source-number regressions cover overflow rejection and valid formatted, inte
 
 ### Share validation across execution paths
 
-read_manifest reuses input_contracts.strict_csv. The engine and runner share runtime.research_code_snapshot, avoiding a guard that only checks engine.py while other research modules change.
+`read_manifest` reuses `input_contracts.strict_csv`. The engine and runner share `runtime.research_code_snapshot`, avoiding a guard that only checks engine.py while other research modules change.
 
 | Module | Responsibility | Failure behavior |
 |---|---|---|
-| engine | Raw-byte validation and pre-publication code check | ValueError; staged output cleaned |
+| engine | Raw-byte validation and pre-publication code check | `ValueError`; staged output cleaned |
 | runtime | Relative-path SHA-256 inventory | Detect additions, deletions and modifications |
 | experiment_runner | Checks after each execution stage | Failed state; stop ownership preserved |
 
 [English project guide](levels/level4.md) · [한국어 같은 수준](../../12차/docs/차수설명.md#user-content-reading-level-4) · [Previous round at this level](round11.md#user-content-reading-level-4)
 
 
-national_sources.number checks math.isfinite after float conversion and preserves its integer path.
+`national_sources.number` checks `math.isfinite` after float conversion and preserves its integer path.
 
 <a id="reading-level-5"></a>
 
@@ -111,3 +112,28 @@ Strict parsing and code-file consistency do not establish empirical validity. Th
 A finite Decimal can overflow the float range. Rejecting that boundary does not establish statistical validity or source truth.
 
 The first 200-test run terminated during plotting with Windows native code -1073741819. The unchanged-code rerun with diagnostic faulthandler passed; the cause is not established and no native-crash repair is claimed. Original logs are retained privately for independent review.
+
+
+## Observed verification runs
+
+| Date | Observer and scope | Result |
+|---|---|---|
+| 2026-12-02 | Original implementation, full controlled suite | **200 passed**, 20.785 seconds, exit 0 |
+| 2026-12-02 | Original independent verifier, separate full controlled suite | **200 passed**, 20.511 seconds, exit 0 |
+| 2026-12-02 | First implementation attempt, plotting path | Windows native exit `-1073741819` (`0xC0000005`); incomplete run |
+
+The successful diagnostic rerun and independent run did not reproduce that native exit. **Its cause remains unresolved; no native-crash fix is claimed.** These are technical checks using controlled or synthetic inputs, not real-data acquisition, training or measured predictive performance. The later Markdown-only formatting repair reuses these observations; it is not another full-suite execution.
+
+
+<a id="h5-readable"></a>
+
+## H5 absolute-error comparison
+
+The absolute-value bars are displayed inside one formula cell. The formula is unchanged from the [original hypothesis specification](../../12차/docs/논문_가설과_수식.md).
+
+<table>
+<thead><tr><th>Hypothesis</th><th>Effect size</th><th>Unit and meaning</th></tr></thead>
+<tbody><tr><td>H5</td><td>θ₅=mean_i∈서울(|yᵢ−ŷᵢˢ,held|−|yᵢ−ŷᵢˢ,seen|)&gt;0</td><td>KRW. Mean paired difference in the selected pipelines’ absolute errors on the same Seoul test contracts: held-out region minus ordinary run.</td></tr></tbody>
+</table>
+
+The selected models can differ after excluding Seoul from training, selection and calibration. This is a pipeline-shift diagnostic, not a causal effect of holding the model fixed. Without both runs, H5 remains unmeasured.

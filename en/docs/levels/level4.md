@@ -115,14 +115,14 @@ station_features resets the internal row index and restores the original index a
 
 ## Latest Round 12
 
-read_manifest reuses input_contracts.strict_csv. The engine and runner share runtime.research_code_snapshot, avoiding a guard that only checks engine.py while other research modules change.
+`read_manifest` reuses `input_contracts.strict_csv`. The engine and runner share `runtime.research_code_snapshot`, avoiding a guard that only checks engine.py while other research modules change.
 
 | Module | Responsibility | Failure behavior |
 |---|---|---|
-| engine | Raw-byte validation and pre-publication code check | ValueError; staged output cleaned |
+| engine | Raw-byte validation and pre-publication code check | `ValueError`; staged output cleaned |
 | runtime | Relative-path SHA-256 inventory | Detect additions, deletions and modifications |
 | experiment_runner | Checks after each execution stage | Failed state; stop ownership preserved |
 
 [Round 12 at this level](../round12.md#user-content-reading-level-4) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-4) · [Round 12 source](../../../12차/)
 
-national_sources.number checks math.isfinite after float conversion and preserves its integer path.
+`national_sources.number` checks `math.isfinite` after float conversion and preserves its integer path.

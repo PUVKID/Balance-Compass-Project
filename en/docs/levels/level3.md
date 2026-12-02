@@ -116,13 +116,14 @@ Use Python 3.12 and fixed dependencies. Build the local Rust parser with `script
 
 ## Latest Round 12
 
-Use Python 3.12 and fixed dependencies. Build the parser with scripts/build_rust.ps1, then run python -B -X utf8 -m unittest discover -s tests -v. All 200 tests passed. Real-data training remains stopped.
+Use Python 3.12 and fixed dependencies. Build the parser with `scripts/build_rust.ps1`, then run `python -B -X utf8 -m unittest discover -s tests -v`. All 200 tests passed. Real-data training remains stopped.
 
 | Check | Location | Observation |
 |---|---|---|
-| Six raw-input methods | test_raw_input_boundaries_v12.py | UTF-8/CP949, IDs and bytes preserved |
-| Four code-guard methods | test_execution_code_guard_v12.py | Controlled mutations cannot complete |
-| Full suite | unittest discover | 200 passed; no real training |
+| Six raw-input methods | `test_raw_input_boundaries_v12.py` | UTF-8/CP949, IDs and bytes preserved |
+| Four code-guard methods | `test_execution_code_guard_v12.py` | Controlled mutations cannot complete |
+| Two source-number methods | `test_source_numeric_limits_v12.py` | Reject float overflow; preserve valid values |
+| Full suite | `unittest discover` | 200 passed; no real training |
 
 [Round 12 at this level](../round12.md#user-content-reading-level-3) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-3) · [Round 12 source](../../../12차/)
 
