@@ -1,7 +1,7 @@
 # LEVEL 2 - Explorer
 
 
-**Latest: Round 10.** [Read the current round at this level](../round10.md#user-content-reading-level-2). The Round 4 foundation below is retained for context.
+**Latest: Round 11.** [Read the current round at this level](../round11.md#user-content-reading-level-2). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨2.md)
 
@@ -86,7 +86,7 @@ Start with ordinary calibration contracts and remove Seoul. The remaining source
 [Round 9 at this level](../round9.md#user-content-reading-level-2) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#user-content-reading-level-2)
 
 
-## Latest Round 10
+## Round 10 record
 
 A source-row ID identifies a contract; a cluster ID identifies an apartment; the DataFrame index is only a row label. String keys 01 and 1 remain distinct. Numeric 1 is not silently converted into string 1 for matching.
 
@@ -97,3 +97,16 @@ A source-row ID identifies a contract; a cluster ID identifies an apartment; the
 | Feature to output | Value, source and missingness columns | Reject any existing-column collision |
 
 [Round 10 at this level](../round10.md#user-content-reading-level-2) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#user-content-reading-level-2)
+
+
+## Latest Round 11
+
+Validate finite nonempty vectors of equal length before computing error. A missing radius leaves interval measures unmeasured; insufficient residuals still return None.
+
+| Input | Requirement | Output |
+|---|---|---|
+| Actuals/predictions | Equal one-dimensional vectors | MAE/RMSE |
+| Radius | None or finite nonnegative scalar | Missing interval or interval metrics |
+| Residuals | Finite nonnegative vector | Fixed rank or None |
+
+[Round 11 at this level](../round11.md#user-content-reading-level-2) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-2) · [Round 11 source](../../../11차/)

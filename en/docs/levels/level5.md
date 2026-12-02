@@ -1,7 +1,7 @@
 # LEVEL 5 - Expert
 
 
-**Latest: Round 10.** [Read the current round at this level](../round10.md#user-content-reading-level-5). The Round 4 foundation below is retained for context.
+**Latest: Round 11.** [Read the current round at this level](../round11.md#user-content-reading-level-5). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨5.md)
 
@@ -87,7 +87,7 @@ This change strengthens H5 input traceability; it does not change the estimand, 
 [Round 9 at this level](../round9.md#user-content-reading-level-5) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#user-content-reading-level-5)
 
 
-## Latest Round 10
+## Round 10 record
 
 BallTree outputs were compared with direct haversine atan2 arithmetic. This establishes consistency for the supplied coordinates, not surveyed location accuracy, historical facility operation, walking distance or nationwide completeness. The eight hypotheses, fifteen evaluations, fixed splits and scientific thresholds remain unchanged.
 
@@ -98,3 +98,16 @@ BallTree outputs were compared with direct haversine atan2 arithmetic. This esta
 | 178 regression tests | Technical contracts and prior behavior | Real performance, hypothesis support or absolute absence of defects |
 
 [Round 10 at this level](../round10.md#user-content-reading-level-5) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#user-content-reading-level-5)
+
+
+## Latest Round 11
+
+Input validation prevents ambiguous arrays from producing misleading scores. It establishes no real predictive performance, historical availability, surveyed location accuracy, representative population or hypothesis support.
+
+| Evidence | Established scope | Not established |
+|---|---|---|
+| 184 tests and direct arithmetic | Consistency for valid supplied inputs | Real prediction performance |
+| ValueError boundaries | Invalid scoring inputs rejected | Absolute absence of defects |
+| Unchanged stop record | No real-data training | Completed large experiment |
+
+[Round 11 at this level](../round11.md#user-content-reading-level-5) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-5) · [Round 11 source](../../../11차/)

@@ -1,7 +1,7 @@
 # LEVEL 4 - Advanced
 
 
-**Latest: Round 10.** [Read the current round at this level](../round10.md#user-content-reading-level-4). The Round 4 foundation below is retained for context.
+**Latest: Round 11.** [Read the current round at this level](../round11.md#user-content-reading-level-4). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨4.md)
 
@@ -87,7 +87,7 @@ combine_results validates both saved JSON summaries against returned summaries b
 [Round 9 at this level](../round9.md#user-content-reading-level-4) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#user-content-reading-level-4)
 
 
-## Latest Round 10
+## Round 10 record
 
 station_features resets the internal row index and restores the original index at return, including the all-missing-coordinate branch. validate_observations and join_features require string identifiers. Before writing output, join_features checks all three generated column names for every feature.
 
@@ -98,3 +98,16 @@ station_features resets the internal row index and restores the original index a
 | join_features | Feature, __record and __missing column set | Reject collisions before assignment |
 
 [Round 10 at this level](../round10.md#user-content-reading-level-4) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#user-content-reading-level-4)
+
+
+## Latest Round 11
+
+metrics validates vector dimensions, matching shapes and finite values before subtraction. conformal_radius requires a residual vector. errstate and finite-output checks reject arithmetic overflow.
+
+| Stage | Repair | Preserved behavior |
+|---|---|---|
+| metrics entry | Shape, nonempty and finite checks | Original valid formulas |
+| conformal_radius | One-dimensional residuals | Empty residuals return None |
+| Arithmetic | Catch overflow/invalid/divide | No in-place input mutation |
+
+[Round 11 at this level](../round11.md#user-content-reading-level-4) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-4) · [Round 11 source](../../../11차/)

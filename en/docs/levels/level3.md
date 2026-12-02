@@ -1,7 +1,7 @@
 # LEVEL 3 - Practitioner
 
 
-**Latest: Round 10.** [Read the current round at this level](../round10.md#user-content-reading-level-3). The Round 4 foundation below is retained for context.
+**Latest: Round 11.** [Read the current round at this level](../round11.md#user-content-reading-level-3). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨3.md)
 
@@ -87,7 +87,7 @@ Use Python 3.12, the fixed dependencies and the Rust money parser. Run python -B
 [Round 9 at this level](../round9.md#user-content-reading-level-3) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#user-content-reading-level-3)
 
 
-## Latest Round 10
+## Round 10 record
 
 With Python 3.12, fixed dependencies and the Rust parser, run python -B -X utf8 -m unittest discover -s tests -v from the revision folder. The full suite passed 178 controlled tests. Invalid identifier types and existing-column collisions raise ValueError; the program does not repair identifiers automatically. Real-data training remains stopped.
 
@@ -98,3 +98,16 @@ With Python 3.12, fixed dependencies and the Rust parser, run python -B -X utf8 
 | Independent arithmetic | 40 controlled origins and 25 stations | Compare distances, counts, lines and transfer distance |
 
 [Round 10 at this level](../round10.md#user-content-reading-level-3) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#user-content-reading-level-3)
+
+
+## Latest Round 11
+
+Use Python 3.12 and fixed dependencies. Build the local Rust parser with scripts/build_rust.ps1, then run python -B -X utf8 -m unittest discover -s tests -v. The suite contains 184 tests. Real-data training remains stopped.
+
+| Check | Location | Expected behavior |
+|---|---|---|
+| Six new methods | test_metric_boundaries_v11.py | Reject invalid inputs and preserve valid results |
+| Full suite | 184 tests | Preserve prior behavior |
+| Rust dependency | scripts/build_rust.ps1 | Build current source explicitly |
+
+[Round 11 at this level](../round11.md#user-content-reading-level-3) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-3) · [Round 11 source](../../../11차/)

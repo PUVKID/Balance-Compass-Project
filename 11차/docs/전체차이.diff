@@ -1,0 +1,526 @@
+--- 10차/README.md
++++ 11차/README.md
+@@ -1,12 +1,14 @@
+-# Balance Compass · 새 연구 10차
+-
+-외부 특징과 위치 연산의 입력 경계를 보강한다. 실제 학습은 중지 상태이며 실측 성능은 없다.
+-
+-| 검증 경로 | 10차 수정 | 검증 범위 |
+-|---|---|---|
+-| 위치 계산 | 중복 인덱스를 내부 행 위치와 분리 | 원 인덱스·순서·단지별 값 보존 |
+-| 식별키 | 숫자/문자 혼합을 임의 변환하지 않고 거부 | 문자열 `01`과 `1`은 구분, 미상 키는 결측 유지 |
+-| 특징 열 | 값/출처/결측 표시 열 모두 충돌 검사 | 기존 계약 열 덮어쓰기 거부 |
+-| 회귀·산술 | 178개 검사 및 독립 직선거리 산술 대조 | 실제 위치 정답·역사적 시설 운영 인증 아님 |
+-
+-[차수 상세](docs/차수설명.md) · [직전 비교](docs/차수비교.md) · [전체 차수](docs/차수목록.md) · [사용 안내](사용안내.md) · [English](../en/docs/round10.md)
++# Balance Compass · 새 연구 11차
++
++공통 성능 계산의 입력·수치 경계를 보강한다.
++
++| 범위 | 10차 | 11차 |
++|---|---|---|
++| 특징·공간 경계 | 수리 완료 | 보존 |
++| 공통 성능 함수 | 오입력 방송·NaN·음수 폭 가능 | 유효성·overflow 차단 |
++| 회귀 | 178개 | 184개 |
++| 실제 연구 | 학습 중지·성과 미측정 | 유지 |
++
++[상세](docs/차수설명.md) · [비교](docs/차수비교.md) · [전체 차수](docs/차수목록.md) · [English](../en/docs/round11.md)
++
++실제 취득·학습은 stopped_by_user 상태를 유지한다. 단지 ID 미상31행, 독립 위치 정답, 계약 당시 시설·인구·임대차 판본의 유효성은 미입증이다. 실제 성능과 가설 지지를 측정하지 않았다. 4,845,086행 전수 감사는8차 기록이며 이번 재검증에서 반복하지 않았다. 오류의 절대 부재나 완성 논문을 주장하지 않는다.
+--- 10차/docs/11차_성능경계검증.md
++++ 11차/docs/11차_성능경계검증.md
+@@ -0,0 +1,33 @@
++# 11차 성능 계산 입력·수치 경계 검증
++
++기준은 가독성 개선을 보존한 공개10차 72e66d507이다. 기존8가설·15개 평가·수식·시간분할·과학적 문턱을 유지하며 공통 성능 함수의 기술 입력 계약만 수리했다.
++
++| 경계 | 재현된 기존 동작 | 11차 동작 |
++|---|---|---|
++| 정답[100,200], 예측[[100],[200]] | numpy 방송으로2×2차이가 생성되어 MAE50원·RMSE70.710678원 | 같은 길이의 비어 있지 않은1차원 벡터만 허용 |
++| 정답·예측 빈 배열 또는 NaN/inf | n=0 또는 NaN 성능 반환 | ValueError로 계산 전 거부 |
++| 반경−10, 같은 정답·예측 | 구간 폭−20·점수380 | 유한한 음수 아닌 스칼라만 허용 |
++| alpha 0/1, 비스칼라 반경 | 의미 없는 결과 또는 산술 오류 | 0<alpha<1 검사와 반경 형상 검사 |
++| 잔차 스칼라/2차원 | TypeError 또는 모호한 순위 선택 | conformal_radius에서1차원 검사 |
++| 정답1e308·예측−1e308 | 무한대 오차 반환 | 부동소수점 범위 초과를 ValueError로 거부 |
++
++## 구현과 검증
++
++수정은 rentlab/engine.py의 metrics와 conformal_radius에 한정한다. 정답·예측의 동일 모양,1차원,비어 있지 않음,유한값을 먼저 확인한다. alpha는 반경 미사용 때도 검사한다. 반경0은 허용하고 None이면 구간을 미산출한다. 보정 잔차의 빈 벡터는 기존처럼 None이다. 계산 과정은 numpy errstate로 과대값의 overflow/invalid/divide를 포착하고 반환값도 유한한지 확인한다. 입력 배열을 제자리 수정하지 않는다. 정상 입력의 기존 공식은 변경하지 않는다.
++
++새 회귀6개 method는 형상·빈값·비유한값·구간인자·잔차벡터·overflow와 정상 입력 보존을 검사한다. 최초5개 검사에서 실패11개·오류4개를 관측했고, overflow 추가 검사도 수정 전 실패를 확인했다. 새11차 폴더에는 로컬 Rust 실행파일이 없어 최초 전체183개 검사에서 실패2개·오류19개가 발생했다. 공식 프로젝트 빌드 스크립트로 동일 Rust 소스를 다시 빌드한 뒤184개를 재검증한다. 이 환경 실패는 수리 전 회귀 실패와 구분해 비공개 근거에 보존한다.
++
++| 정상 입력 | 기존 공식 | 검증 값 |
++|---|---|---|
++| 정답100/200/300, 예측90/210/300 | MAE=mean(abs(y−p)) | 20/3원 |
++| 같은 입력 | RMSE=sqrt(mean((y−p)²)) | sqrt(200/3)원 |
++| 반경10 | 포함률·폭·interval score | 1·20원·20원 |
++| 보정 잔차0..9, alpha0.1 | ceil((n+1)(1−alpha))번째 순위 | 반경9 |
++
++추가 무작위 산술 대조는 학습 없이 저장된 성능 공식만 검사한다. 인용과 연구 수식은 기존 [가설·수식](논문_가설과_수식.md)을 따른다. 이번 수정은 새로운 통계 추정량이나 보장 이론이 아니다.
++
++## 남은 한계
++
++실제 취득·학습은 stopped_by_user 상태를 유지한다. 단지 ID 미상31행, 독립 위치 정답, 계약 당시 시설·인구·임대차 판본의 유효성은 미입증이다. 실제 성능과 가설 지지를 측정하지 않았다. 4,845,086행 전수 감사는8차 기록이며 이번 재검증에서 반복하지 않았다. 오류의 절대 부재나 완성 논문을 주장하지 않는다.
++
++[전체 차이](전체차이.diff) · [직전10차](10차_특징경계검증.md)
+--- 10차/docs/읽기안내/레벨1.md
++++ 11차/docs/읽기안내/레벨1.md
+@@ -1,11 +1,11 @@
+ # LEVEL 1 - Beginner
+ 
+-표의 왼쪽 행 번호가 같아도 같은 단지는 아니다. 서로 다른 두 단지의 주변 역 수가 마지막 값으로 덮어써지는 문제를 고쳤다. 기존 정보가 있는 칸은 새 특징으로 덮어쓰지 않는다.
++정답 두 개에는 예측도 두 개가 대응해야 한다. 모양이 다르거나 값이 없으면 점수를 만들지 않고 오류를 알린다.
+ 
+ | 상황 | 판단 | 동작 |
+ |---|---|---|
+-| 행 번호는 같고 단지가 다름 | 각각 다른 관측 | 단지별 값을 따로 계산 |
+-| 기존 정보가 있는 열 | 보존할 원본 | 새 결합을 거부 |
+-| 모르는 단지 키 | 근거 부족 | 가짜 번호 없이 결측 유지 |
++| 정답2개·예측열2행 | 짝을 이루는1차원 필요 | 2차원 입력 거부 |
++| 빈 값·NaN | 계산 근거 부족 | 숫자 성과로 표시하지 않음 |
++| 음수 반경 | 구간 정의 위반 | 계산 중단 |
+ 
+-[상세](../차수설명.md#user-content-reading-level-1) · [공통 근거](../10차_특징경계검증.md) · [English](../../../en/docs/round10.md#user-content-reading-level-1)
++[상세](../차수설명.md#user-content-reading-level-1) · [공통 계약](../11차_성능경계검증.md)
+--- 10차/docs/읽기안내/레벨2.md
++++ 11차/docs/읽기안내/레벨2.md
+@@ -1,11 +1,11 @@
+-# LEVEL 2 - Explorer
+-
+-원행 ID는 계약을, 단지 ID는 위치를 가리키며 표 인덱스는 행 표식이다. `01`과 `1`처럼 다른 문자열 식별자를 구분한다. 숫자 `1`을 문자열 `1`로 자동 바꿔 연결하지 않는다.
+-
+-| 자료 | 확인 항목 | 결과 |
+-|---|---|---|
+-| 계약→관측 | 문자열 결합키 | 정확한 키만 연결 |
+-| 단지→공간연산 | 고유 `cluster_id`와 좌표 | 인덱스 중복과 분리 |
+-| 특징→출력 | 값·출처·결측 열 | 기존 열과 충돌하면 중단 |
+-
+-[상세](../차수설명.md#user-content-reading-level-2) · [공통 근거](../10차_특징경계검증.md) · [English](../../../en/docs/round10.md#user-content-reading-level-2)
++# LEVEL 2 - Explorer
++
++같은 길이의 유한한 정답·예측을 확인한 뒤 오차와 구간을 계산한다. 작은 보정 표본은 반경을 만들 수 없으며 None을 유지한다.
++
++| 입력 | 조건 | 출력 |
++|---|---|---|
++| 정답/예측 | 동일 길이1차원·비어 있지 않음 | MAE/RMSE |
++| 반경 | None 또는 유한한0이상 스칼라 | 구간 미산출 또는 포함률/폭 |
++| 잔차 | 유한한0이상1차원 | 고정 순위 또는None |
++
++[상세](../차수설명.md#user-content-reading-level-2) · [공통 계약](../11차_성능경계검증.md)
+--- 10차/docs/읽기안내/레벨3.md
++++ 11차/docs/읽기안내/레벨3.md
+@@ -1,11 +1,11 @@
+-# LEVEL 3 - Practitioner
+-
+-Python 3.12·고정 의존성·Rust 파서 환경에서 `python -B -X utf8 -m unittest discover -s tests -v`를 실행해 178개 통과를 관측했다. 식별자 문자열 오류나 기존 열 충돌은 입력을 자동 고치지 않고 `ValueError`로 알린다. 실제 학습은 중지 상태다.
+-
+-| 검사 | 입력/위치 | 예상 동작 |
+-|---|---|---|
+-| 회귀 7개 | `test_feature_boundaries_v10.py` | 중복 인덱스·키 자료형·생성 열 검증 |
+-| 정상 경계 | 01/1, 미상 결합키 | 구분/결측을 보존 |
+-| 직접 산술 | 40개 단지 / 25개 역 제어 좌표 | 거리·역수·노선수·환승 대조 |
+-
+-[상세](../차수설명.md#user-content-reading-level-3) · [공통 근거](../10차_특징경계검증.md) · [English](../../../en/docs/round10.md#user-content-reading-level-3)
++# LEVEL 3 - Practitioner
++
++Python3.12와 고정 의존성에서 scripts/build_rust.ps1로 로컬 Rust 파서를 빌드하고 python -B -X utf8 -m unittest discover -s tests -v를 실행한다. 전체184개 검사로 회귀를 확인한다. 실제 학습은 재개하지 않는다.
++
++| 검사 | 파일/명령 | 기대 |
++|---|---|---|
++| 새6개 회귀 | test_metric_boundaries_v11.py | 유효 경계 보존·잘못된 입력 ValueError |
++| 전체184개 | unittest discover | 기존 경로 보존 |
++| Rust 필요 | scripts/build_rust.ps1 | 이전 실행파일로 몰래 대체하지 않음 |
++
++[상세](../차수설명.md#user-content-reading-level-3) · [공통 계약](../11차_성능경계검증.md)
+--- 10차/docs/읽기안내/레벨4.md
++++ 11차/docs/읽기안내/레벨4.md
+@@ -1,11 +1,11 @@
+-# LEVEL 4 - Advanced
+-
+-`station_features`는 내부 `reset_index` 후 원 인덱스를 복원한다. `validate_observations`와 `join_features`는 식별자 타입을 검사한다. `join_features`는 현재 관측의 생성 열 집합을 계산한 뒤 충돌을 차단한다. 원본 표와 ID를 제자리 수정하지 않는다.
+-
+-| 모듈 | 경계 처리 | 보존 조건 |
+-|---|---|---|
+-| `station_features` | 위치 인덱스로 대입 | 원 인덱스·순서 복원 |
+-| `feature_store` | 문자열 ID 검증 | 강제 변환·키 병합 없음 |
+-| `join_features` | feature/+__record/+__missing | 충돌 시 대입 전 실패 |
+-
+-[상세](../차수설명.md#user-content-reading-level-4) · [공통 근거](../10차_특징경계검증.md) · [English](../../../en/docs/round10.md#user-content-reading-level-4)
++# LEVEL 4 - Advanced
++
++metrics는 numpy 방송 전에 벡터 차원·동일 shape·유한값을 검사한다. conformal_radius는1차원 잔차를 요구한다. errstate와 반환값 검사가 overflow를 통계 결과로 내보내지 않게 한다.
++
++| 함수/단계 | 수리 | 보존 |
++|---|---|---|
++| metrics 입구 | shape·비어 있지 않음·finite | 정상 공식 유지 |
++| conformal_radius | ndim==1 | 빈 잔차None |
++| metrics 산술 | overflow/invalid/divide 포착 | 입력 원본 불변 |
++
++[상세](../차수설명.md#user-content-reading-level-4) · [공통 계약](../11차_성능경계검증.md)
+--- 10차/docs/읽기안내/레벨5.md
++++ 11차/docs/읽기안내/레벨5.md
+@@ -1,11 +1,11 @@
+-# LEVEL 5 - Expert
+-
+-BallTree 결과를 별도의 haversine atan2 산술과 대조했다. 이는 같은 좌표로 계산한 수치 일관성을 확인하며 실제 좌표 정확도·시설 운영 이력·모집단 완전성을 증명하지 않는다. 결측 식별자와 역사판 제한은 통계 추론에서 그대로 유지한다.
+-
+-| 증거 | 확인한 범위 | 확인하지 못한 범위 |
+-|---|---|---|
+-| 직접 거리 산술 | 최대 차이 < 1.924 × 10⁻⁹ m | 현장 측량 정확도 |
+-| 개수/환승 대조 | 제어 물리역 25개 / 노선 30행 | 전국 시설 완전성·보행거리 |
+-| 178개 회귀 | 기술 조건·이전 동작 보존 | 실측 성능·가설 지지·오류 부재의 절대 보장 |
+-
+-[상세](../차수설명.md#user-content-reading-level-5) · [공통 근거](../10차_특징경계검증.md) · [English](../../../en/docs/round10.md#user-content-reading-level-5)
++# LEVEL 5 - Expert
++
++성능 함수의 유효성 검사는 잘못된 배열에서 생성된 점수를 막는다. 실제 자료의 진실성·표본 대표성·위치 정확도·역사적 가용성이나 가설 지지를 증명하지는 않는다.
++
++| 증거 | 입증 범위 | 미입증 |
++|---|---|---|
++| 184회귀·직접 산술 | 정상 입력의 공식 일치 | 실제 예측 성능 |
++| ValueError 경계 | 오입력 점수화 차단 | 모든 오류의 부재 |
++| 중지 기록 불변 | 실제 학습 미실행 | 대규모 실험 완료 |
++
++[상세](../차수설명.md#user-content-reading-level-5) · [공통 계약](../11차_성능경계검증.md)
+--- 10차/docs/차수목록.md
++++ 11차/docs/차수목록.md
+@@ -12,5 +12,6 @@
+ | 새 연구 8차 | [소스](../../8차/) | [상세](../../8차/docs/차수설명.md) | [7→8](../../8차/docs/차수비교.md) |
+ | 새 연구 9차 | [소스](../../9차/) | [상세](../../9차/docs/차수설명.md) | [8→9](../../9차/docs/차수비교.md) |
+ | 새 연구 10차 | [소스](../../10차/) | [상세](../../10차/docs/차수설명.md) | [9→10](../../10차/docs/차수비교.md) |
++| 새 연구 11차 | [소스](../../11차/) | [상세](../../11차/docs/차수설명.md) | [10→11](../../11차/docs/차수비교.md) |
+ 
+-10차는 외부 특징·위치 연산 경계 수리이며 실제 학습은 중지 상태다.
++11차는 공통 성능 계산 경계 수리이며 실제 학습은 중지 상태다.
+--- 10차/docs/차수비교.md
++++ 11차/docs/차수비교.md
+@@ -1,11 +1,12 @@
+-# 새 연구 9차 → 10차
+-
+-| 항목 | 9차 | 10차 |
+-|---|---|---|
+-| 중복 원행 인덱스 | 단지별 역/노선 수 덮어쓰기 가능 | 위치 계산 후 원 인덱스 복원 |
+-| 혼합 식별자 | str 변환으로 키 충돌 가능 | 관측/계약/공간의 비문자 식별자 거부 |
+-| 생성 열 충돌 | 특징명만 검사 | 값/출처/결측 표시 열 모두 검사 |
+-| 검사 | 171개 | 178개 + 직접 공간 산술 대조 |
+-| 연구 조건 | 8개 가설·15개 평가·실제 중지 | 유지 |
+-
+-추가 2파일·수정 2모듈 및 차수 설명/탐색/버전 표기. 이전 9차 원본·한영 설명과 결과는 보존한다. [전체 차이](전체차이.diff) · [검증 상세](10차_특징경계검증.md)
++# 10차 → 11차
++
++| 범위 | 10차 | 11차 |
++|---|---|---|
++| 특징·공간 경계 | 수리 완료 | 보존 |
++| 공통 성능 함수 | 오입력 방송·NaN·음수 폭 가능 | 유효성·overflow 차단 |
++| 회귀 | 178개 | 184개 |
++| 실제 연구 | 학습 중지·성과 미측정 | 유지 |
++
++추가: tests/test_metric_boundaries_v11.py, docs/11차_성능경계검증.md. 수정: engine.py 두 함수, 현재 차수 안내·비교·변경기록·5수준·web 차수 표기. 삭제: 없음. 이전 차수 소스는 보존한다.
++
++[전체 차이](전체차이.diff) · [상세](차수설명.md)
+--- 10차/docs/차수설명.md
++++ 11차/docs/차수설명.md
+@@ -1,83 +1,83 @@
+-# 새 연구 10차 상세
+-
+-[전체 경계 검증](10차_특징경계검증.md) · [직전 비교](차수비교.md) · [수식·출처](논문_가설과_수식.md)
+-
+-<a id="reading-level-1"></a>
+-
+-## LEVEL 1 - Beginner
+-
+-### 서로 다른 단지의 값을 지키기
+-
+-표의 왼쪽 행 번호가 같아도 같은 단지는 아니다. 서로 다른 두 단지의 주변 역 수가 마지막 값으로 덮어써지는 문제를 고쳤다. 기존 정보가 있는 칸은 새 특징으로 덮어쓰지 않는다.
+-
+-| 상황 | 판단 | 동작 |
+-|---|---|---|
+-| 행 번호는 같고 단지가 다름 | 각각 다른 관측 | 단지별 값을 따로 계산 |
+-| 기존 정보가 있는 열 | 보존할 원본 | 새 결합을 거부 |
+-| 모르는 단지 키 | 근거 부족 | 가짜 번호 없이 결측 유지 |
+-
+-[공통 원수치·제약](10차_특징경계검증.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨1.md) · [English](../../en/docs/round10.md#user-content-reading-level-1) · [이전 9차](../../9차/docs/차수설명.md#user-content-reading-level-1)
+-
+-<a id="reading-level-2"></a>
+-
+-## LEVEL 2 - Explorer
+-
+-### 원행·단지 키·특징을 구분하기
+-
+-원행 ID는 계약을, 단지 ID는 위치를 가리키며 표 인덱스는 행 표식이다. `01`과 `1`처럼 다른 문자열 식별자를 구분한다. 숫자 `1`을 문자열 `1`로 자동 바꿔 연결하지 않는다.
+-
+-| 자료 | 확인 항목 | 결과 |
+-|---|---|---|
+-| 계약→관측 | 문자열 결합키 | 정확한 키만 연결 |
+-| 단지→공간연산 | 고유 `cluster_id`와 좌표 | 인덱스 중복과 분리 |
+-| 특징→출력 | 값·출처·결측 열 | 기존 열과 충돌하면 중단 |
+-
+-[공통 원수치·제약](10차_특징경계검증.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨2.md) · [English](../../en/docs/round10.md#user-content-reading-level-2) · [이전 9차](../../9차/docs/차수설명.md#user-content-reading-level-2)
+-
+-<a id="reading-level-3"></a>
+-
+-## LEVEL 3 - Practitioner
+-
+-### 검사를 실행하고 실패를 읽기
+-
+-Python 3.12·고정 의존성·Rust 파서 환경에서 `python -B -X utf8 -m unittest discover -s tests -v`를 실행해 178개 통과를 관측했다. 식별자 문자열 오류나 기존 열 충돌은 입력을 자동 고치지 않고 `ValueError`로 알린다. 실제 학습은 중지 상태다.
+-
+-| 검사 | 입력/위치 | 예상 동작 |
+-|---|---|---|
+-| 회귀 7개 | `test_feature_boundaries_v10.py` | 중복 인덱스·키 자료형·생성 열 검증 |
+-| 정상 경계 | 01/1, 미상 결합키 | 구분/결측을 보존 |
+-| 직접 산술 | 40개 단지 / 25개 역 제어 좌표 | 거리·역수·노선수·환승 대조 |
+-
+-[공통 원수치·제약](10차_특징경계검증.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨3.md) · [English](../../en/docs/round10.md#user-content-reading-level-3) · [이전 9차](../../9차/docs/차수설명.md#user-content-reading-level-3)
+-
+-<a id="reading-level-4"></a>
+-
+-## LEVEL 4 - Advanced
+-
+-### 모듈의 행 위치와 출력 계약
+-
+-`station_features`는 내부 `reset_index` 후 원 인덱스를 복원한다. `validate_observations`와 `join_features`는 식별자 타입을 검사한다. `join_features`는 현재 관측의 생성 열 집합을 계산한 뒤 충돌을 차단한다. 원본 표와 ID를 제자리 수정하지 않는다.
+-
+-| 모듈 | 경계 처리 | 보존 조건 |
+-|---|---|---|
+-| `station_features` | 위치 인덱스로 대입 | 원 인덱스·순서 복원 |
+-| `feature_store` | 문자열 ID 검증 | 강제 변환·키 병합 없음 |
+-| `join_features` | feature/+__record/+__missing | 충돌 시 대입 전 실패 |
+-
+-[공통 원수치·제약](10차_특징경계검증.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨4.md) · [English](../../en/docs/round10.md#user-content-reading-level-4) · [이전 9차](../../9차/docs/차수설명.md#user-content-reading-level-4)
+-
+-<a id="reading-level-5"></a>
+-
+-## LEVEL 5 - Expert
+-
+-### 수치 검증과 위치 정답의 차이
+-
+-BallTree 결과를 별도의 haversine atan2 산술과 대조했다. 이는 같은 좌표로 계산한 수치 일관성을 확인하며 실제 좌표 정확도·시설 운영 이력·모집단 완전성을 증명하지 않는다. 결측 식별자와 역사판 제한은 통계 추론에서 그대로 유지한다.
+-
+-| 증거 | 확인한 범위 | 확인하지 못한 범위 |
+-|---|---|---|
+-| 직접 거리 산술 | 최대 차이 < 1.924 × 10⁻⁹ m | 현장 측량 정확도 |
+-| 개수/환승 대조 | 제어 물리역 25개 / 노선 30행 | 전국 시설 완전성·보행거리 |
+-| 178개 회귀 | 기술 조건·이전 동작 보존 | 실측 성능·가설 지지·오류 부재의 절대 보장 |
+-
+-[공통 원수치·제약](10차_특징경계검증.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨5.md) · [English](../../en/docs/round10.md#user-content-reading-level-5) · [이전 9차](../../9차/docs/차수설명.md#user-content-reading-level-5)
++# 새 연구 11차 상세
++
++[공통 수치·계약](11차_성능경계검증.md) · [직전 비교](차수비교.md)
++
++<a id="reading-level-1"></a>
++
++## LEVEL 1 - Beginner
++
++### 점수를 계산할 수 있는 입력
++
++정답 두 개에는 예측도 두 개가 대응해야 한다. 모양이 다르거나 값이 없으면 점수를 만들지 않고 오류를 알린다.
++
++| 상황 | 판단 | 동작 |
++|---|---|---|
++| 정답2개·예측열2행 | 짝을 이루는1차원 필요 | 2차원 입력 거부 |
++| 빈 값·NaN | 계산 근거 부족 | 숫자 성과로 표시하지 않음 |
++| 음수 반경 | 구간 정의 위반 | 계산 중단 |
++
++[공통 계약](11차_성능경계검증.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨1.md) · [English](../../en/docs/round11.md#user-content-reading-level-1) · [이전10차](../../10차/docs/차수설명.md#user-content-reading-level-1)
++
++<a id="reading-level-2"></a>
++
++## LEVEL 2 - Explorer
++
++### 정답·예측·반경의 흐름
++
++같은 길이의 유한한 정답·예측을 확인한 뒤 오차와 구간을 계산한다. 작은 보정 표본은 반경을 만들 수 없으며 None을 유지한다.
++
++| 입력 | 조건 | 출력 |
++|---|---|---|
++| 정답/예측 | 동일 길이1차원·비어 있지 않음 | MAE/RMSE |
++| 반경 | None 또는 유한한0이상 스칼라 | 구간 미산출 또는 포함률/폭 |
++| 잔차 | 유한한0이상1차원 | 고정 순위 또는None |
++
++[공통 계약](11차_성능경계검증.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨2.md) · [English](../../en/docs/round11.md#user-content-reading-level-2) · [이전10차](../../10차/docs/차수설명.md#user-content-reading-level-2)
++
++<a id="reading-level-3"></a>
++
++## LEVEL 3 - Practitioner
++
++### 실행과 실패 해석
++
++Python3.12와 고정 의존성에서 scripts/build_rust.ps1로 로컬 Rust 파서를 빌드하고 python -B -X utf8 -m unittest discover -s tests -v를 실행한다. 전체184개 검사로 회귀를 확인한다. 실제 학습은 재개하지 않는다.
++
++| 검사 | 파일/명령 | 기대 |
++|---|---|---|
++| 새6개 회귀 | test_metric_boundaries_v11.py | 유효 경계 보존·잘못된 입력 ValueError |
++| 전체184개 | unittest discover | 기존 경로 보존 |
++| Rust 필요 | scripts/build_rust.ps1 | 이전 실행파일로 몰래 대체하지 않음 |
++
++[공통 계약](11차_성능경계검증.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨3.md) · [English](../../en/docs/round11.md#user-content-reading-level-3) · [이전10차](../../10차/docs/차수설명.md#user-content-reading-level-3)
++
++<a id="reading-level-4"></a>
++
++## LEVEL 4 - Advanced
++
++### 산술 전에 모양을 확인하기
++
++metrics는 numpy 방송 전에 벡터 차원·동일 shape·유한값을 검사한다. conformal_radius는1차원 잔차를 요구한다. errstate와 반환값 검사가 overflow를 통계 결과로 내보내지 않게 한다.
++
++| 함수/단계 | 수리 | 보존 |
++|---|---|---|
++| metrics 입구 | shape·비어 있지 않음·finite | 정상 공식 유지 |
++| conformal_radius | ndim==1 | 빈 잔차None |
++| metrics 산술 | overflow/invalid/divide 포착 | 입력 원본 불변 |
++
++[공통 계약](11차_성능경계검증.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨4.md) · [English](../../en/docs/round11.md#user-content-reading-level-4) · [이전10차](../../10차/docs/차수설명.md#user-content-reading-level-4)
++
++<a id="reading-level-5"></a>
++
++## LEVEL 5 - Expert
++
++### 기술 정확성과 연구 근거의 경계
++
++성능 함수의 유효성 검사는 잘못된 배열에서 생성된 점수를 막는다. 실제 자료의 진실성·표본 대표성·위치 정확도·역사적 가용성이나 가설 지지를 증명하지는 않는다.
++
++| 증거 | 입증 범위 | 미입증 |
++|---|---|---|
++| 184회귀·직접 산술 | 정상 입력의 공식 일치 | 실제 예측 성능 |
++| ValueError 경계 | 오입력 점수화 차단 | 모든 오류의 부재 |
++| 중지 기록 불변 | 실제 학습 미실행 | 대규모 실험 완료 |
++
++[공통 계약](11차_성능경계검증.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨5.md) · [English](../../en/docs/round11.md#user-content-reading-level-5) · [이전10차](../../10차/docs/차수설명.md#user-content-reading-level-5)
+--- 10차/rentlab/engine.py
++++ 11차/rentlab/engine.py
+@@ -193,7 +193,7 @@
+ 
+ def conformal_radius(residuals, alpha=0.1):
+     values = np.asarray(residuals, dtype=float)
+-    if not 0 < alpha < 1 or not np.isfinite(values).all() or (values < 0).any():
++    if values.ndim != 1 or not 0 < alpha < 1 or not np.isfinite(values).all() or (values < 0).any():
+         raise ValueError("보정 잔차와 alpha가 유효하지 않습니다")
+     rank = math.ceil((len(values) + 1) * (1 - alpha))
+     if rank > len(values) or not len(values):
+@@ -203,14 +203,29 @@
+ 
+ def metrics(actual, predicted, radius=None, alpha=0.1):
+     y, p = np.asarray(actual, dtype=float), np.asarray(predicted, dtype=float)
+-    error = y - p
+-    result = {"n": len(y), "mae": float(np.abs(error).mean()), "rmse": float(np.sqrt(np.mean(error ** 2))),
+-              "coverage": None, "width": None, "interval_score": None}
++    if y.ndim != 1 or p.ndim != 1 or y.shape != p.shape or not len(y):
++        raise ValueError("성능 계산에는 같은 길이의 비어 있지 않은 1차원 정답·예측이 필요합니다")
++    if not np.isfinite(y).all() or not np.isfinite(p).all() or not 0 < alpha < 1:
++        raise ValueError("성능 계산의 정답·예측은 유한해야 하며 alpha는 0과 1 사이여야 합니다")
+     if radius is not None:
+-        low, high = p - radius, p + radius
+-        result.update(coverage=float(np.mean((low <= y) & (y <= high))), width=float(2 * radius),
+-                      interval_score=float(np.mean(2 * radius + 2 / alpha * np.maximum(low-y, 0) + 2 / alpha * np.maximum(y-high, 0))))
+-    return result
++        r = np.asarray(radius, dtype=float)
++        if r.ndim != 0 or not np.isfinite(r) or r < 0:
++            raise ValueError("보정 반경은 유한한 음수 아닌 스칼라여야 합니다")
++        radius = float(r)
++    try:
++        with np.errstate(over="raise", invalid="raise", divide="raise"):
++            error = y - p
++            result = {"n": len(y), "mae": float(np.abs(error).mean()), "rmse": float(np.sqrt(np.mean(error ** 2))),
++                      "coverage": None, "width": None, "interval_score": None}
++            if radius is not None:
++                low, high = p - radius, p + radius
++                result.update(coverage=float(np.mean((low <= y) & (y <= high))), width=float(2 * radius),
++                              interval_score=float(np.mean(2 * radius + 2 / alpha * np.maximum(low-y, 0) + 2 / alpha * np.maximum(y-high, 0))))
++            if any(value is not None and not np.isfinite(value) for value in result.values()):
++                raise ValueError("성능 계산 결과가 유한 범위를 벗어났습니다")
++            return result
++    except FloatingPointError as error:
++        raise ValueError("성능 계산이 유한 범위를 벗어났습니다") from error
+ 
+ 
+ class HierarchicalRegions(BaseEstimator, TransformerMixin):
+--- 10차/tests/test_metric_boundaries_v11.py
++++ 11차/tests/test_metric_boundaries_v11.py
+@@ -0,0 +1,26 @@
++import unittest
++import numpy as np
++from rentlab.engine import metrics, conformal_radius
++
++class MetricBoundariesV11(unittest.TestCase):
++    def test_shape_mismatch_rejected(self):
++        for y,p in [([100,200],[[100],[200]]),([100,200],[100]),(100,100)]:
++            with self.subTest(y=y,p=p), self.assertRaises(ValueError): metrics(y,p)
++    def test_empty_and_nonfinite_rejected(self):
++        for y,p in [([],[]),([100],[np.nan]),([np.inf],[100])]:
++            with self.subTest(y=y,p=p), self.assertRaises(ValueError): metrics(y,p)
++    def test_invalid_interval_parameters_rejected(self):
++        for radius,alpha in [(-10,.1),(np.nan,.1),(np.inf,.1),([1,2],.1),(1,0),(1,1),(None,0)]:
++            with self.subTest(radius=radius,alpha=alpha), self.assertRaises(ValueError): metrics([100,200],[100,200],radius,alpha)
++    def test_radius_requires_vector(self):
++        for values in [3,[[1,2],[3,4]]]:
++            with self.subTest(values=values), self.assertRaises(ValueError): conformal_radius(values)
++    def test_overflow_rejected(self):
++        with self.assertRaises(ValueError): metrics([1e308],[-1e308])
++    def test_valid_metrics_and_radius_unchanged(self):
++        y=np.array([100.,200.,300.]);p=np.array([90.,210.,300.]);saved=y.copy()
++        value=metrics(y,p,10)
++        self.assertAlmostEqual(value['mae'],20/3);self.assertAlmostEqual(value['rmse'],np.sqrt(200/3))
++        self.assertEqual(value['coverage'],1);self.assertEqual(value['width'],20);self.assertEqual(value['interval_score'],20)
++        np.testing.assert_array_equal(y,saved)
++        self.assertIsNone(conformal_radius([]));self.assertEqual(conformal_radius(range(10)),9)
+--- 10차/web/index.html
++++ 11차/web/index.html
+@@ -1,6 +1,6 @@
+ <!doctype html>
+ <html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Balance Compass · 임대료 연구</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
+-<body><header><div class="brand"><span class="mark" aria-hidden="true">↗</span><div>Balance Compass<small>전국 아파트 임대료 연구 · 새 연구 10차</small></div></div><div class="toolbar"><span id="updated">결과 연결 확인 중</span><button id="refresh">새로고침</button><button id="theme" aria-label="다크 모드로 전환">다크 모드</button></div></header>
++<body><header><div class="brand"><span class="mark" aria-hidden="true">↗</span><div>Balance Compass<small>전국 아파트 임대료 연구 · 새 연구 11차</small></div></div><div class="toolbar"><span id="updated">결과 연결 확인 중</span><button id="refresh">새로고침</button><button id="theme" aria-label="다크 모드로 전환">다크 모드</button></div></header>
+ <div class="layout"><aside><p class="eyebrow">연구 작업공간</p><nav aria-label="연구 화면"><button data-page="overview" aria-current="page"><span>01</span>연구 현황</button><button data-page="data"><span>02</span>데이터 점검</button><button data-page="evaluation"><span>03</span>AI 평가</button><button data-page="artifacts"><span>04</span>표와 그림</button><button data-page="guide"><span>05</span>실행 안내</button></nav><div class="aside-note">원본은 그대로.<br>결과는 근거와 함께.<p>실측 자료와 합성 검증을 구분해 표시합니다.</p></div></aside>
+ <main><div class="page-heading"><div><p class="eyebrow" id="section-number">연구 / 01</p><h1 id="heading">연구 현황</h1><p id="subtitle">자료 확보부터 모델 평가까지, 현재 상태를 확인합니다.</p></div><span class="badge" id="mode">확인 중</span></div>
+ <p id="freshness" class="notice" hidden role="status"></p><div id="notice" class="notice" role="status">결과를 읽고 있습니다.</div>
+@@ -10,4 +10,4 @@
+ <section id="evaluation" class="page" hidden><p id="evaluation-condition" class="notice"></p><div class="filters"><label>계약 유형<select id="target"><option value="jeonse">전세 · 보증금 예측</option><option value="monthly">월세 · 월임대료 예측</option></select></label></div><article class="panel"><div class="panel-heading"><h2>검증 기간 모델 비교</h2><span>낮은 평균 절대오차가 우선입니다</span></div><div id="model-chart" class="chart" aria-label="모델별 검증 오차"></div><div id="validation" class="table-wrap"></div></article><article class="panel"><h2>최종 테스트</h2><p id="selection" class="muted"></p><div id="metrics" class="table-wrap"></div><p class="muted">90%는 명목수준입니다. 시간·지역 이동에서도 90%를 보장한다는 뜻은 아닙니다.</p></article><article class="panel"><h2>지역별 결과</h2><div id="groups" class="table-wrap"></div></article></section>
+ <section id="hypotheses" hidden class="panel"><h2>고정 연구 가설 8개 · 목표별 평가 15개</h2><p class="muted">자동 산출된 효과와 불확실성을 확인합니다. 입력이 없으면 미산출입니다. <a href="/formulas.html">가설·수식·출처 읽기</a></p><div id="hypothesis-list"></div></section><section id="artifacts" class="page" hidden><div class="filters"><label>분석 목적 검색<input type="search" id="search" placeholder="제목이나 분석 번호로 찾기"></label><label>생성 상태<select id="artifact-state"><option value="all">전체</option><option value="ready">파일 있음</option><option value="missing">미산출</option></select></label></div><article class="panel"><h2>분석 산출물</h2><p class="muted">측정되지 않은 항목은 빈 상태로 남깁니다. CSV와 그림은 같은 분석의 두 형식입니다.</p><div id="artifact-list" class="table-wrap"></div></article></section>
+ <section id="guide" class="page" hidden><article class="panel"><h2>자료를 연결하는 순서</h2><ol class="guide-list"><li>공식 원본 CSV와 취득 조건을 보존합니다.</li><li>manifest에 경로·SHA-256·출처·취득 시각·스냅숏을 기록합니다.</li><li>입력 검사를 통과한 자료로 연구 CLI를 실행합니다.</li><li>새 결과 폴더를 선택해 이 읽기 전용 화면을 시작합니다.</li></ol><p>화면에서 수집·학습을 실행하지 않습니다. 실행 명령과 입력 양식은 차수 폴더의 사용 안내에 있습니다.</p></article><article class="panel"><h2>지표를 읽는 방법</h2><div class="table-wrap"><table><thead><tr><th>지표</th><th>뜻</th><th>읽는 방법</th></tr></thead><tbody><tr><td>MAE</td><td>평균 절대오차</td><td>예측과 실제 금액 차이의 평균, 원 단위</td></tr><tr><td>RMSE</td><td>제곱평균제곱근오차</td><td>큰 오차에 더 민감한 금액 지표</td></tr><tr><td>포함률</td><td>실제값이 구간 안에 든 비율</td><td>소수 첫째 자리 반올림, 원비율은 설명 카드에서 확인</td></tr><tr><td>구간 폭</td><td>상한과 하한의 평균 차이</td><td>포함률과 함께 비교</td></tr></tbody></table></div></article></section>
+-<footer>Balance Compass · 새 연구 10차 <span>실제 저장된 결과만 표시합니다.</span></footer></main></div><div id="tooltip" role="tooltip" hidden></div><dialog id="preview" aria-labelledby="preview-title"><div class="dialog-heading"><h2 id="preview-title">그림 보기</h2><button id="close-preview">닫기</button></div><img id="preview-image" alt="선택한 분석 그림"><p id="preview-status" role="status"></p><p id="preview-meta"></p><div id="preview-csv"></div></dialog></body></html>
++<footer>Balance Compass · 새 연구 11차 <span>실제 저장된 결과만 표시합니다.</span></footer></main></div><div id="tooltip" role="tooltip" hidden></div><dialog id="preview" aria-labelledby="preview-title"><div class="dialog-heading"><h2 id="preview-title">그림 보기</h2><button id="close-preview">닫기</button></div><img id="preview-image" alt="선택한 분석 그림"><p id="preview-status" role="status"></p><p id="preview-meta"></p><div id="preview-csv"></div></dialog></body></html>
+--- 10차/변경기록.md
++++ 11차/변경기록.md
+@@ -1,12 +1,12 @@
+-# 새 연구 10차 변경 기록
+-
+-추가: `tests/test_feature_boundaries_v10.py`의 7개 검사, docs/10차_특징경계검증.md 및 한영 5수준 설명. 수정: `spatial_features.py`의 내부 위치 인덱스와 문자열 키, `feature_store.py`의 문자열 식별자/전체 생성 열 충돌 검사. 삭제: 공개 파일 삭제 없음. 기존 수식·가설·분할·과학 문턱 변경 없음.
+-
+-| 검증 경로 | 10차 수정 | 검증 범위 |
+-|---|---|---|
+-| 위치 계산 | 중복 인덱스를 내부 행 위치와 분리 | 원 인덱스·순서·단지별 값 보존 |
+-| 식별키 | 숫자/문자 혼합을 임의 변환하지 않고 거부 | 문자열 `01`과 `1`은 구분, 미상 키는 결측 유지 |
+-| 특징 열 | 값/출처/결측 표시 열 모두 충돌 검사 | 기존 계약 열 덮어쓰기 거부 |
+-| 회귀·산술 | 178개 검사 및 독립 직선거리 산술 대조 | 실제 위치 정답·역사적 시설 운영 인증 아님 |
+-
+-[직전 비교](docs/차수비교.md) · [전체 차이](docs/전체차이.diff)
++# 새 연구 11차 변경 기록
++
++| 범위 | 10차 | 11차 |
++|---|---|---|
++| 특징·공간 경계 | 수리 완료 | 보존 |
++| 공통 성능 함수 | 오입력 방송·NaN·음수 폭 가능 | 유효성·overflow 차단 |
++| 회귀 | 178개 | 184개 |
++| 실제 연구 | 학습 중지·성과 미측정 | 유지 |
++
++추가/수정/삭제의 전체 내용은 [직전 비교](docs/차수비교.md)와 [전체 차이](docs/전체차이.diff)에 보존한다.
++
++실제 취득·학습은 stopped_by_user 상태를 유지한다. 단지 ID 미상31행, 독립 위치 정답, 계약 당시 시설·인구·임대차 판본의 유효성은 미입증이다. 실제 성능과 가설 지지를 측정하지 않았다. 4,845,086행 전수 감사는8차 기록이며 이번 재검증에서 반복하지 않았다. 오류의 절대 부재나 완성 논문을 주장하지 않는다.
+--- 10차/사용안내.md
++++ 11차/사용안내.md
+@@ -1,11 +1,5 @@
+-# 10차 검증·사용 안내
++# 새 연구 11차 사용 안내
+ 
+-Python 3.12·고정 requirements·Rust 파서를 준비해 아래 제어 검사를 실행한다. 실제 학습이나 취득은 실행하지 않는다.
++Python3.12·고정 의존성과 Rust 빌드가 필요하다. scripts/build_rust.ps1 실행 후 python -B -X utf8 -m unittest discover -s tests -v로184개 검사를 실행한다. 실제 자료 취득·학습은 계속 중지한다.
+ 
+-```powershell
+-python -B -X utf8 -m unittest discover -s tests -v
+-```
+-
+-178개 통과를 관측했다. 계약·관측·시설의 식별자는 원문을 보존한 문자열이어야 한다. 자동 `astype(str)`로 오류를 숨기지 말고 원천 명세를 대조한다. 미상 계약 결합키는 그대로 결측으로 유지한다. 출력 특징/출처/결측 표시 열과 기존 열이 겹치면 다른 이름으로 자동 덮어쓰지 않고 실패한다.
+-
+-[상세 입력 계약과 산술](docs/10차_특징경계검증.md) · [수식·출처](docs/논문_가설과_수식.md)
++[계약·실패·수치](docs/11차_성능경계검증.md) · [가설·수식](docs/논문_가설과_수식.md)
