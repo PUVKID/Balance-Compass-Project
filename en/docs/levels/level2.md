@@ -1,7 +1,7 @@
 # LEVEL 2 - Explorer
 
 
-**Latest: Round 12.** [Read the current round at this level](../round12.md#user-content-reading-level-2). The Round 4 foundation below is retained for context.
+**Latest: Round13.** [Read the current round at this level](../round13.md#user-content-reading-level-2). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨2.md)
 
@@ -112,7 +112,7 @@ Validate finite nonempty vectors of equal length before computing error. A missi
 [Round 11 at this level](../round11.md#user-content-reading-level-2) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-2) · [Round 11 source](../../../11차/)
 
 
-## Latest Round 12
+## Round12 record
 
 Pass the exact hashed bytes to the CSV validator. Require a timezone on acquisition timestamps. Compare the research-code file inventory and hashes across execution boundaries.
 
@@ -125,3 +125,18 @@ Pass the exact hashed bytes to the CSV validator. Require a timezone on acquisit
 [Round 12 at this level](../round12.md#user-content-reading-level-2) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-2) · [Round 12 source](../../../12차/)
 
 Source-number validation checks both Decimal finiteness and the converted float.
+
+
+## Latest Round13
+
+The fixed eight-hypothesis experiment and external-feature comparisons have different roles. Acquiring a current source does not establish its historical availability.
+
+| Area | Condition or behavior | Boundary |
+|---|---|---|
+| Basic experiment | Contract features, observed deposit, fixed splits | Eight hypotheses and fifteen evaluations retained |
+| Expanded experiment | Building, access, population and market groups | Exploratory intervals; qualified features required |
+| Join diagnostics | Same rows, publication cutoff, missingness by split | Preserve denominators |
+
+[Round13 at this level](../round13.md#user-content-reading-level-2) · [한국어 같은 수준](../../../13차/docs/차수설명.md#user-content-reading-level-2) · [Current source](../../../13차/)
+
+Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.

@@ -1,7 +1,7 @@
 # LEVEL 4 - Advanced
 
 
-**Latest: Round 12.** [Read the current round at this level](../round12.md#user-content-reading-level-4). The Round 4 foundation below is retained for context.
+**Latest: Round13.** [Read the current round at this level](../round13.md#user-content-reading-level-4). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨4.md)
 
@@ -113,7 +113,7 @@ station_features resets the internal row index and restores the original index a
 [Round 11 at this level](../round11.md#user-content-reading-level-4) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-4) · [Round 11 source](../../../11차/)
 
 
-## Latest Round 12
+## Round12 record
 
 `read_manifest` reuses `input_contracts.strict_csv`. The engine and runner share `runtime.research_code_snapshot`, avoiding a guard that only checks engine.py while other research modules change.
 
@@ -126,3 +126,18 @@ station_features resets the internal row index and restores the original index a
 [Round 12 at this level](../round12.md#user-content-reading-level-4) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-4) · [Round 12 source](../../../12차/)
 
 `national_sources.number` checks `math.isfinite` after float conversion and preserves its integer path.
+
+
+## Latest Round13
+
+The expansion path now shares research_code_snapshot at entry and before publication. The preparation module checks aggregate consistency and feature joins independently of fitting.
+
+| Area | Condition or behavior | Boundary |
+|---|---|---|
+| Expansion guard | Python/Rust/existing parser files | Clean staging on mutation; do not publish final output |
+| Aggregate validator | Eight splits and all row/cluster denominators | Reject partial, nonfinite, boolean or inconsistent counts |
+| inspect_join | As-of filter and target/split missingness | Does not certify source history or linkage truth |
+
+[Round13 at this level](../round13.md#user-content-reading-level-4) · [한국어 같은 수준](../../../13차/docs/차수설명.md#user-content-reading-level-4) · [Current source](../../../13차/)
+
+Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.

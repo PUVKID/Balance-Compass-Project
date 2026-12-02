@@ -1,7 +1,7 @@
 # LEVEL 5 - Expert
 
 
-**Latest: Round 12.** [Read the current round at this level](../round12.md#user-content-reading-level-5). The Round 4 foundation below is retained for context.
+**Latest: Round13.** [Read the current round at this level](../round13.md#user-content-reading-level-5). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨5.md)
 
@@ -113,7 +113,7 @@ Input validation prevents ambiguous arrays from producing misleading scores. It 
 [Round 11 at this level](../round11.md#user-content-reading-level-5) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-5) · [Round 11 source](../../../11차/)
 
 
-## Latest Round 12
+## Round12 record
 
 Strict parsing and code-file consistency do not establish empirical validity. The fixed splits and hypothesis computations were reviewed against the current specification; temporal shift, selection bias and historical vintages remain limitations.
 
@@ -126,3 +126,18 @@ Strict parsing and code-file consistency do not establish empirical validity. Th
 [Round 12 at this level](../round12.md#user-content-reading-level-5) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-5) · [Round 12 source](../../../12차/)
 
 A finite Decimal can overflow the float range. Rejecting that boundary does not establish statistical validity or source truth.
+
+
+## Latest Round13
+
+The narrative centers H1/H3/H5 while retaining the full15-evaluation family. Expanded comparisons condition comparator algorithms on the full-model selection and remain exploratory.
+
+| Area | Condition or behavior | Boundary |
+|---|---|---|
+| Snapshot evaluation | Historical label vintages unproven; test aggregates already inspected | No blind preregistration or live forecasting claim |
+| Cluster uncertainty | Three jeonse and one monthly test cluster IDs unknown | No complete full-test cluster CI approval |
+| Related work and stability | Four primary abstract pages;50 plot renders in5 processes | No novelty certification, native root-cause repair or full-load guarantee |
+
+[Round13 at this level](../round13.md#user-content-reading-level-5) · [한국어 같은 수준](../../../13차/docs/차수설명.md#user-content-reading-level-5) · [Current source](../../../13차/)
+
+Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.

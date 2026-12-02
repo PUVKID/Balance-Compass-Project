@@ -1,7 +1,7 @@
 # LEVEL 3 - Practitioner
 
 
-**Latest: Round 12.** [Read the current round at this level](../round12.md#user-content-reading-level-3). The Round 4 foundation below is retained for context.
+**Latest: Round13.** [Read the current round at this level](../round13.md#user-content-reading-level-3). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨3.md)
 
@@ -114,7 +114,7 @@ Use Python 3.12 and fixed dependencies. Build the local Rust parser with `script
 [Round 11 at this level](../round11.md#user-content-reading-level-3) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-3) · [Round 11 source](../../../11차/)
 
 
-## Latest Round 12
+## Round12 record
 
 Use Python 3.12 and fixed dependencies. Build the parser with `scripts/build_rust.ps1`, then run `python -B -X utf8 -m unittest discover -s tests -v`. All 200 tests passed. Real-data training remains stopped.
 
@@ -128,3 +128,18 @@ Use Python 3.12 and fixed dependencies. Build the parser with `scripts/build_rus
 [Round 12 at this level](../round12.md#user-content-reading-level-3) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-3) · [Round 12 source](../../../12차/)
 
 Two source-number regressions cover overflow rejection and valid formatted, integer, empty and large finite values.
+
+
+## Latest Round13
+
+Build Rust, run the regression suite, then use research_readiness --audit --output on an existing audit report. It validates aggregates and creates a new report; it does not fit a model.
+
+| Area | Condition or behavior | Boundary |
+|---|---|---|
+| Repeated full audit | 48 months and 4,845,086 rows | 2,857,449 eligible and31 unknown clusters preserved |
+| Readiness report | Exit2 when evidence gaps remain | Not training approval |
+| Regression suite | 214 tests,23.453s,exit0 | Synthetic/controlled checks, not real performance |
+
+[Round13 at this level](../round13.md#user-content-reading-level-3) · [한국어 같은 수준](../../../13차/docs/차수설명.md#user-content-reading-level-3) · [Current source](../../../13차/)
+
+Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.

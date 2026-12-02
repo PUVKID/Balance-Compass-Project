@@ -1,7 +1,7 @@
 # Balance Compass
 
 
-The latest round unifies strict raw-contract parsing and research-code consistency checks. [Read Round 12 in English](docs/round12.md).
+The latest round adds research preparation, repeats full input audits and guards expanded execution. [Read Round13 in English](docs/round13.md).
 
 [한국어](../README.md) · **English**
 
@@ -44,10 +44,11 @@ Balance Compass studies **apartment lease deposits, monthly rent, and prediction
 | 10 | Preserve spatial values under duplicate row labels; reject mixed identifier types and generated-column collisions | [Round 10 · English](docs/round10.md) | [9 → 10 · Korean](../10차/docs/차수비교.md) |
 | 11 | Performance calculation boundaries | [Round 11 · English](docs/round11.md) · [Korean](../11차/docs/차수설명.md) | [10→11 · Korean](../11차/docs/차수비교.md) |
 | 12 | Strict raw inputs and shared research-code guards | [Round 12 · English](docs/round12.md) · [Korean](../12차/docs/차수설명.md) | [11→12 · Korean](../12차/docs/차수비교.md) |
+| 13 | Read-only research preparation and full re-audit | [Round13 · English](docs/round13.md) · [Korean](../13차/docs/차수설명.md) | [12→13 · Korean](../13차/docs/차수비교.md) |
 
-Rounds 1–3 remain in Korean and are explicitly labeled. Rounds 4–12 and the five current reading guides have English explanations.
+Rounds 1–3 remain in Korean and are explicitly labeled. Rounds 4–13 and the five current reading guides have English explanations.
 
-[Current source](../12차/) · [Current execution and remaining conditions](docs/round12.md#user-content-reading-level-3) · [Formulas and interpretation · Korean](../4차/docs/확장분석_수식과해석.md)
+[Current source](../13차/) · [Current execution and remaining conditions](docs/round13.md#user-content-reading-level-3) · [Formulas and interpretation · Korean](../4차/docs/확장분석_수식과해석.md)
 
 Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../6차/docs/차수설명.md).
 
@@ -77,6 +78,12 @@ Revision 9 validates both saved summaries before combined analysis and checks ho
 
 **Round 11 cross-review repair:** complex inputs, alpha shape and conversion exceptions are now checked. All **188 tests passed**. [Observed checks and repair](docs/round11.md#user-content-cross-review-repair-and-observed-checks) distinguishes the original 184-test observations from this repair.
 
-| Latest revision | English | Korean | Status |
+| Previous revision | English | Korean | Status |
 |---|---|---|---|
 | Round 12 | [Five levels](docs/round12.md) | [Detailed revision](../12차/docs/차수설명.md) | 200 controlled tests; real training stopped |
+
+| Latest revision | English | Korean | Status |
+|---|---|---|---|
+| Round13 | [Five levels](docs/round13.md) | [Detailed revision](../13차/docs/차수설명.md) | 214 checks; real training stopped; evidence gaps remain |
+
+Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
