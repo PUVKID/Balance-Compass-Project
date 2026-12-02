@@ -106,7 +106,7 @@ Validate finite nonempty vectors of equal length before computing error. A missi
 | Input | Requirement | Output |
 |---|---|---|
 | Actuals/predictions | Equal one-dimensional vectors | MAE/RMSE |
-| Radius | None or finite nonnegative scalar | Missing interval or interval metrics |
-| Residuals | Finite nonnegative vector | Fixed rank or None |
+| Radius | `None` or finite nonnegative scalar | Missing interval or interval `metrics` |
+| Residuals | Finite nonnegative vector | Fixed rank or `None` |
 
 [Round 11 at this level](../round11.md#user-content-reading-level-2) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-2) · [Round 11 source](../../../11차/)

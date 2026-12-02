@@ -102,12 +102,13 @@ With Python 3.12, fixed dependencies and the Rust parser, run python -B -X utf8 
 
 ## Latest Round 11
 
-Use Python 3.12 and fixed dependencies. Build the local Rust parser with scripts/build_rust.ps1, then run python -B -X utf8 -m unittest discover -s tests -v. The suite contains 184 tests. Real-data training remains stopped.
+Use Python 3.12 and fixed dependencies. Build the local Rust parser with `scripts/build_rust.ps1`, then run `python -B -X utf8 -m unittest discover -s tests -v`. The original suite contains 184 tests; four added regression methods bring the current verified total to **188 tests**. Real-data training remains stopped.
 
 | Check | Location | Expected behavior |
 |---|---|---|
-| Six new methods | test_metric_boundaries_v11.py | Reject invalid inputs and preserve valid results |
-| Full suite | 184 tests | Preserve prior behavior |
-| Rust dependency | scripts/build_rust.ps1 | Build current source explicitly |
+| Original six methods | `test_metric_boundaries_v11.py` | Reject invalid inputs and preserve valid results |
+| Four cross-review methods | `test_metric_real_values_v11.py` | Reject complex inputs, invalid alpha shapes and conversion errors |
+| Full suite | 188 tests | Preserve prior behavior |
+| Rust dependency | `scripts/build_rust.ps1` | Build current source explicitly |
 
 [Round 11 at this level](../round11.md#user-content-reading-level-3) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-3) · [Round 11 source](../../../11차/)

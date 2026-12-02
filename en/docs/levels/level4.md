@@ -102,12 +102,12 @@ station_features resets the internal row index and restores the original index a
 
 ## Latest Round 11
 
-metrics validates vector dimensions, matching shapes and finite values before subtraction. conformal_radius requires a residual vector. errstate and finite-output checks reject arithmetic overflow.
+`metrics` uses `_real_array` to reject complex values before conversion and `_validated_alpha` to require a finite real scalar between 0 and 1. It then validates vector dimensions, matching shapes and finite values before subtraction. `conformal_radius` requires a residual vector. `errstate` and finite-output checks reject arithmetic overflow.
 
 | Stage | Repair | Preserved behavior |
 |---|---|---|
-| metrics entry | Shape, nonempty and finite checks | Original valid formulas |
-| conformal_radius | One-dimensional residuals | Empty residuals return None |
+| `metrics` entry | Shape, nonempty and finite checks | Original valid formulas |
+| `conformal_radius` | One-dimensional residuals | Empty residuals return `None` |
 | Arithmetic | Catch overflow/invalid/divide | No in-place input mutation |
 
 [Round 11 at this level](../round11.md#user-content-reading-level-4) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-4) · [Round 11 source](../../../11차/)

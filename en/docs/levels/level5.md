@@ -106,8 +106,8 @@ Input validation prevents ambiguous arrays from producing misleading scores. It 
 
 | Evidence | Established scope | Not established |
 |---|---|---|
-| 184 tests and direct arithmetic | Consistency for valid supplied inputs | Real prediction performance |
-| ValueError boundaries | Invalid scoring inputs rejected | Absolute absence of defects |
+| 188 tests and prior direct arithmetic | Consistency for valid supplied inputs | Real prediction performance |
+| `ValueError` boundaries | Invalid scoring inputs rejected | Absolute absence of defects |
 | Unchanged stop record | No real-data training | Completed large experiment |
 
 [Round 11 at this level](../round11.md#user-content-reading-level-5) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-5) · [Round 11 source](../../../11차/)

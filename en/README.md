@@ -71,4 +71,7 @@ Revision 9 validates both saved summaries before combined analysis and checks ho
 
 | Latest revision | English | Korean | Status |
 |---|---|---|---|
-| Round 11 | [Five levels](docs/round11.md) | [Detailed revision](../11차/docs/차수설명.md) | 184 controlled tests; real training stopped |
+| Round 11 | [Five levels](docs/round11.md) | [Detailed revision](../11차/docs/차수설명.md) | **188 controlled tests** (original 184 + four added); real training stopped |
+
+
+**Round 11 cross-review repair:** complex inputs, alpha shape and conversion exceptions are now checked. All **188 tests passed**. [Observed checks and repair](docs/round11.md#user-content-cross-review-repair-and-observed-checks) distinguishes the original 184-test observations from this repair.

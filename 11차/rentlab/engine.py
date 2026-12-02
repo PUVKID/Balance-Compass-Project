@@ -191,9 +191,36 @@ def split_data(data: pd.DataFrame, holdout_region: str | None = None) -> dict[st
     return result
 
 
+def _real_array(value, label):
+    """Reject complex values before conversion; keep conversion errors in the public contract."""
+    try:
+        raw = np.asarray(value)
+        if np.iscomplexobj(raw) or (raw.dtype.kind == 'O' and any(
+                isinstance(item, (complex, np.complexfloating)) for item in raw.flat)):
+            raise ValueError(f"{label}에는 복소수를 사용할 수 없습니다")
+        with np.errstate(over='raise', invalid='raise'):
+            return np.asarray(raw, dtype=float)
+    except (TypeError, ValueError, OverflowError, FloatingPointError) as error:
+        raise ValueError(f"{label}은 실수로 변환할 수 있는 입력이어야 합니다") from error
+
+
+def _validated_alpha(alpha):
+    try:
+        raw = np.asarray(alpha)
+        if raw.ndim != 0 or raw.dtype.kind not in 'iuf':
+            raise ValueError("alpha는 실수 스칼라여야 합니다")
+        value = float(raw)
+        if not np.isfinite(value) or not 0 < value < 1:
+            raise ValueError("alpha는 0과 1 사이의 유한한 값이어야 합니다")
+        return value
+    except (TypeError, ValueError, OverflowError) as error:
+        raise ValueError("alpha는 0과 1 사이의 유한한 실수 스칼라여야 합니다") from error
+
+
 def conformal_radius(residuals, alpha=0.1):
-    values = np.asarray(residuals, dtype=float)
-    if values.ndim != 1 or not 0 < alpha < 1 or not np.isfinite(values).all() or (values < 0).any():
+    values = _real_array(residuals, "보정 잔차")
+    alpha = _validated_alpha(alpha)
+    if values.ndim != 1 or not np.isfinite(values).all() or (values < 0).any():
         raise ValueError("보정 잔차와 alpha가 유효하지 않습니다")
     rank = math.ceil((len(values) + 1) * (1 - alpha))
     if rank > len(values) or not len(values):
@@ -202,13 +229,14 @@ def conformal_radius(residuals, alpha=0.1):
 
 
 def metrics(actual, predicted, radius=None, alpha=0.1):
-    y, p = np.asarray(actual, dtype=float), np.asarray(predicted, dtype=float)
+    y, p = _real_array(actual, "정답"), _real_array(predicted, "예측")
+    alpha = _validated_alpha(alpha)
     if y.ndim != 1 or p.ndim != 1 or y.shape != p.shape or not len(y):
         raise ValueError("성능 계산에는 같은 길이의 비어 있지 않은 1차원 정답·예측이 필요합니다")
-    if not np.isfinite(y).all() or not np.isfinite(p).all() or not 0 < alpha < 1:
+    if not np.isfinite(y).all() or not np.isfinite(p).all():
         raise ValueError("성능 계산의 정답·예측은 유한해야 하며 alpha는 0과 1 사이여야 합니다")
     if radius is not None:
-        r = np.asarray(radius, dtype=float)
+        r = _real_array(radius, "보정 반경")
         if r.ndim != 0 or not np.isfinite(r) or r < 0:
             raise ValueError("보정 반경은 유한한 음수 아닌 스칼라여야 합니다")
         radius = float(r)
