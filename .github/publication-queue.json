@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "repository": "PUVKID/Balance-Compass-Project",
+  "entries": [
+    {
+      "id": "balance13-readable-commands",
+      "date": "2026-12-03",
+      "not_before": "2026-12-03T09:00:00+09:00",
+      "payload_commit": "b685dce53778ea0ed92166620f38ebec287206a3",
+      "payload_sha256": "475c7119120cb5ff4668c9ef2897601d34da4ead34c2419db4f15a25e07dce31"
+    }
+  ]
+}
