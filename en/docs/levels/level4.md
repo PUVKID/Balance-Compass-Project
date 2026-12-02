@@ -1,7 +1,7 @@
 # LEVEL 4 - Advanced
 
 
-**Latest: Round13.** [Read the current round at this level](../round13.md#user-content-reading-level-4). The Round 4 foundation below is retained for context.
+**Latest: Round13.** [Read the current round at this level](../round13.md#reading-level-4). The Round 4 foundation below is retained for context.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨4.md)
 
@@ -21,13 +21,13 @@ Round 4 separates raw-input preservation, public-source acquisition, feature val
 
 The information-group comparison measures predictive contribution under this protocol. It does not identify a causal treatment effect. The same input, target, contracts and algorithm are necessary to interpret differences; changing them would confound the comparison.
 
-[Round 4 at this level](../round4.md#user-content-reading-level-4) · [Round 4 source](../../../4차/)
+[Round 4 at this level](../round4.md#reading-level-4) · [Round 4 source](../../../4차/)
 
 | Earlier round · Korean | Same-level detail |
 |---|---|
-| 1 | [Round 1](../../../2차/history/1차/차수설명.md#user-content-reading-level-4) |
-| 2 | [Round 2](../../../2차/docs/차수설명.md#user-content-reading-level-4) |
-| 3 | [Round 3](../../../3차/docs/차수설명.md#user-content-reading-level-4) |
+| 1 | [Round 1](../../../2차/history/1차/차수설명.md#reading-level-4) |
+| 2 | [Round 2](../../../2차/docs/차수설명.md#reading-level-4) |
+| 3 | [Round 3](../../../3차/docs/차수설명.md#reading-level-4) |
 
 ## Round 5 · Data Acquisition
 
@@ -35,9 +35,9 @@ The information-group comparison measures predictive contribution under this pro
 |---|---|---|
 | Module boundaries | Exact-name/time lookup, address disagreement and coordinate quarantine | Do not fabricate publication timestamps or representative points |
 
-[Round 5 at this level](../round5.md#user-content-reading-level-4) · [Round 5 source](../../../5차/)
+[Round 5 at this level](../round5.md#reading-level-4) · [Round 5 source](../../../5차/)
 
-Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../../../6차/docs/차수설명.md#user-content-reading-level-4).
+Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../../../6차/docs/차수설명.md#reading-level-4).
 
 ## Round 6 · Prediction Integrity
 
@@ -45,10 +45,10 @@ Revision 6 adds persisted-result, dashboard consistency and facility eligibility
 |---|---|---|
 | Prediction and facility integrity | Validate identities, splits, modes, Seoul comparisons and hash-bound facility reports | 145 technical checks do not establish measured hypothesis results or historical facility truth |
 
-[Round 6 at this level](../round6.md#user-content-reading-level-4) · [Round 6 source](../../../6차/)
+[Round 6 at this level](../round6.md#reading-level-4) · [Round 6 source](../../../6차/)
 
 
-Revision 7 adds strict CSV/feature input validation, frozen-condition evidence and a model-free preflight CLI. It is available in Korean and English. Real training remains stopped and measured paper outcomes are unavailable. [Revision 7](../../../7차/docs/차수설명.md#user-content-reading-level-4).
+Revision 7 adds strict CSV/feature input validation, frozen-condition evidence and a model-free preflight CLI. It is available in Korean and English. Real training remains stopped and measured paper outcomes are unavailable. [Revision 7](../../../7차/docs/차수설명.md#reading-level-4).
 
 ## Round 7 · Input Integrity
 
@@ -56,10 +56,10 @@ Revision 7 adds strict CSV/feature input validation, frozen-condition evidence a
 |---|---|---|
 | Input and inference integrity | Strict CSV, complete feature observations, fixed H5 methods and bootstrap evidence | Model-free preflight does not grant experiment readiness or authorize stopped training |
 
-[Round 7 at this level](../round7.md#user-content-reading-level-4) · [Round 7 source](../../../7차/)
+[Round 7 at this level](../round7.md#reading-level-4) · [Round 7 source](../../../7차/)
 
 
-Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics and partial historical-rate evidence. Round 8 is available in Korean and English. Real training is stopped; complete research approval and measured outcomes are unavailable. [Revision 8 · Korean](../../../8차/docs/차수설명.md#user-content-reading-level-4).
+Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics and partial historical-rate evidence. Round 8 is available in Korean and English. Real training is stopped; complete research approval and measured outcomes are unavailable. [Revision 8 · Korean](../../../8차/docs/차수설명.md#reading-level-4).
 
 ## Round 8 record
 
@@ -67,10 +67,10 @@ Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics an
 |---|---|---|
 | Input lineage and completion | Full 48-month audit, selected manifest and post-analysis hash checks | Data integrity is not independent location truth, historical-vintage approval or measured performance |
 
-[Round 8 at this level](../round8.md#user-content-reading-level-4) · [Round 8 source](../../../8차/)
+[Round 8 at this level](../round8.md#reading-level-4) · [Round 8 source](../../../8차/)
 
 
-Revision 9 validates both saved summaries before combined analysis and checks holdout calibration contract identity against the ordinary non-Seoul subset. 171 controlled tests pass; real training remains stopped. Round 9 is available in Korean and English. [Revision 9 · Korean](../../../9차/docs/차수설명.md#user-content-reading-level-4).
+Revision 9 validates both saved summaries before combined analysis and checks holdout calibration contract identity against the ordinary non-Seoul subset. 171 controlled tests pass; real training remains stopped. Round 9 is available in Korean and English. [Revision 9 · Korean](../../../9차/docs/차수설명.md#reading-level-4).
 
 
 ## Round 9 record
@@ -84,7 +84,7 @@ combine_results validates both saved JSON summaries against returned summaries b
 | Observation fields | Three string fields and numeric actual amount | date, region, cluster_id, actual_won |
 | Learned outputs | No forced equality | Different prediction_won values remain valid |
 
-[Round 9 at this level](../round9.md#user-content-reading-level-4) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#user-content-reading-level-4)
+[Round 9 at this level](../round9.md#reading-level-4) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#reading-level-4)
 
 
 ## Round 10 record
@@ -97,7 +97,7 @@ station_features resets the internal row index and restores the original index a
 | feature_store | String identifier validation | No forced coercion or key merging |
 | join_features | Feature, __record and __missing column set | Reject collisions before assignment |
 
-[Round 10 at this level](../round10.md#user-content-reading-level-4) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#user-content-reading-level-4)
+[Round 10 at this level](../round10.md#reading-level-4) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#reading-level-4)
 
 
 ## Round 11 record
@@ -110,7 +110,7 @@ station_features resets the internal row index and restores the original index a
 | `conformal_radius` | One-dimensional residuals | Empty residuals return `None` |
 | Arithmetic | Catch overflow/invalid/divide | No in-place input mutation |
 
-[Round 11 at this level](../round11.md#user-content-reading-level-4) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-4) · [Round 11 source](../../../11차/)
+[Round 11 at this level](../round11.md#reading-level-4) · [한국어 같은 수준](../../../11차/docs/차수설명.md#reading-level-4) · [Round 11 source](../../../11차/)
 
 
 ## Round12 record
@@ -123,7 +123,7 @@ station_features resets the internal row index and restores the original index a
 | runtime | Relative-path SHA-256 inventory | Detect additions, deletions and modifications |
 | experiment_runner | Checks after each execution stage | Failed state; stop ownership preserved |
 
-[Round 12 at this level](../round12.md#user-content-reading-level-4) · [한국어 같은 수준](../../../12차/docs/차수설명.md#user-content-reading-level-4) · [Round 12 source](../../../12차/)
+[Round 12 at this level](../round12.md#reading-level-4) · [한국어 같은 수준](../../../12차/docs/차수설명.md#reading-level-4) · [Round 12 source](../../../12차/)
 
 `national_sources.number` checks `math.isfinite` after float conversion and preserves its integer path.
 
@@ -138,6 +138,6 @@ The expansion path now shares research_code_snapshot at entry and before publica
 | Aggregate validator | Eight splits and all row/cluster denominators | Reject partial, nonfinite, boolean or inconsistent counts |
 | inspect_join | As-of filter and target/split missingness | Does not certify source history or linkage truth |
 
-[Round13 at this level](../round13.md#user-content-reading-level-4) · [한국어 같은 수준](../../../13차/docs/차수설명.md#user-content-reading-level-4) · [Current source](../../../13차/)
+[Round13 at this level](../round13.md#reading-level-4) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-4) · [Current source](../../../13차/)
 
 Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.

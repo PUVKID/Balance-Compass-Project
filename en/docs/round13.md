@@ -26,7 +26,7 @@ The study asks about prediction errors, interval reliability and changes across 
 | 31 unknown clusters | Building identity lacks evidence | Do not invent IDs or silently remove rows |
 | Missing evidence | Record failure or unmeasured output | Do not turn it into zero error |
 
-[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level1.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-1) · [Previous round](round12.md#user-content-reading-level-1)
+[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level1.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-1) · [Previous round](round12.md#reading-level-1)
 
 <a id="reading-level-2"></a>
 
@@ -42,7 +42,7 @@ The fixed eight-hypothesis experiment and external-feature comparisons have diff
 | Expanded experiment | Building, access, population and market groups | Exploratory intervals; qualified features required |
 | Join diagnostics | Same rows, publication cutoff, missingness by split | Preserve denominators |
 
-[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level2.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-2) · [Previous round](round12.md#user-content-reading-level-2)
+[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level2.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-2) · [Previous round](round12.md#reading-level-2)
 
 <a id="reading-level-3"></a>
 
@@ -58,7 +58,7 @@ Build Rust, run the regression suite, then use research_readiness --audit --outp
 | Readiness report | Exit2 when evidence gaps remain | Not training approval |
 | Regression suite | 214 tests,23.453s,exit0 | Synthetic/controlled checks, not real performance |
 
-[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level3.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-3) · [Previous round](round12.md#user-content-reading-level-3)
+[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level3.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-3) · [Previous round](round12.md#reading-level-3)
 
 <a id="reading-level-4"></a>
 
@@ -74,7 +74,7 @@ The expansion path now shares research_code_snapshot at entry and before publica
 | Aggregate validator | Eight splits and all row/cluster denominators | Reject partial, nonfinite, boolean or inconsistent counts |
 | inspect_join | As-of filter and target/split missingness | Does not certify source history or linkage truth |
 
-[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level4.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-4) · [Previous round](round12.md#user-content-reading-level-4)
+[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level4.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-4) · [Previous round](round12.md#reading-level-4)
 
 <a id="reading-level-5"></a>
 
@@ -90,7 +90,7 @@ The narrative centers H1/H3/H5 while retaining the full15-evaluation family. Exp
 | Cluster uncertainty | Three jeonse and one monthly test cluster IDs unknown | No complete full-test cluster CI approval |
 | Related work and stability | Four primary abstract pages;50 plot renders in5 processes | No novelty certification, native root-cause repair or full-load guarantee |
 
-[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level5.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-5) · [Previous round](round12.md#user-content-reading-level-5)
+[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level5.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-5) · [Previous round](round12.md#reading-level-5)
 
 Two additional join regressions reproduced internal TypeError/AttributeError for complex rent and mixed-timezone dates. Explicit real-value and datetime validation now rejects them as ValueError. Preparation/join tests total12 plus2 expansion guards, giving214 total regression tests.
 

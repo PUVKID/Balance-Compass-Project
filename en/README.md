@@ -48,7 +48,7 @@ Balance Compass studies **apartment lease deposits, monthly rent, and prediction
 
 Rounds 1–3 remain in Korean and are explicitly labeled. Rounds 4–13 and the five current reading guides have English explanations.
 
-[Current source](../13차/) · [Current execution and remaining conditions](docs/round13.md#user-content-reading-level-3) · [Formulas and interpretation · Korean](../4차/docs/확장분석_수식과해석.md)
+[Current source](../13차/) · [Current execution and remaining conditions](docs/round13.md#reading-level-3) · [Formulas and interpretation · Korean](../4차/docs/확장분석_수식과해석.md)
 
 Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../6차/docs/차수설명.md).
 

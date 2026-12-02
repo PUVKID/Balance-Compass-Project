@@ -441,7 +441,7 @@
 +실제 학습은 stopped_by_user 상태로 유지했다. 단지 ID 미상 31행(최종 테스트 전세 3·월세 1)을 임의 삭제하거나 가짜 ID로 보완하지 않았다. 독립 위치 정답과 계약 당시 라벨·시설·인구의 공개 판본은 미입증이다. 실제 예측 성능·가설 지지는 미측정이고 완성 원고도 없다. 12차의 Python native 종료 원인은 미확정이며 이번 재현 진단 통과가 원인 수리를 뜻하지 않는다.
  
 -원천 숫자도 실수 범위를 벗어나 무한대로 바뀌면 계산 전에 거부한다.
-+[상세](../차수설명.md#user-content-reading-level-1) · [전체 근거](../13차_연구준비.md)
++[상세](../차수설명.md#reading-level-1) · [전체 근거](../13차_연구준비.md)
 +
 +13차 화면은 1초 상태 확인·실제 완료량/전체량·바별 다른 그라데이션을 적용한다. 미확정 진행률과 실제 학습 중단을 보존한다. 별도 화면 로직 검사 22개와 데스크톱 표시를 확인했으며, 모바일 실화면은 미검증이다.
 --- 12차/docs/읽기안내/레벨2.md
@@ -466,7 +466,7 @@
 +실제 학습은 stopped_by_user 상태로 유지했다. 단지 ID 미상 31행(최종 테스트 전세 3·월세 1)을 임의 삭제하거나 가짜 ID로 보완하지 않았다. 독립 위치 정답과 계약 당시 라벨·시설·인구의 공개 판본은 미입증이다. 실제 예측 성능·가설 지지는 미측정이고 완성 원고도 없다. 12차의 Python native 종료 원인은 미확정이며 이번 재현 진단 통과가 원인 수리를 뜻하지 않는다.
  
 -원천 숫자는 Decimal 검사 뒤 실제 float 변환 결과도 유한한지 검사한다.
-+[상세](../차수설명.md#user-content-reading-level-2) · [전체 근거](../13차_연구준비.md)
++[상세](../차수설명.md#reading-level-2) · [전체 근거](../13차_연구준비.md)
 +
 +13차 화면은 1초 상태 확인·실제 완료량/전체량·바별 다른 그라데이션을 적용한다. 미확정 진행률과 실제 학습 중단을 보존한다. 별도 화면 로직 검사 22개와 데스크톱 표시를 확인했으며, 모바일 실화면은 미검증이다.
 --- 12차/docs/읽기안내/레벨3.md
@@ -492,7 +492,7 @@
 +실제 학습은 stopped_by_user 상태로 유지했다. 단지 ID 미상 31행(최종 테스트 전세 3·월세 1)을 임의 삭제하거나 가짜 ID로 보완하지 않았다. 독립 위치 정답과 계약 당시 라벨·시설·인구의 공개 판본은 미입증이다. 실제 예측 성능·가설 지지는 미측정이고 완성 원고도 없다. 12차의 Python native 종료 원인은 미확정이며 이번 재현 진단 통과가 원인 수리를 뜻하지 않는다.
  
 -원천 수치 2개 회귀 검사를 추가했다. 범위 초과 거부와 정상 정수·빈 값·큰 유한 실수를 함께 확인한다.
-+[상세](../차수설명.md#user-content-reading-level-3) · [전체 근거](../13차_연구준비.md)
++[상세](../차수설명.md#reading-level-3) · [전체 근거](../13차_연구준비.md)
 +
 +13차 화면은 1초 상태 확인·실제 완료량/전체량·바별 다른 그라데이션을 적용한다. 미확정 진행률과 실제 학습 중단을 보존한다. 별도 화면 로직 검사 22개와 데스크톱 표시를 확인했으며, 모바일 실화면은 미검증이다.
 --- 12차/docs/읽기안내/레벨4.md
@@ -517,7 +517,7 @@
 +실제 학습은 stopped_by_user 상태로 유지했다. 단지 ID 미상 31행(최종 테스트 전세 3·월세 1)을 임의 삭제하거나 가짜 ID로 보완하지 않았다. 독립 위치 정답과 계약 당시 라벨·시설·인구의 공개 판본은 미입증이다. 실제 예측 성능·가설 지지는 미측정이고 완성 원고도 없다. 12차의 Python native 종료 원인은 미확정이며 이번 재현 진단 통과가 원인 수리를 뜻하지 않는다.
  
 -`national_sources.number`는 float 변환 후 `math.isfinite`로 검사하며 기존 정수 경로를 보존한다.
-+[상세](../차수설명.md#user-content-reading-level-4) · [전체 근거](../13차_연구준비.md)
++[상세](../차수설명.md#reading-level-4) · [전체 근거](../13차_연구준비.md)
 +
 +13차 화면은 1초 상태 확인·실제 완료량/전체량·바별 다른 그라데이션을 적용한다. 미확정 진행률과 실제 학습 중단을 보존한다. 별도 화면 로직 검사 22개와 데스크톱 표시를 확인했으며, 모바일 실화면은 미검증이다.
 --- 12차/docs/읽기안내/레벨5.md
@@ -542,7 +542,7 @@
 +실제 학습은 stopped_by_user 상태로 유지했다. 단지 ID 미상 31행(최종 테스트 전세 3·월세 1)을 임의 삭제하거나 가짜 ID로 보완하지 않았다. 독립 위치 정답과 계약 당시 라벨·시설·인구의 공개 판본은 미입증이다. 실제 예측 성능·가설 지지는 미측정이고 완성 원고도 없다. 12차의 Python native 종료 원인은 미확정이며 이번 재현 진단 통과가 원인 수리를 뜻하지 않는다.
  
 -유한한 Decimal이 float 표현 범위를 초과하는 경계를 차단했다. 유한성은 통계적 타당성이나 원천 자료의 사실성을 뜻하지 않는다.
-+[상세](../차수설명.md#user-content-reading-level-5) · [전체 근거](../13차_연구준비.md)
++[상세](../차수설명.md#reading-level-5) · [전체 근거](../13차_연구준비.md)
 +
 +13차 화면은 1초 상태 확인·실제 완료량/전체량·바별 다른 그라데이션을 적용한다. 미확정 진행률과 실제 학습 중단을 보존한다. 별도 화면 로직 검사 22개와 데스크톱 표시를 확인했으며, 모바일 실화면은 미검증이다.
 --- 12차/docs/차수목록.md
@@ -615,7 +615,7 @@
  
 -
 -원천 숫자도 실수 범위를 벗어나 무한대로 바뀌면 계산 전에 거부한다.
-+[공통 근거](13차_연구준비.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨1.md) · [English](../../en/docs/round13.md#user-content-reading-level-1) · [이전12차](../../12차/docs/차수설명.md#user-content-reading-level-1)
++[공통 근거](13차_연구준비.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨1.md) · [English](../../en/docs/round13.md#reading-level-1) · [이전12차](../../12차/docs/차수설명.md#reading-level-1)
  
  <a id="reading-level-2"></a>
  
@@ -642,7 +642,7 @@
  
 -
 -원천 숫자는 Decimal 검사 뒤 실제 float 변환 결과도 유한한지 검사한다.
-+[공통 근거](13차_연구준비.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨2.md) · [English](../../en/docs/round13.md#user-content-reading-level-2) · [이전12차](../../12차/docs/차수설명.md#user-content-reading-level-2)
++[공통 근거](13차_연구준비.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨2.md) · [English](../../en/docs/round13.md#reading-level-2) · [이전12차](../../12차/docs/차수설명.md#reading-level-2)
  
  <a id="reading-level-3"></a>
  
@@ -670,7 +670,7 @@
  
 -
 -원천 수치 2개 회귀 검사를 추가했다. 범위 초과 거부와 정상 정수·빈 값·큰 유한 실수를 함께 확인한다.
-+[공통 근거](13차_연구준비.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨3.md) · [English](../../en/docs/round13.md#user-content-reading-level-3) · [이전12차](../../12차/docs/차수설명.md#user-content-reading-level-3)
++[공통 근거](13차_연구준비.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨3.md) · [English](../../en/docs/round13.md#reading-level-3) · [이전12차](../../12차/docs/차수설명.md#reading-level-3)
  
  <a id="reading-level-4"></a>
  
@@ -697,7 +697,7 @@
  
 -
 -`national_sources.number`는 float 변환 후 `math.isfinite`로 검사하며 기존 정수 경로를 보존한다.
-+[공통 근거](13차_연구준비.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨4.md) · [English](../../en/docs/round13.md#user-content-reading-level-4) · [이전12차](../../12차/docs/차수설명.md#user-content-reading-level-4)
++[공통 근거](13차_연구준비.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨4.md) · [English](../../en/docs/round13.md#reading-level-4) · [이전12차](../../12차/docs/차수설명.md#reading-level-4)
  
  <a id="reading-level-5"></a>
  
@@ -723,7 +723,7 @@
 +실제 학습은 stopped_by_user 상태로 유지했다. 단지 ID 미상 31행(최종 테스트 전세 3·월세 1)을 임의 삭제하거나 가짜 ID로 보완하지 않았다. 독립 위치 정답과 계약 당시 라벨·시설·인구의 공개 판본은 미입증이다. 실제 예측 성능·가설 지지는 미측정이고 완성 원고도 없다. 12차의 Python native 종료 원인은 미확정이며 이번 재현 진단 통과가 원인 수리를 뜻하지 않는다.
  
 -유한한 Decimal이 float 표현 범위를 초과하는 경계를 차단했다. 유한성은 통계적 타당성이나 원천 자료의 사실성을 뜻하지 않는다.
-+[공통 근거](13차_연구준비.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨5.md) · [English](../../en/docs/round13.md#user-content-reading-level-5) · [이전12차](../../12차/docs/차수설명.md#user-content-reading-level-5)
++[공통 근거](13차_연구준비.md) · [프로젝트 같은 수준](../../docs/읽기안내/레벨5.md) · [English](../../en/docs/round13.md#reading-level-5) · [이전12차](../../12차/docs/차수설명.md#reading-level-5)
 +
 +### 추가 자료형·대시보드 점검
 +
@@ -1167,7 +1167,7 @@
 +.progress-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px;margin:24px 0}.progress-heading{display:flex;justify-content:space-between;gap:16px;align-items:baseline;margin-bottom:10px}.progress-heading strong{font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums}.progress-row .bar-track{height:14px;border-radius:7px;background:rgba(115,133,160,.15);overflow:hidden}.progress-row .bar-fill{height:100%;border-radius:inherit;transition:width .25s ease}.progress-row small{display:block;margin-top:9px;color:var(--muted);font-variant-numeric:tabular-nums}#poll-status{font-size:12px;font-variant-numeric:tabular-nums}#progress-note{line-height:1.7}.bar-row .bar-fill{border-radius:inherit}@media(max-width:650px){.progress-bars{grid-template-columns:1fr;gap:22px}.progress-heading strong{font-size:22px}}@media(prefers-reduced-motion:reduce){.progress-row .bar-fill{transition:none}}
 --- 12차/변경기록.md
 +++ 13차/변경기록.md
-@@ -1,14 +1,15 @@
+@@ -1,14 +1,17 @@
 -# 새 연구 12차 변경 기록
 +# 새 연구13차 변경 기록
  
@@ -1192,6 +1192,8 @@
  
 -원천 수치의 float 범위 초과도 거부한다. 정상 수치 보존과 범위 초과 거부 2개 검사를 추가했다. [상세 근거](docs/12차_설계구조검증.md)에서 세 수정 경계와 재검증 기록을 확인할 수 있다.
 +13차 화면은 1초 상태 확인·실제 완료량/전체량·바별 다른 그라데이션을 적용한다. 미확정 진행률과 실제 학습 중단을 보존한다. 별도 화면 로직 검사 22개와 데스크톱 표시를 확인했으며, 모바일 실화면은 미검증이다.
++
++GitHub 실제 화면에서 user-content 접두 fragment는 해당 단계로 이동하지 않는 현상을 확인했다. 현재13차·프로젝트 한영 안내를 원래 reading-level fragment로 수정했다. 과거차수 원문과 보호 수식4문서는 보존한다.
 --- 12차/사용안내.md
 +++ 13차/사용안내.md
 @@ -1,7 +1,17 @@
@@ -1202,7 +1204,7 @@
 +Python3.12와 기존 고정 의존성을 사용한다. scripts/build_rust.ps1로 현재 파서를 빌드한다. python -B -X utf8 -X faulthandler -m unittest discover -s tests -v에서214개 검사를 확인했다. python -B -X utf8 -m rentlab.research_readiness --audit PRIVATE_FULL_AUDIT.json --output NEW_REPORT.json은 전수감사 집계만 검사한다. 현재 근거 부족 상태에서 종료2는 준비 보류를 뜻하며 학습을 호출하지 않는다. inspect_join은 이미 정제된 적격 계약과 승인 검토할 관측표의 같은 행을 사용한다.
  
 -[실패 조건과 근거](docs/12차_설계구조검증.md) · [가설·수식](docs/논문_가설과_수식.md)
-+[LEVEL1](docs/차수설명.md#user-content-reading-level-1) · [LEVEL2](docs/차수설명.md#user-content-reading-level-2) · [LEVEL3](docs/차수설명.md#user-content-reading-level-3) · [LEVEL4](docs/차수설명.md#user-content-reading-level-4) · [LEVEL5](docs/차수설명.md#user-content-reading-level-5)
++[LEVEL1](docs/차수설명.md#reading-level-1) · [LEVEL2](docs/차수설명.md#reading-level-2) · [LEVEL3](docs/차수설명.md#reading-level-3) · [LEVEL4](docs/차수설명.md#reading-level-4) · [LEVEL5](docs/차수설명.md#reading-level-5)
  
 -원천 수치의 float 범위 초과도 거부한다. 정상 수치 보존과 범위 초과 거부 2개 검사를 추가했다. [상세 근거](docs/12차_설계구조검증.md)에서 세 수정 경계와 재검증 기록을 확인할 수 있다.
 +[정확한 범위·남은 조건](docs/13차_연구준비.md)
