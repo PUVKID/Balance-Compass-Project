@@ -50,7 +50,7 @@ The fixed eight-hypothesis experiment and external-feature comparisons have diff
 
 ### Inspect preparation without training
 
-Build Rust, run the regression suite, then use research_readiness --audit --output on an existing audit report. It validates aggregates and creates a new report; it does not fit a model.
+Build Rust, run the regression suite, then use `research_readiness --audit --output` on an existing audit report. It validates aggregates and creates a new report; it does not fit a model.
 
 | Area | Condition or behavior | Boundary |
 |---|---|---|
@@ -66,13 +66,13 @@ Build Rust, run the regression suite, then use research_readiness --audit --outp
 
 ### Guard expansion and inspect join coverage
 
-The expansion path now shares research_code_snapshot at entry and before publication. The preparation module checks aggregate consistency and feature joins independently of fitting.
+The expansion path now shares `research_code_snapshot` at entry and before publication. The preparation module checks aggregate consistency and feature joins independently of fitting.
 
 | Area | Condition or behavior | Boundary |
 |---|---|---|
 | Expansion guard | Python/Rust/existing parser files | Clean staging on mutation; do not publish final output |
 | Aggregate validator | Eight splits and all row/cluster denominators | Reject partial, nonfinite, boolean or inconsistent counts |
-| inspect_join | As-of filter and target/split missingness | Does not certify source history or linkage truth |
+| `inspect_join` | As-of filter and target/split missingness | Does not certify source history or linkage truth |
 
 [Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level4.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-4) · [Previous round](round12.md#reading-level-4)
 

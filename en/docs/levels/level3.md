@@ -132,7 +132,7 @@ Two source-number regressions cover overflow rejection and valid formatted, inte
 
 ## Latest Round13
 
-Build Rust, run the regression suite, then use research_readiness --audit --output on an existing audit report. It validates aggregates and creates a new report; it does not fit a model.
+Build Rust, run the regression suite, then use `research_readiness --audit --output` on an existing audit report. It validates aggregates and creates a new report; it does not fit a model.
 
 | Area | Condition or behavior | Boundary |
 |---|---|---|

@@ -130,13 +130,13 @@ station_features resets the internal row index and restores the original index a
 
 ## Latest Round13
 
-The expansion path now shares research_code_snapshot at entry and before publication. The preparation module checks aggregate consistency and feature joins independently of fitting.
+The expansion path now shares `research_code_snapshot` at entry and before publication. The preparation module checks aggregate consistency and feature joins independently of fitting.
 
 | Area | Condition or behavior | Boundary |
 |---|---|---|
 | Expansion guard | Python/Rust/existing parser files | Clean staging on mutation; do not publish final output |
 | Aggregate validator | Eight splits and all row/cluster denominators | Reject partial, nonfinite, boolean or inconsistent counts |
-| inspect_join | As-of filter and target/split missingness | Does not certify source history or linkage truth |
+| `inspect_join` | As-of filter and target/split missingness | Does not certify source history or linkage truth |
 
 [Round13 at this level](../round13.md#reading-level-4) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-4) · [Current source](../../../13차/)
 
