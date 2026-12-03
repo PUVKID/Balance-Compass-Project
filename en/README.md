@@ -21,6 +21,14 @@ The manuscript is completed and awaiting publication; acceptance is not confirme
 
 [All revisions](../docs/REVISION_INDEX.md)
 
+## Round 16 · comprehensive comparison
+
+**Completed study: 514 fits, 42 forecast contexts and 5,670 reported rows.** The three primary conditions were not met. Manuscripts are complete but unpublished and remain private. This archive does not restart research.
+
+| Round | Files | Details | Comparison |
+|---|---|---|---|
+| 16차 | [Source](../16차/) | [LEVEL 1–5](docs/balance16.md) | [Compare](../16차/comparison.md) |
+
 <details>
 <summary>Historical research notes through round 13</summary>
 

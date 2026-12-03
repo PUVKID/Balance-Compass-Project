@@ -1,5 +1,9 @@
 # LEVEL 1 - Beginner
 
+| Round | Details |
+|---|---|
+| 16차 | [LEVEL 1](../balance16.md#user-content-reading-level-1) |
+
 ## Latest research
 
 | Round | Same-level explanation |

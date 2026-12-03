@@ -1,5 +1,9 @@
 # LEVEL 4 - Advanced
 
+| Round | Details |
+|---|---|
+| 16차 | [LEVEL 4](../balance16.md#user-content-reading-level-4) |
+
 ## Latest research
 
 | Round | Same-level explanation |
