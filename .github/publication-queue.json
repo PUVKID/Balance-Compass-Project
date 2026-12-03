@@ -8,6 +8,13 @@
       "not_before": "2026-12-03T09:00:00+09:00",
       "payload_commit": "b685dce53778ea0ed92166620f38ebec287206a3",
       "payload_sha256": "475c7119120cb5ff4668c9ef2897601d34da4ead34c2419db4f15a25e07dce31"
+    },
+    {
+      "id": "balance14-15-research",
+      "date": "2026-12-04",
+      "not_before": "2026-12-04T09:00:00+09:00",
+      "payload_commit": "dc5575397037fb261d96ad99e5901955e72f9457",
+      "payload_sha256": "f72aa4bb036273a31bc223a09aae075f091888b9324786276ea459b67afd4b77"
     }
   ]
 }
