@@ -1,0 +1,467 @@
+{
+  "scope": "Independent arithmetic audit of eight saved CSVs; original supervisor did not exit successfully. No new fit or bootstrap rerun.",
+  "audited_csv_count": 8,
+  "mismatches": 0,
+  "results": [
+    {
+      "target": "jeonse",
+      "role": "primary",
+      "rows": 372671,
+      "metrics": {
+        "selected": {
+          "n": 372671,
+          "mae": 79257750.3308464,
+          "rmse": 136583216.57391515,
+          "coverage": 0.8850487427248163,
+          "width": 309178961.43959284,
+          "interval_score": 600794369.2034196,
+          "interval_rows": 372671,
+          "missing_interval_rows": 0
+        },
+        "global_median": {
+          "n": 372671,
+          "mae": 176199529.9070762,
+          "rmse": 289371468.34807354,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 372671
+        },
+        "ridge": {
+          "n": 372671,
+          "mae": 79257750.3308464,
+          "rmse": 136583216.57391515,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 372671
+        },
+        "hist_gradient_boosting": {
+          "n": 372671,
+          "mae": 80907062.86022224,
+          "rmse": 128858074.4786702,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 372671
+        },
+        "region_median": {
+          "n": 372671,
+          "mae": 104767413.36191976,
+          "rmse": 185082305.89818156,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 372671
+        },
+        "ai": {
+          "n": 372671,
+          "mae": 79257750.3308464,
+          "rmse": 136583216.57391515,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 372671
+        }
+      },
+      "evaluation_split": "general evaluation",
+      "source_group": "결과",
+      "source_csv": "jeonse_predictions.csv"
+    },
+    {
+      "target": "jeonse",
+      "role": "primary",
+      "rows": 78065,
+      "metrics": {
+        "selected": {
+          "n": 78065,
+          "mae": 443470159.89125973,
+          "rmse": 554184759.2475235,
+          "coverage": 0.028117594312431948,
+          "width": 203912045.22686148,
+          "interval_score": 7056768019.194262,
+          "interval_rows": 78065,
+          "missing_interval_rows": 0
+        },
+        "global_median": {
+          "n": 78065,
+          "mae": 402072798.6933965,
+          "rmse": 555729437.4186773,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 78065
+        },
+        "ridge": {
+          "n": 78065,
+          "mae": 443470159.89125973,
+          "rmse": 554184759.2475235,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 78065
+        },
+        "hist_gradient_boosting": {
+          "n": 78065,
+          "mae": 408123039.9947692,
+          "rmse": 531033744.3481076,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 78065
+        },
+        "region_median": {
+          "n": 78065,
+          "mae": 402072798.6933965,
+          "rmse": 555729437.4186773,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 78065
+        },
+        "ai": {
+          "n": 78065,
+          "mae": 443470159.89125973,
+          "rmse": 554184759.2475235,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 78065
+        }
+      },
+      "evaluation_split": "Seoul holdout",
+      "source_group": "홀드아웃결과",
+      "source_csv": "jeonse_predictions.csv"
+    },
+    {
+      "target": "jeonse",
+      "role": "exploratory",
+      "rows": 372671,
+      "metrics": {
+        "full": {
+          "n": 372671,
+          "mae": 76913196.49310854,
+          "rmse": 134134661.96789996,
+          "coverage": 0.8903671066436616,
+          "width": 307301366.3331716,
+          "interval_score": 591420282.7512761,
+          "interval_rows": 372671,
+          "missing_interval_rows": 0
+        },
+        "basic": {
+          "n": 372671,
+          "mae": 79257750.3308464,
+          "rmse": 136583216.57391515,
+          "coverage": 0.8850487427248163,
+          "width": 309178961.43959284,
+          "interval_score": 600794369.2034196,
+          "interval_rows": 372671,
+          "missing_interval_rows": 0
+        },
+        "without_local_context": {
+          "n": 372671,
+          "mae": 79257750.3308464,
+          "rmse": 136583216.57391515,
+          "coverage": 0.8850487427248163,
+          "width": 309178961.43959284,
+          "interval_score": 600794369.2034196,
+          "interval_rows": 372671,
+          "missing_interval_rows": 0
+        }
+      },
+      "evaluation_split": "nationwide exploratory evaluation",
+      "source_group": "전국",
+      "source_csv": "jeonse_expansion_predictions.csv"
+    },
+    {
+      "target": "jeonse",
+      "role": "exploratory",
+      "rows": 78065,
+      "metrics": {
+        "full": {
+          "n": 78065,
+          "mae": 431361616.7783228,
+          "rmse": 540144129.2669207,
+          "coverage": 0.03279318516620765,
+          "width": 203608043.26913214,
+          "interval_score": 6819959160.983117,
+          "interval_rows": 78065,
+          "missing_interval_rows": 0
+        },
+        "basic": {
+          "n": 78065,
+          "mae": 443470159.89125973,
+          "rmse": 554184759.2475235,
+          "coverage": 0.028117594312431948,
+          "width": 203912045.22686148,
+          "interval_score": 7056768019.194262,
+          "interval_rows": 78065,
+          "missing_interval_rows": 0
+        },
+        "without_local_context": {
+          "n": 78065,
+          "mae": 443470159.89125973,
+          "rmse": 554184759.2475235,
+          "coverage": 0.028117594312431948,
+          "width": 203912045.22686148,
+          "interval_score": 7056768019.194262,
+          "interval_rows": 78065,
+          "missing_interval_rows": 0
+        }
+      },
+      "evaluation_split": "Seoul exploratory evaluation",
+      "source_group": "서울",
+      "source_csv": "jeonse_expansion_predictions.csv"
+    },
+    {
+      "target": "monthly",
+      "role": "primary",
+      "rows": 377571,
+      "metrics": {
+        "selected": {
+          "n": 377571,
+          "mae": 259356.9475047379,
+          "rmse": 460310.8282449722,
+          "coverage": 0.8909264747557413,
+          "width": 1013506.9778326554,
+          "interval_score": 2025244.0204330173,
+          "interval_rows": 377571,
+          "missing_interval_rows": 0
+        },
+        "global_median": {
+          "n": 377571,
+          "mae": 457398.71441397775,
+          "rmse": 802142.8446171066,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 377571
+        },
+        "ridge": {
+          "n": 377571,
+          "mae": 295262.2799886626,
+          "rmse": 541533.6946928028,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 377571
+        },
+        "hist_gradient_boosting": {
+          "n": 377571,
+          "mae": 259356.9475047379,
+          "rmse": 460310.8282449722,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 377571
+        },
+        "region_median": {
+          "n": 377571,
+          "mae": 379851.63055425335,
+          "rmse": 694385.2281594776,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 377571
+        },
+        "ai": {
+          "n": 377571,
+          "mae": 259356.9475047379,
+          "rmse": 460310.8282449722,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 377571
+        },
+        "no_deposit": {
+          "n": 377571,
+          "mae": 301686.98400890065,
+          "rmse": 522739.90967776877,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 377571
+        }
+      },
+      "evaluation_split": "general evaluation",
+      "source_group": "결과",
+      "source_csv": "monthly_predictions.csv"
+    },
+    {
+      "target": "monthly",
+      "role": "primary",
+      "rows": 71001,
+      "metrics": {
+        "selected": {
+          "n": 71001,
+          "mae": 936475.9789447507,
+          "rmse": 1567836.9918158054,
+          "coverage": 0.39836058647061307,
+          "width": 751466.4315419595,
+          "interval_score": 13476103.29824586,
+          "interval_rows": 71001,
+          "missing_interval_rows": 0
+        },
+        "global_median": {
+          "n": 71001,
+          "mae": 863949.803523894,
+          "rmse": 1568350.9123154762,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 71001
+        },
+        "ridge": {
+          "n": 71001,
+          "mae": 1170753.1531825715,
+          "rmse": 1817520.4299180147,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 71001
+        },
+        "hist_gradient_boosting": {
+          "n": 71001,
+          "mae": 936475.9789447507,
+          "rmse": 1567836.9918158054,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 71001
+        },
+        "region_median": {
+          "n": 71001,
+          "mae": 863949.803523894,
+          "rmse": 1568350.9123154762,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 71001
+        },
+        "ai": {
+          "n": 71001,
+          "mae": 936475.9789447507,
+          "rmse": 1567836.9918158054,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 71001
+        },
+        "no_deposit": {
+          "n": 71001,
+          "mae": 845902.9707941823,
+          "rmse": 1465309.041727826,
+          "coverage": null,
+          "width": null,
+          "interval_score": null,
+          "interval_rows": 0,
+          "missing_interval_rows": 71001
+        }
+      },
+      "evaluation_split": "Seoul holdout",
+      "source_group": "홀드아웃결과",
+      "source_csv": "monthly_predictions.csv"
+    },
+    {
+      "target": "monthly",
+      "role": "exploratory",
+      "rows": 377571,
+      "metrics": {
+        "full": {
+          "n": 377571,
+          "mae": 263584.7106250687,
+          "rmse": 462224.9907219486,
+          "coverage": 0.8774667545971486,
+          "width": 1007959.7151627606,
+          "interval_score": 2035614.8188677267,
+          "interval_rows": 377571,
+          "missing_interval_rows": 0
+        },
+        "basic": {
+          "n": 377571,
+          "mae": 259356.9475047379,
+          "rmse": 460310.8282449722,
+          "coverage": 0.8909264747557413,
+          "width": 1013506.9778326554,
+          "interval_score": 2025244.0204330173,
+          "interval_rows": 377571,
+          "missing_interval_rows": 0
+        },
+        "without_local_context": {
+          "n": 377571,
+          "mae": 259356.9475047379,
+          "rmse": 460310.8282449722,
+          "coverage": 0.8909264747557413,
+          "width": 1013506.9778326554,
+          "interval_score": 2025244.0204330173,
+          "interval_rows": 377571,
+          "missing_interval_rows": 0
+        }
+      },
+      "evaluation_split": "nationwide exploratory evaluation",
+      "source_group": "전국",
+      "source_csv": "monthly_expansion_predictions.csv"
+    },
+    {
+      "target": "monthly",
+      "role": "exploratory",
+      "rows": 71001,
+      "metrics": {
+        "full": {
+          "n": 71001,
+          "mae": 930779.4928321756,
+          "rmse": 1562810.386579534,
+          "coverage": 0.3936000901395755,
+          "width": 736526.5882293736,
+          "interval_score": 13453674.994351309,
+          "interval_rows": 71001,
+          "missing_interval_rows": 0
+        },
+        "basic": {
+          "n": 71001,
+          "mae": 936475.9789447507,
+          "rmse": 1567836.9918158054,
+          "coverage": 0.39836058647061307,
+          "width": 751466.4315419595,
+          "interval_score": 13476103.29824586,
+          "interval_rows": 71001,
+          "missing_interval_rows": 0
+        },
+        "without_local_context": {
+          "n": 71001,
+          "mae": 936475.9789447507,
+          "rmse": 1567836.9918158054,
+          "coverage": 0.39836058647061307,
+          "width": 751466.4315419595,
+          "interval_score": 13476103.29824586,
+          "interval_rows": 71001,
+          "missing_interval_rows": 0
+        }
+      },
+      "evaluation_split": "Seoul exploratory evaluation",
+      "source_group": "서울",
+      "source_csv": "monthly_expansion_predictions.csv"
+    }
+  ]
+}

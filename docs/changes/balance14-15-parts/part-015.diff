@@ -1,0 +1,1141 @@
+53\202\264/\353\240\210\353\262\2505.md"
+index e9c11d7..90e4f69 100644
+--- "a/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md"
++++ "b/docs/\354\235\275\352\270\260\354\225\210\353\202\264/\353\240\210\353\262\2505.md"
+@@ -1,174 +1,187 @@
+-# LEVEL 5 - Expert
+-
+-[한국어](#) · [English](../../en/docs/levels/level5.md)
+-
+-[프로젝트 첫 화면](../../README.md) · [같은 수준 프로필](https://github.com/PUVKID/PUVKID/blob/main/docs/읽기안내/레벨5.md)
+-
+-다른 수준: [LEVEL 1](레벨1.md) · [LEVEL 2](레벨2.md) · [LEVEL 3](레벨3.md) · [LEVEL 4](레벨4.md)
+-
+-| 차수 | 같은 수준 상세 | 상태 |
+-|---|---|---|
+-| 1차 | [초기 설계](../../2차/history/1차/차수설명.md#reading-level-5) | 보호 원문 |
+-| 2차 | [기존 구현](../../2차/docs/차수설명.md#reading-level-5) | 당시 실제 자료 미확보 |
+-| 3차 | [이번 수정](../../3차/docs/차수설명.md#reading-level-5) | **실제 실험 중지·성능 미산출** |
+-
+-잔차 순위 ceil((m+1)×0.90)의 split conformal을 쓴다. 단지 군집 percentile bootstrap 9,999회와 15개 평가 Bonferroni 원칙을 적용한 근사 구간을 계산한다. 시간 이동에서 90% 포함률이나 정확한 가족 95% 보장을 주장하지 않는다. 모델 재학습 불확실성은 포함하지 않는다.
+-
+-| 재현 요소 | 기록 | 경계 |
+-|---|---|---|
+-| 자료 | 원본 SHA·스냅숏·요청 조건 | 역사적 지역·모집단 완전성 미검증 |
+-| 모델 | 버전·설정·분할·후보 예측 | 고정 CPU 설정, 대규모 완료 성능 없음 |
+-| 가설 | 효과·구간·n·군집·유효 반복·코드 SHA | 표본 부족은 partial/unmeasured |
+-| 제안 지표 | BC_loss·3개 가중치 민감도 | 검증 전 조합 지표, 모델 선택에 미사용 |
+-
+-[문헌과 수식](../../3차/docs/논문_가설과_수식.md) · [BibTeX](../../3차/docs/참고문헌.bib) · [같은 수준 상세](../../3차/docs/읽기안내/레벨5.md). 원자료·실측 결과·개인 설정은 공개 소스와 분리한다. 금액의 정수 정규화 후 학습 계산은 부동소수다. 나눔고딕 [OFL](../../3차/web/OFL.txt)을 동봉한다.
+-
+-
+-| 4차 검토 축 | 재현 기준 | 추론 제한 |
+-|---|---|---|
+-| 시점 자격 | 유효기간과 계약일 KST 00시 이전 공표·원천 이력 | 정답 공개 이력이 미검증이면 엄격 실행을 거부합니다. |
+-| 탐색적 구간 | 단지 군집 9,999회·95% percentile 근사 구간 | 군집 미상/20개 미만 미산출, 기존 15개 검정 가족과 분리합니다. |
+-
+-[4차 같은 수준 설명](../../4차/docs/차수설명.md#reading-level-5) · [실행 조건](../../4차/docs/4차_실행안내.md)
+-
+-
+-| 최신 5차 | 실제 확보 | 사용 자격 |
+-|---|---|---|
+-| 인구·금리 | 6개년 21,156행·변경 63행 | 당시 발표 이력 미확보 |
+-| 단지·지도 | 21,805단지·정상점 21,207코드 | 현재 스냅샷 |
+-| 연결·검사 | 신규 387,989행 보수적 단지 연결 | 학습 중지·전국 대표성 미검증 |
+-
+-[5차 같은 수준 설명](../../5차/docs/차수설명.md#reading-level-5) · [5차 재현과 남은 조건](../../5차/docs/5차_자료검증.md)
+-
+-[5차 같은 수준 English](../../en/docs/round5.md#reading-level-5)
+-
+-## 6차 기록
+-
+-기존 15개 목표별 family, alpha=.1, bootstrap=9,999와 고정 서울 H5를 유지한다. full Seoul ID 집합 및 paired 정답·날짜·지역·군집을 검사해 사후 부분표본 비교를 막는다. Σn_g=n 및 Σn_g MAE_g/n=MAE, RMSE≥MAE가 표시 정합 조건이다.
+-
+-신뢰구간은 학습된 모델 조건부 군집 bootstrap 근사이며 시간 이동·군집 의존·작은 표본에서 보장을 주장하지 않는다. 시설 보고서는 진실성·완전성 검증을 대신하지 않으며 역사를 입증하지 못한다. 새 가설·효과 문턱·통계량·문헌 인용을 추가하지 않았다. 기존 수식과 인용 원문은 연결 문서에 보존했다.
+-
+-| 변경 | 확인 | 제한 |
+-|---|---|---|
+-| 저장 결과·화면 | 원행·분할·모드·서울 집합·수치 정합 | 실측 결과 미측정 |
+-| 시설 원천 | 4종 원문을 두 기준일로 검사 | 과거 운영·전국 완전성 미입증 |
+-| 기술 검증 | 145개 검사 통과 | 실제 학습 중지 |
+-
+-[6차 같은 수준 설명](../../6차/docs/차수설명.md#reading-level-5) · [전체 차수](../../6차/docs/차수목록.md) · [검증 계약](../../6차/docs/6차_검증계약.md)
+-
+-[6차 같은 수준 English](../../en/docs/round6.md#reading-level-5)
+-
+-
+-## 7차 기록
+-
+-H1–H8와15가족, 예측 alpha=.1/가설 family confidence=.95, seed20261126 및 최소 군집/지역 조건을 보존한다. B≥9999, ceil(.8B)≤B_valid≤B, k≥20은 확정 상태의 필수 근거다. 설정이 달라지면 효과가 있어도 기술 partial/inconclusive다.
+-
+-H5는 같은 스냅숏·전체 서울 계약과 고정 라이브러리/추정기 인자를 비교한다. 선택된 모델·학습 반복수는 결과라 달라질 수 있다. CI가 estimate를 포함한다는 조건은 넣지 않았고 군집 percentile 근사의 한계를 유지한다. 새 유의성·가설·모델 성능을 주장하지 않는다.
+-
+-| 확인 | 이번 관측 | 남은 조건 |
+-|---|---|---|
+-| 기술 검사 | 161개 통과 | 실측 성능 미측정 |
+-| 사전 검사 | 정상/미제공/부적합/덮어쓰기 거부 제어 통과 | 계약 조인·실험 전체 readiness 별도 |
+-| 실제 입력 | 특징 미제공 missing_input 확인 | 최종 특징 동결 미완료 |
+-| 실행 상태 | 학습 중지 유지 | 역사·물리정답·자원 검증 별도 |
+-
+-[7차 같은 수준 설명](../../7차/docs/차수설명.md#reading-level-5) · [입력 계약](../../7차/docs/7차_입력무결성.md)
+-
+-[7차 같은 수준 English](../../en/docs/round7.md#reading-level-5)
+-
+-
+-## 8차 기록
+-
+-군집 누락이 있는 전체 테스트의 bootstrap 확정 판정은 기존 규칙상 불완전하다. 학습 단지 중첩이 큰 시간 평가를 미학습 단지 일반화로 바꾸어 부르지 않는다. 보정 100행은 교환가능성·독립성을 입증하지 않는다.
+-
+-한국은행 공식 역사 문서 13건은 날짜·값의 부분 근거다. 당시 취득판의 무수정성·모든 금리 동결 회의·시설 역사·라벨 공개 시점을 입증하지 않는다. 8가설·15개 평가와 기존 수식·문턱, 확증·탐색 경계를 유지한다.
+-
+-| 검증 대상 | 직접 확인 | 해석 |
+-|---|---|---|
+-| 48개월 원문→확장 입력 | 4,845,086행·21항목/원행ID/군집ID 전수 일치 | 다운로드한 원문과 일치; 당시 신고판 입증 아님 |
+-| 기존 정제 | 2,857,449행; 비신규1,964,806/건축연도오류22,831 제외 | 배제 기준 변경 없음 |
+-| 외부 표 | 14개 CSV·427,418행; 행수/해시/행 폭 일치 | 원응답 전체 재검사와 구별 |
+-| 현재 단지 연결 | 385,030/2,857,449 = 13.4746% | 위치 정답 정확도·전국 대표성 아님 |
+-| 군집 미상 | 적격31행; 최종 테스트 월세1/전세3행 | 행 유지; 군집 추론의 부족 근거를 숨기지 않음 |
+-| 보정 집중 | 100행 이상이면서5단지 미만: 월세20/전세29지역 | 100행은100독립단지와 다름 |
+-| 금리 역사 문서 | 초기값+변경12건의 공식 문서13건 대조 | 발표일/값 근거; 모든 통계의 과거판 승인 아님 |
+-| 실행 입력 선택 | --manifest 경로·SHA 추적/166개 검사 통과 | 실제 학습·원자료 변경 없음 |
+-| 실제 학습 | stopped_by_user 원문 동일 | 성능/가설지지 미산출 |
+-
+-[8차 같은 수준 설명](../../8차/docs/차수설명.md#reading-level-5) · [전수검증](../../8차/docs/8차_전수검증.md)
+-
+-[8차 같은 수준 English](../../en/docs/round8.md#reading-level-5)
+-
+-
+-## 9차 기록
+-
+-같은 원천 manifest·설정이라는 선언만으로 결과 보정 행의 동일성을 대신하지 않는다. 이 수리는 H5 비교 입력의 추적성을 강화하지만 단지 간 독립성·시간 교환가능성·인과 일반화를 증명하지 않는다. 기존 8가설·15개 평가 및 다중평가 구간 조건은 유지하며 미입증 역사판과 군집 결손은 그대로 보고한다.
+-
+-| 연구 조건 | 9차가 확인하는 범위 | 입증하지 않는 범위 |
+-|---|---|---|
+-| H5 비교 입력 | 서울 제외 보정 모집합과 관측 키 동일성 | 지역 이동의 인과적 효과 |
+-| 분석 추적성 | 반환 요약·저장 JSON·복사 해시 연결 | 역사판과 원천 자료의 사실성 |
+-| 불확실성 | 기존 단지 bootstrap·15평가 규칙 유지 | 시간/군집 독립성과 포함률 보장 |
+-| 실측 주장 | 제어 검사만171개 통과 | 실제 성능·가설 지지·논문 완료 |
+-
+-[9차 같은 수준 설명](../../9차/docs/차수설명.md#reading-level-5) · [검증 상세](../../9차/docs/9차_결과대조.md)
+-
+-[9차 같은 수준 English](../../en/docs/round9.md#reading-level-5)
+-
+-
+-## 10차 기록
+-
+-BallTree 결과를 별도의 haversine atan2 산술과 대조했다. 이는 같은 좌표로 계산한 수치 일관성을 확인하며 실제 좌표 정확도·시설 운영 이력·모집단 완전성을 증명하지 않는다. 결측 식별자와 역사판 제한은 통계 추론에서 그대로 유지한다.
+-
+-| 증거 | 확인한 범위 | 확인하지 못한 범위 |
+-|---|---|---|
+-| 직접 거리 산술 | 최대 차이 < 1.924 × 10⁻⁹ m | 현장 측량 정확도 |
+-| 개수/환승 대조 | 제어 물리역 25개 / 노선 30행 | 전국 시설 완전성·보행거리 |
+-| 178개 회귀 | 기술 조건·이전 동작 보존 | 실측 성능·가설 지지·오류 부재의 절대 보장 |
+-
+-[10차 같은 수준](../../10차/docs/차수설명.md#reading-level-5) · [공통 수치·제약](../../10차/docs/10차_특징경계검증.md) · [English](../../en/docs/round10.md#reading-level-5)
+-
+-
+-## 11차 기록
+-
+-성능 함수의 유효성 검사는 잘못된 배열에서 생성된 점수를 막는다. 실제 자료의 진실성·표본 대표성·위치 정확도·역사적 가용성이나 가설 지지를 증명하지는 않는다.
+-
+-| 증거 | 입증 범위 | 미입증 |
+-|---|---|---|
+-| 기존 184개 + 추가 4개 회귀·기존 직접 산술 | 정상 입력의 공식 일치 | 실제 예측 성능 |
+-| `ValueError` 경계 | 오입력 점수화 차단 | 모든 오류의 부재 |
+-| 중지 기록 불변 | 실제 학습 미실행 | 대규모 실험 완료 |
+-
+-[11차 같은 수준](../../11차/docs/차수설명.md#reading-level-5) · [공통 계약](../../11차/docs/11차_성능경계검증.md) · [English](../../en/docs/round11.md#reading-level-5)
+-
+-
+-## 12차 기록
+-
+-원문 구조와 코드 바이트의 일관성이 실증 연구의 타당성을 대신하지 않는다. 누수 방지와 가설 계산은 현재 고정 명세와 대조했으며, 시간 이동·표본 선택·역사 판본은 여전히 연구 한계다.
+-
+-| 근거 | 확인한 범위 | 확인하지 못한 범위 |
+-|---|---|---|
+-| 엄격 CSV | 같은 바이트의 파싱 구조 | 신고 내용의 진실성 |
+-| 코드 목록 해시 | 관측 경계의 파일 일치 | 전체 환경·적재 객체·중간 원복 |
+-| 200개 제어 검사 | 회귀·실패 처리 | 실측 성능·위치 정답·미지 오류 부재 |
+-
+-[12차 같은 수준](../../12차/docs/차수설명.md#reading-level-5) · [공통 계약](../../12차/docs/12차_설계구조검증.md) · [English](../../en/docs/round12.md#reading-level-5)
+-
+-유한한 Decimal이 float 표현 범위를 초과하는 경계를 차단했다. 유한성은 통계적 타당성이나 원천 자료의 사실성을 뜻하지 않는다.
+-
+-
+-## 최신13차
+-
+-H1/H3/H5를 중심 서술로 묶어도15평가 보정을 유지한다. 외부 특징은 계열 조건부 탐색 비교이며 지역/시간 이동에서 이론 보장을 선언하지 않는다.
+-
+-| 영역 | 조건·동작 | 주의 |
+-|---|---|---|
+-| 사후 공개 스냅숏 | 과거 신고판 미입증·2025집계 열람 이력 | 눈가림 사전등록·실시간 성과 아님 |
+-| 불확실성 | 테스트 군집미상 전세3/월세1 | 전체계약 CI 완비 승인 불가 |
+-| 문헌·안정성 | 1차 공개초록4건 비교·50회 그래프 진단 | 독창성 확정·native 원인해결·전체부하 보장 아님 |
+-
+-실제 학습은 stopped_by_user 상태로 유지했다. 단지 ID 미상 31행(최종 테스트 전세 3·월세 1)을 임의 삭제하거나 가짜 ID로 보완하지 않았다. 독립 위치 정답과 계약 당시 라벨·시설·인구의 공개 판본은 미입증이다. 실제 예측 성능·가설 지지는 미측정이고 완성 원고도 없다. 12차의 Python native 종료 원인은 미확정이며 이번 재현 진단 통과가 원인 수리를 뜻하지 않는다.
+-
+-[13차 같은 수준](../../13차/docs/차수설명.md#reading-level-5) · [공통 근거](../../13차/docs/13차_연구준비.md) · [English](../../en/docs/round13.md#reading-level-5)
+-
+-13차 화면은 1초 상태 확인·실제 완료량/전체량·바별 다른 그라데이션을 적용한다. 미확정 진행률과 실제 학습 중단을 보존한다. 별도 화면 로직 검사 22개와 데스크톱 표시를 확인했으며, 모바일 실화면은 미검증이다.
++# LEVEL 5 - Expert
++
++## 최신 연구
++
++| 차수 | 같은 수준 설명 |
++|---|---|
++| 14 | [14차 · LEVEL 5](../../14차/docs/차수설명.md#reading-level-5) |
++| 15 | [15차 · LEVEL 5](../../15차/docs/차수설명.md#reading-level-5) |
++
++
++<details>
++<summary>13차까지의 당시 설명</summary>
++
++[한국어](#) · [English](../../en/docs/levels/level5.md)
++
++[프로젝트 첫 화면](../../README.md) · [같은 수준 프로필](https://github.com/PUVKID/PUVKID/blob/main/docs/읽기안내/레벨5.md)
++
++다른 수준: [LEVEL 1](레벨1.md) · [LEVEL 2](레벨2.md) · [LEVEL 3](레벨3.md) · [LEVEL 4](레벨4.md)
++
++| 차수 | 같은 수준 상세 | 상태 |
++|---|---|---|
++| 1차 | [초기 설계](../../2차/history/1차/차수설명.md#reading-level-5) | 보호 원문 |
++| 2차 | [기존 구현](../../2차/docs/차수설명.md#reading-level-5) | 당시 실제 자료 미확보 |
++| 3차 | [이번 수정](../../3차/docs/차수설명.md#reading-level-5) | **실제 실험 중지·성능 미산출** |
++
++잔차 순위 ceil((m+1)×0.90)의 split conformal을 쓴다. 단지 군집 percentile bootstrap 9,999회와 15개 평가 Bonferroni 원칙을 적용한 근사 구간을 계산한다. 시간 이동에서 90% 포함률이나 정확한 가족 95% 보장을 주장하지 않는다. 모델 재학습 불확실성은 포함하지 않는다.
++
++| 재현 요소 | 기록 | 경계 |
++|---|---|---|
++| 자료 | 원본 SHA·스냅숏·요청 조건 | 역사적 지역·모집단 완전성 미검증 |
++| 모델 | 버전·설정·분할·후보 예측 | 고정 CPU 설정, 대규모 완료 성능 없음 |
++| 가설 | 효과·구간·n·군집·유효 반복·코드 SHA | 표본 부족은 partial/unmeasured |
++| 제안 지표 | BC_loss·3개 가중치 민감도 | 검증 전 조합 지표, 모델 선택에 미사용 |
++
++[문헌과 수식](../../3차/docs/논문_가설과_수식.md) · [BibTeX](../../3차/docs/참고문헌.bib) · [같은 수준 상세](../../3차/docs/읽기안내/레벨5.md). 원자료·실측 결과·개인 설정은 공개 소스와 분리한다. 금액의 정수 정규화 후 학습 계산은 부동소수다. 나눔고딕 [OFL](../../3차/web/OFL.txt)을 동봉한다.
++
++
++| 4차 검토 축 | 재현 기준 | 추론 제한 |
++|---|---|---|
++| 시점 자격 | 유효기간과 계약일 KST 00시 이전 공표·원천 이력 | 정답 공개 이력이 미검증이면 엄격 실행을 거부합니다. |
++| 탐색적 구간 | 단지 군집 9,999회·95% percentile 근사 구간 | 군집 미상/20개 미만 미산출, 기존 15개 검정 가족과 분리합니다. |
++
++[4차 같은 수준 설명](../../4차/docs/차수설명.md#reading-level-5) · [실행 조건](../../4차/docs/4차_실행안내.md)
++
++
++| 최신 5차 | 실제 확보 | 사용 자격 |
++|---|---|---|
++| 인구·금리 | 6개년 21,156행·변경 63행 | 당시 발표 이력 미확보 |
++| 단지·지도 | 21,805단지·정상점 21,207코드 | 현재 스냅샷 |
++| 연결·검사 | 신규 387,989행 보수적 단지 연결 | 학습 중지·전국 대표성 미검증 |
++
++[5차 같은 수준 설명](../../5차/docs/차수설명.md#reading-level-5) · [5차 재현과 남은 조건](../../5차/docs/5차_자료검증.md)
++
++[5차 같은 수준 English](../../en/docs/round5.md#reading-level-5)
++
++## 6차 기록
++
++기존 15개 목표별 family, alpha=.1, bootstrap=9,999와 고정 서울 H5를 유지한다. full Seoul ID 집합 및 paired 정답·날짜·지역·군집을 검사해 사후 부분표본 비교를 막는다. Σn_g=n 및 Σn_g MAE_g/n=MAE, RMSE≥MAE가 표시 정합 조건이다.
++
++신뢰구간은 학습된 모델 조건부 군집 bootstrap 근사이며 시간 이동·군집 의존·작은 표본에서 보장을 주장하지 않는다. 시설 보고서는 진실성·완전성 검증을 대신하지 않으며 역사를 입증하지 못한다. 새 가설·효과 문턱·통계량·문헌 인용을 추가하지 않았다. 기존 수식과 인용 원문은 연결 문서에 보존했다.
++
++| 변경 | 확인 | 제한 |
++|---|---|---|
++| 저장 결과·화면 | 원행·분할·모드·서울 집합·수치 정합 | 실측 결과 미측정 |
++| 시설 원천 | 4종 원문을 두 기준일로 검사 | 과거 운영·전국 완전성 미입증 |
++| 기술 검증 | 145개 검사 통과 | 실제 학습 중지 |
++
++[6차 같은 수준 설명](../../6차/docs/차수설명.md#reading-level-5) · [전체 차수](../../6차/docs/차수목록.md) · [검증 계약](../../6차/docs/6차_검증계약.md)
++
++[6차 같은 수준 English](../../en/docs/round6.md#reading-level-5)
++
++
++## 7차 기록
++
++H1–H8와15가족, 예측 alpha=.1/가설 family confidence=.95, seed20261126 및 최소 군집/지역 조건을 보존한다. B≥9999, ceil(.8B)≤B_valid≤B, k≥20은 확정 상태의 필수 근거다. 설정이 달라지면 효과가 있어도 기술 partial/inconclusive다.
++
++H5는 같은 스냅숏·전체 서울 계약과 고정 라이브러리/추정기 인자를 비교한다. 선택된 모델·학습 반복수는 결과라 달라질 수 있다. CI가 estimate를 포함한다는 조건은 넣지 않았고 군집 percentile 근사의 한계를 유지한다. 새 유의성·가설·모델 성능을 주장하지 않는다.
++
++| 확인 | 이번 관측 | 남은 조건 |
++|---|---|---|
++| 기술 검사 | 161개 통과 | 실측 성능 미측정 |
++| 사전 검사 | 정상/미제공/부적합/덮어쓰기 거부 제어 통과 | 계약 조인·실험 전체 readiness 별도 |
++| 실제 입력 | 특징 미제공 missing_input 확인 | 최종 특징 동결 미완료 |
++| 실행 상태 | 학습 중지 유지 | 역사·물리정답·자원 검증 별도 |
++
++[7차 같은 수준 설명](../../7차/docs/차수설명.md#reading-level-5) · [입력 계약](../../7차/docs/7차_입력무결성.md)
++
++[7차 같은 수준 English](../../en/docs/round7.md#reading-level-5)
++
++
++## 8차 기록
++
++군집 누락이 있는 전체 테스트의 bootstrap 확정 판정은 기존 규칙상 불완전하다. 학습 단지 중첩이 큰 시간 평가를 미학습 단지 일반화로 바꾸어 부르지 않는다. 보정 100행은 교환가능성·독립성을 입증하지 않는다.
++
++한국은행 공식 역사 문서 13건은 날짜·값의 부분 근거다. 당시 취득판의 무수정성·모든 금리 동결 회의·시설 역사·라벨 공개 시점을 입증하지 않는다. 8가설·15개 평가와 기존 수식·문턱, 확증·탐색 경계를 유지한다.
++
++| 검증 대상 | 직접 확인 | 해석 |
++|---|---|---|
++| 48개월 원문→확장 입력 | 4,845,086행·21항목/원행ID/군집ID 전수 일치 | 다운로드한 원문과 일치; 당시 신고판 입증 아님 |
++| 기존 정제 | 2,857,449행; 비신규1,964,806/건축연도오류22,831 제외 | 배제 기준 변경 없음 |
++| 외부 표 | 14개 CSV·427,418행; 행수/해시/행 폭 일치 | 원응답 전체 재검사와 구별 |
++| 현재 단지 연결 | 385,030/2,857,449 = 13.4746% | 위치 정답 정확도·전국 대표성 아님 |
++| 군집 미상 | 적격31행; 최종 테스트 월세1/전세3행 | 행 유지; 군집 추론의 부족 근거를 숨기지 않음 |
++| 보정 집중 | 100행 이상이면서5단지 미만: 월세20/전세29지역 | 100행은100독립단지와 다름 |
++| 금리 역사 문서 | 초기값+변경12건의 공식 문서13건 대조 | 발표일/값 근거; 모든 통계의 과거판 승인 아님 |
++| 실행 입력 선택 | --manifest 경로·SHA 추적/166개 검사 통과 | 실제 학습·원자료 변경 없음 |
++| 실제 학습 | stopped_by_user 원문 동일 | 성능/가설지지 미산출 |
++
++[8차 같은 수준 설명](../../8차/docs/차수설명.md#reading-level-5) · [전수검증](../../8차/docs/8차_전수검증.md)
++
++[8차 같은 수준 English](../../en/docs/round8.md#reading-level-5)
++
++
++## 9차 기록
++
++같은 원천 manifest·설정이라는 선언만으로 결과 보정 행의 동일성을 대신하지 않는다. 이 수리는 H5 비교 입력의 추적성을 강화하지만 단지 간 독립성·시간 교환가능성·인과 일반화를 증명하지 않는다. 기존 8가설·15개 평가 및 다중평가 구간 조건은 유지하며 미입증 역사판과 군집 결손은 그대로 보고한다.
++
++| 연구 조건 | 9차가 확인하는 범위 | 입증하지 않는 범위 |
++|---|---|---|
++| H5 비교 입력 | 서울 제외 보정 모집합과 관측 키 동일성 | 지역 이동의 인과적 효과 |
++| 분석 추적성 | 반환 요약·저장 JSON·복사 해시 연결 | 역사판과 원천 자료의 사실성 |
++| 불확실성 | 기존 단지 bootstrap·15평가 규칙 유지 | 시간/군집 독립성과 포함률 보장 |
++| 실측 주장 | 제어 검사만171개 통과 | 실제 성능·가설 지지·논문 완료 |
++
++[9차 같은 수준 설명](../../9차/docs/차수설명.md#reading-level-5) · [검증 상세](../../9차/docs/9차_결과대조.md)
++
++[9차 같은 수준 English](../../en/docs/round9.md#reading-level-5)
++
++
++## 10차 기록
++
++BallTree 결과를 별도의 haversine atan2 산술과 대조했다. 이는 같은 좌표로 계산한 수치 일관성을 확인하며 실제 좌표 정확도·시설 운영 이력·모집단 완전성을 증명하지 않는다. 결측 식별자와 역사판 제한은 통계 추론에서 그대로 유지한다.
++
++| 증거 | 확인한 범위 | 확인하지 못한 범위 |
++|---|---|---|
++| 직접 거리 산술 | 최대 차이 < 1.924 × 10⁻⁹ m | 현장 측량 정확도 |
++| 개수/환승 대조 | 제어 물리역 25개 / 노선 30행 | 전국 시설 완전성·보행거리 |
++| 178개 회귀 | 기술 조건·이전 동작 보존 | 실측 성능·가설 지지·오류 부재의 절대 보장 |
++
++[10차 같은 수준](../../10차/docs/차수설명.md#reading-level-5) · [공통 수치·제약](../../10차/docs/10차_특징경계검증.md) · [English](../../en/docs/round10.md#reading-level-5)
++
++
++## 11차 기록
++
++성능 함수의 유효성 검사는 잘못된 배열에서 생성된 점수를 막는다. 실제 자료의 진실성·표본 대표성·위치 정확도·역사적 가용성이나 가설 지지를 증명하지는 않는다.
++
++| 증거 | 입증 범위 | 미입증 |
++|---|---|---|
++| 기존 184개 + 추가 4개 회귀·기존 직접 산술 | 정상 입력의 공식 일치 | 실제 예측 성능 |
++| `ValueError` 경계 | 오입력 점수화 차단 | 모든 오류의 부재 |
++| 중지 기록 불변 | 실제 학습 미실행 | 대규모 실험 완료 |
++
++[11차 같은 수준](../../11차/docs/차수설명.md#reading-level-5) · [공통 계약](../../11차/docs/11차_성능경계검증.md) · [English](../../en/docs/round11.md#reading-level-5)
++
++
++## 12차 기록
++
++원문 구조와 코드 바이트의 일관성이 실증 연구의 타당성을 대신하지 않는다. 누수 방지와 가설 계산은 현재 고정 명세와 대조했으며, 시간 이동·표본 선택·역사 판본은 여전히 연구 한계다.
++
++| 근거 | 확인한 범위 | 확인하지 못한 범위 |
++|---|---|---|
++| 엄격 CSV | 같은 바이트의 파싱 구조 | 신고 내용의 진실성 |
++| 코드 목록 해시 | 관측 경계의 파일 일치 | 전체 환경·적재 객체·중간 원복 |
++| 200개 제어 검사 | 회귀·실패 처리 | 실측 성능·위치 정답·미지 오류 부재 |
++
++[12차 같은 수준](../../12차/docs/차수설명.md#reading-level-5) · [공통 계약](../../12차/docs/12차_설계구조검증.md) · [English](../../en/docs/round12.md#reading-level-5)
++
++유한한 Decimal이 float 표현 범위를 초과하는 경계를 차단했다. 유한성은 통계적 타당성이나 원천 자료의 사실성을 뜻하지 않는다.
++
++
++## 최신13차
++
++H1/H3/H5를 중심 서술로 묶어도15평가 보정을 유지한다. 외부 특징은 계열 조건부 탐색 비교이며 지역/시간 이동에서 이론 보장을 선언하지 않는다.
++
++| 영역 | 조건·동작 | 주의 |
++|---|---|---|
++| 사후 공개 스냅숏 | 과거 신고판 미입증·2025집계 열람 이력 | 눈가림 사전등록·실시간 성과 아님 |
++| 불확실성 | 테스트 군집미상 전세3/월세1 | 전체계약 CI 완비 승인 불가 |
++| 문헌·안정성 | 1차 공개초록4건 비교·50회 그래프 진단 | 독창성 확정·native 원인해결·전체부하 보장 아님 |
++
++실제 학습은 stopped_by_user 상태로 유지했다. 단지 ID 미상 31행(최종 테스트 전세 3·월세 1)을 임의 삭제하거나 가짜 ID로 보완하지 않았다. 독립 위치 정답과 계약 당시 라벨·시설·인구의 공개 판본은 미입증이다. 실제 예측 성능·가설 지지는 미측정이고 완성 원고도 없다. 12차의 Python native 종료 원인은 미확정이며 이번 재현 진단 통과가 원인 수리를 뜻하지 않는다.
++
++[13차 같은 수준](../../13차/docs/차수설명.md#reading-level-5) · [공통 근거](../../13차/docs/13차_연구준비.md) · [English](../../en/docs/round13.md#reading-level-5)
++
++13차 화면은 1초 상태 확인·실제 완료량/전체량·바별 다른 그라데이션을 적용한다. 미확정 진행률과 실제 학습 중단을 보존한다. 별도 화면 로직 검사 22개와 데스크톱 표시를 확인했으며, 모바일 실화면은 미검증이다.
++
++</details>
+diff --git a/en/README.md b/en/README.md
+index c0eaf36..74b4664 100644
+--- a/en/README.md
++++ b/en/README.md
+@@ -1,89 +1,117 @@
+-# Balance Compass
+-
+-
+-The latest round adds research preparation, repeats full input audits and guards expanded execution. [Read Round13 in English](docs/round13.md).
+-
+-[한국어](../README.md) · **English**
+-
+-Balance Compass studies **apartment lease deposits, monthly rent, and prediction-interval reliability** across time and regions in South Korea. Deposits and monthly rent are separate targets; a monthly-rent prediction is conditional on the observed deposit, not an estimate of the causal effect of changing it.
+-
+-**Real-data training is stopped. No completed measured model performance is available.** The collected 48 monthly source files for 2022–2025 contain 4,845,086 rows. Collection counts are not training-sample counts. Synthetic checks establish technical behavior, not support for research hypotheses. There is no completed manuscript or publication claim.
+-
+-| Reading level | Start here |
+-|---|---|
+-| LEVEL 1 - Beginner | [Open guide](docs/levels/level1.md) |
+-| LEVEL 2 - Explorer | [Open guide](docs/levels/level2.md) |
+-| LEVEL 3 - Practitioner | [Open guide](docs/levels/level3.md) |
+-| LEVEL 4 - Advanced | [Open guide](docs/levels/level4.md) |
+-| LEVEL 5 - Expert | [Open guide](docs/levels/level5.md) |
+-
+-| Material or step | Available now | Still required |
+-|---|---|---|
+-| Contract input | Original 21 columns, row/source lineage and integrity checks | Final eligible analysis population and experiment freeze |
+-| Current facility snapshots | 12,004 school rows, 18,376 park rows, 898 railway-station rows acquired | Verified apartment coordinates, contract linkage and historical operation records |
+-| Apartment identifiers | 307,834 downloaded rows | Reconciliation with the advertised 44,628; the file is quarantined |
+-| Coordinate quality | One anomalous park coordinate recorded | Validation before using it as a predictor |
+-| National inputs | Population 2020–2025 (21,156 region-months), policy-rate history (63 changes), KAPT information (21,805 codes) | Historical vintages, mortgage rates, inflation, price indices and unsold housing |
+-| Current complex linkage | 387,989 source-new contracts across 3,162 complex codes (~13.47%) | Manual accuracy checks and unmatched-sample bias; no nationwide representativeness claim |
+-| Current map | 21,207 valid unique points among 22,641 codes | Quarantined conflicts/missing/invalid coordinates; facility integration outstanding |
+-| Modeling | Eight existing hypotheses and 15 evaluations retained | Resource checks, frozen experiment and explicitly authorized real training |
+-
+-## Research rounds
+-
+-| Research round | Scope | Detailed source | Comparison |
+-|---|---|---|---|
+-| 1 | Initial design and Rust money parser; no Python pipeline or dashboard yet | [Round 1 · Korean](../2차/history/1차/차수설명.md) | [Initial scope · Korean](../2차/history/1차/차수설명.md) |
+-| 2 | Local research pipeline, evaluation and read-only dashboard; nationwide experiment incomplete | [Round 2 · Korean](../2차/docs/차수설명.md) | [1 → 2 · Korean](../2차/docs/차수비교.md) |
+-| 3 | Strict inputs, target-specific summaries, locks/recovery, eight hypotheses and 15 evaluations | [Round 3 · Korean](../3차/docs/차수설명.md) | [2 → 3 · Korean](../3차/docs/차수비교.md) |
+-| 4 | Full-column preservation, public-source acquisition, time-aware feature joins and exploratory comparisons | [Round 4 · English](docs/round4.md) | [3 → 4 · Korean](../4차/docs/차수비교.md) |
+-| 5 | MOIS/BOK/KAPT acquisition, exact complex linkage and current-coordinate validation; training stopped | [Round 5 · English](docs/round5.md) | [4 → 5 · Korean](../5차/docs/차수비교.md) |
+-| 6 | Saved-prediction identity/split/mode validation, complete Seoul H5, dashboard consistency and facility eligibility | [Round 6 · English](docs/round6.md) | [5 → 6 · Korean](../6차/docs/차수비교.md) |
+-| 7 | Strict CSV/feature validation, fixed-condition evidence and a model-free preflight CLI; training stopped | [Round 7 · English](docs/round7.md) | [6 → 7 · Korean](../7차/docs/차수비교.md) |
+-| 8 | Full 48-month lineage audit, selected-manifest execution and analysis completion guards, cluster diagnostics and partial historical evidence | [Round 8 · English](docs/round8.md) | [7 → 8 · Korean](../8차/docs/차수비교.md) |
+-| 9 | Bind both saved summaries before combined analysis; match the exact non-Seoul calibration population and observations while allowing different predictions and row order | [Round 9 · English](docs/round9.md) | [8 → 9 · Korean](../9차/docs/차수비교.md) |
+-| 10 | Preserve spatial values under duplicate row labels; reject mixed identifier types and generated-column collisions | [Round 10 · English](docs/round10.md) | [9 → 10 · Korean](../10차/docs/차수비교.md) |
+-| 11 | Performance calculation boundaries | [Round 11 · English](docs/round11.md) · [Korean](../11차/docs/차수설명.md) | [10→11 · Korean](../11차/docs/차수비교.md) |
+-| 12 | Strict raw inputs and shared research-code guards | [Round 12 · English](docs/round12.md) · [Korean](../12차/docs/차수설명.md) | [11→12 · Korean](../12차/docs/차수비교.md) |
+-| 13 | Read-only research preparation and full re-audit | [Round13 · English](docs/round13.md) · [Korean](../13차/docs/차수설명.md) | [12→13 · Korean](../13차/docs/차수비교.md) |
+-
+-Rounds 1–3 remain in Korean and are explicitly labeled. Rounds 4–13 and the five current reading guides have English explanations.
+-
+-[Current source](../13차/) · [Current execution and remaining conditions](docs/round13.md#reading-level-3) · [Formulas and interpretation · Korean](../4차/docs/확장분석_수식과해석.md)
+-
+-Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../6차/docs/차수설명.md).
+-
+-
+-Revision 7 adds strict CSV/feature input validation, frozen-condition evidence and a model-free preflight CLI. It is available in Korean and English. Real training remains stopped and measured paper outcomes are unavailable. [Revision 7](../7차/docs/차수설명.md).
+-
+-
+-Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics and partial historical-rate evidence. Round 8 is available in Korean and English. Real training is stopped; complete research approval and measured outcomes are unavailable. [Revision 8 · Korean](../8차/docs/차수설명.md).
+-
+-
+-Revision 9 validates both saved summaries before combined analysis and checks holdout calibration contract identity against the ordinary non-Seoul subset. 171 controlled tests pass; real training remains stopped. Round 9 is available in Korean and English. [Revision 9 · Korean](../9차/docs/차수설명.md).
+-
+-
+-| Previous revision | English | Korean | Status |
+-|---|---|---|---|
+-| Round 9 | [Five reading levels](docs/round9.md) | [Detailed source revision](../9차/docs/차수설명.md) | 171 controlled tests; real training stopped |
+-
+-
+-| Previous revision | English | Korean | Status |
+-|---|---|---|---|
+-| Round 10 | [Five reading levels](docs/round10.md) | [Detailed revision](../10차/docs/차수설명.md) | 178 controlled tests; real training stopped |
+-
+-| Previous revision | English | Korean | Status |
+-|---|---|---|---|
+-| Round 11 | [Five levels](docs/round11.md) | [Detailed revision](../11차/docs/차수설명.md) | **188 controlled tests** (original 184 + four added); real training stopped |
+-
+-
+-**Round 11 cross-review repair:** complex inputs, alpha shape and conversion exceptions are now checked. All **188 tests passed**. [Observed checks and repair](docs/round11.md#user-content-cross-review-repair-and-observed-checks) distinguishes the original 184-test observations from this repair.
+-
+-| Previous revision | English | Korean | Status |
+-|---|---|---|---|
+-| Round 12 | [Five levels](docs/round12.md) | [Detailed revision](../12차/docs/차수설명.md) | 200 controlled tests; real training stopped |
+-
+-| Latest revision | English | Korean | Status |
+-|---|---|---|---|
+-| Round13 | [Five levels](docs/round13.md) | [Detailed revision](../13차/docs/차수설명.md) | 214 checks; real training stopped; evidence gaps remain |
+-
+-Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
++# Balance Compass
++
++[한국어](../README.md) · [English](#)
++
++**Rental prediction and uncertainty-aware financial allocation.** Round 14 independently audits saved rental results; round 15 evaluates sequential 49-industry predictions and cost-aware allocations.
++
++| Round | Research | Evidence and limit |
++|---|---|---|
++| [14](docs/round14.md) | Rental data expansion | Eight saved CSV audits, no arithmetic mismatches; original supervisor failure retained |
++| [15](docs/round15.md) | Financial allocation | 188 new fits, 260 independent comparisons; H2 superiority unsupported, H3/H4 conditional on fixed paths |
++
++The manuscript is completed and awaiting publication; acceptance is not confirmed. Unpublished manuscripts are not distributed.
++
++| Reading level | Round 14 | Round 15 |
++|---|---|---|
++| LEVEL 1 | [Read](../14차/en/round14-level1.md) | [Read](../15차/en/round15-level1.md) |
++| LEVEL 2 | [Read](../14차/en/round14-level2.md) | [Read](../15차/en/round15-level2.md) |
++| LEVEL 3 | [Read](../14차/en/round14-level3.md) | [Read](../15차/en/round15-level3.md) |
++| LEVEL 4 | [Read](../14차/en/round14-level4.md) | [Read](../15차/en/round15-level4.md) |
++| LEVEL 5 | [Read](../14차/en/round14-level5.md) | [Read](../15차/en/round15-level5.md) |
++
++[All revisions](../docs/REVISION_INDEX.md)
++
++<details>
++<summary>Historical research notes through round 13</summary>
++
++# Balance Compass
++
++
++The latest round adds research preparation, repeats full input audits and guards expanded execution. [Read Round13 in English](docs/round13.md).
++
++[한국어](../README.md) · **English**
++
++Balance Compass studies **apartment lease deposits, monthly rent, and prediction-interval reliability** across time and regions in South Korea. Deposits and monthly rent are separate targets; a monthly-rent prediction is conditional on the observed deposit, not an estimate of the causal effect of changing it.
++
++**Real-data training is stopped. No completed measured model performance is available.** The collected 48 monthly source files for 2022–2025 contain 4,845,086 rows. Collection counts are not training-sample counts. Synthetic checks establish technical behavior, not support for research hypotheses. There is no completed manuscript or publication claim.
++
++| Reading level | Start here |
++|---|---|
++| LEVEL 1 - Beginner | [Open guide](docs/levels/level1.md) |
++| LEVEL 2 - Explorer | [Open guide](docs/levels/level2.md) |
++| LEVEL 3 - Practitioner | [Open guide](docs/levels/level3.md) |
++| LEVEL 4 - Advanced | [Open guide](docs/levels/level4.md) |
++| LEVEL 5 - Expert | [Open guide](docs/levels/level5.md) |
++
++| Material or step | Available now | Still required |
++|---|---|---|
++| Contract input | Original 21 columns, row/source lineage and integrity checks | Final eligible analysis population and experiment freeze |
++| Current facility snapshots | 12,004 school rows, 18,376 park rows, 898 railway-station rows acquired | Verified apartment coordinates, contract linkage and historical operation records |
++| Apartment identifiers | 307,834 downloaded rows | Reconciliation with the advertised 44,628; the file is quarantined |
++| Coordinate quality | One anomalous park coordinate recorded | Validation before using it as a predictor |
++| National inputs | Population 2020–2025 (21,156 region-months), policy-rate history (63 changes), KAPT information (21,805 codes) | Historical vintages, mortgage rates, inflation, price indices and unsold housing |
++| Current complex linkage | 387,989 source-new contracts across 3,162 complex codes (~13.47%) | Manual accuracy checks and unmatched-sample bias; no nationwide representativeness claim |
++| Current map | 21,207 valid unique points among 22,641 codes | Quarantined conflicts/missing/invalid coordinates; facility integration outstanding |
++| Modeling | Eight existing hypotheses and 15 evaluations retained | Resource checks, frozen experiment and explicitly authorized real training |
++
++## Research rounds
++
++| Research round | Scope | Detailed source | Comparison |
++|---|---|---|---|
++| 1 | Initial design and Rust money parser; no Python pipeline or dashboard yet | [Round 1 · Korean](../2차/history/1차/차수설명.md) | [Initial scope · Korean](../2차/history/1차/차수설명.md) |
++| 2 | Local research pipeline, evaluation and read-only dashboard; nationwide experiment incomplete | [Round 2 · Korean](../2차/docs/차수설명.md) | [1 → 2 · Korean](../2차/docs/차수비교.md) |
++| 3 | Strict inputs, target-specific summaries, locks/recovery, eight hypotheses and 15 evaluations | [Round 3 · Korean](../3차/docs/차수설명.md) | [2 → 3 · Korean](../3차/docs/차수비교.md) |
++| 4 | Full-column preservation, public-source acquisition, time-aware feature joins and exploratory comparisons | [Round 4 · English](docs/round4.md) | [3 → 4 · Korean](../4차/docs/차수비교.md) |
++| 5 | MOIS/BOK/KAPT acquisition, exact complex linkage and current-coordinate validation; training stopped | [Round 5 · English](docs/round5.md) | [4 → 5 · Korean](../5차/docs/차수비교.md) |
++| 6 | Saved-prediction identity/split/mode validation, complete Seoul H5, dashboard consistency and facility eligibility | [Round 6 · English](docs/round6.md) | [5 → 6 · Korean](../6차/docs/차수비교.md) |
++| 7 | Strict CSV/feature validation, fixed-condition evidence and a model-free preflight CLI; training stopped | [Round 7 · English](docs/round7.md) | [6 → 7 · Korean](../7차/docs/차수비교.md) |
++| 8 | Full 48-month lineage audit, selected-manifest execution and analysis completion guards, cluster diagnostics and partial historical evidence | [Round 8 · English](docs/round8.md) | [7 → 8 · Korean](../8차/docs/차수비교.md) |
++| 9 | Bind both saved summaries before combined analysis; match the exact non-Seoul calibration population and observations while allowing different predictions and row order | [Round 9 · English](docs/round9.md) | [8 → 9 · Korean](../9차/docs/차수비교.md) |
++| 10 | Preserve spatial values under duplicate row labels; reject mixed identifier types and generated-column collisions | [Round 10 · English](docs/round10.md) | [9 → 10 · Korean](../10차/docs/차수비교.md) |
++| 11 | Performance calculation boundaries | [Round 11 · English](docs/round11.md) · [Korean](../11차/docs/차수설명.md) | [10→11 · Korean](../11차/docs/차수비교.md) |
++| 12 | Strict raw inputs and shared research-code guards | [Round 12 · English](docs/round12.md) · [Korean](../12차/docs/차수설명.md) | [11→12 · Korean](../12차/docs/차수비교.md) |
++| 13 | Read-only research preparation and full re-audit | [Round13 · English](docs/round13.md) · [Korean](../13차/docs/차수설명.md) | [12→13 · Korean](../13차/docs/차수비교.md) |
++
++Rounds 1–3 remain in Korean and are explicitly labeled. Rounds 4–13 and the five current reading guides have English explanations.
++
++[Current source](../13차/) · [Current execution and remaining conditions](docs/round13.md#reading-level-3) · [Formulas and interpretation · Korean](../4차/docs/확장분석_수식과해석.md)
++
++Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../6차/docs/차수설명.md).
++
++
++Revision 7 adds strict CSV/feature input validation, frozen-condition evidence and a model-free preflight CLI. It is available in Korean and English. Real training remains stopped and measured paper outcomes are unavailable. [Revision 7](../7차/docs/차수설명.md).
++
++
++Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics and partial historical-rate evidence. Round 8 is available in Korean and English. Real training is stopped; complete research approval and measured outcomes are unavailable. [Revision 8 · Korean](../8차/docs/차수설명.md).
++
++
++Revision 9 validates both saved summaries before combined analysis and checks holdout calibration contract identity against the ordinary non-Seoul subset. 171 controlled tests pass; real training remains stopped. Round 9 is available in Korean and English. [Revision 9 · Korean](../9차/docs/차수설명.md).
++
++
++| Previous revision | English | Korean | Status |
++|---|---|---|---|
++| Round 9 | [Five reading levels](docs/round9.md) | [Detailed source revision](../9차/docs/차수설명.md) | 171 controlled tests; real training stopped |
++
++
++| Previous revision | English | Korean | Status |
++|---|---|---|---|
++| Round 10 | [Five reading levels](docs/round10.md) | [Detailed revision](../10차/docs/차수설명.md) | 178 controlled tests; real training stopped |
++
++| Previous revision | English | Korean | Status |
++|---|---|---|---|
++| Round 11 | [Five levels](docs/round11.md) | [Detailed revision](../11차/docs/차수설명.md) | **188 controlled tests** (original 184 + four added); real training stopped |
++
++
++**Round 11 cross-review repair:** complex inputs, alpha shape and conversion exceptions are now checked. All **188 tests passed**. [Observed checks and repair](docs/round11.md#user-content-cross-review-repair-and-observed-checks) distinguishes the original 184-test observations from this repair.
++
++| Previous revision | English | Korean | Status |
++|---|---|---|---|
++| Round 12 | [Five levels](docs/round12.md) | [Detailed revision](../12차/docs/차수설명.md) | 200 controlled tests; real training stopped |
++
++| Latest revision | English | Korean | Status |
++|---|---|---|---|
++| Round13 | [Five levels](docs/round13.md) | [Detailed revision](../13차/docs/차수설명.md) | 214 checks; real training stopped; evidence gaps remain |
++
++Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
++
++</details>
+diff --git a/en/docs/levels/level1.md b/en/docs/levels/level1.md
+index 91a381e..5ff573d 100644
+--- a/en/docs/levels/level1.md
++++ b/en/docs/levels/level1.md
+@@ -1,141 +1,153 @@
+-# LEVEL 1 - Beginner
+-
+-
+-**Latest: Round13.** [Read the current round at this level](../round13.md#reading-level-1). The Round 4 foundation below is retained for context.
+-
+-[English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨1.md)
+-
+-[LEVEL 2](level2.md) · [LEVEL 3](level3.md) · [LEVEL 4](level4.md) · [LEVEL 5](level5.md)
+-
+-## Understand what is ready
+-
+-A collected file is like a box of receipts: having the receipts does not mean a prediction has been tested. Round 4 preserves the original fields and prepares information about nearby facilities. The program must still establish which facility observation belongs to each contract and whether that information existed at the relevant time.
+-
+-| Question | Plain-language answer | What to check |
+-|---|---|---|
+-| What enters the study? | Lease-contract rows and separately sourced facility records | Original source, row count and file fingerprint |
+-| What would come out? | Separate deposit/rent predictions and ranges | Real training is stopped, so these are intended outputs, not measured results |
+-| How is accuracy read? | MAE is the average absolute difference between predicted and actual amounts | A small average does not make every individual prediction correct |
+-| Why show a range? | An interval expresses uncertainty around the prediction | Read inclusion rate together with interval width |
+-
+-Start with the status table, then read the round at this same level. Treat missing results as unavailable; they are not zero. A facility-data download is not a verified link to a home, and a current facility list does not prove its historical state.
+-
+-[Round 4 at this level](../round4.md#reading-level-1) · [Round 4 source](../../../4차/)
+-
+-| Earlier round · Korean | Same-level detail |
+-|---|---|
+-| 1 | [Round 1](../../../2차/history/1차/차수설명.md#reading-level-1) |
+-| 2 | [Round 2](../../../2차/docs/차수설명.md#reading-level-1) |
+-| 3 | [Round 3](../../../3차/docs/차수설명.md#reading-level-1) |
+-
+-## Round 5 · Data Acquisition
+-
+-| Focus | Current behavior | Boundary |
+-|---|---|---|
+-| Collected information | Six population years, earlier policy-rate decisions, and current apartment information | A download is not a tested price prediction |
+-
+-[Round 5 at this level](../round5.md#reading-level-1) · [Round 5 source](../../../5차/)
+-
+-Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../../../6차/docs/차수설명.md#reading-level-1).
+-
+-## Round 6 · Prediction Integrity
+-
+-| Focus | Current behavior | Boundary |
+-|---|---|---|
+-| Prediction and facility integrity | Validate identities, splits, modes, Seoul comparisons and hash-bound facility reports | 145 technical checks do not establish measured hypothesis results or historical facility truth |
+-
+-[Round 6 at this level](../round6.md#reading-level-1) · [Round 6 source](../../../6차/)
+-
+-
+-Revision 7 adds strict CSV/feature input validation, frozen-condition evidence and a model-free preflight CLI. It is available in Korean and English. Real training remains stopped and measured paper outcomes are unavailable. [Revision 7](../../../7차/docs/차수설명.md#reading-level-1).
+-
+-## Round 7 · Input Integrity
+-
+-| Focus | Current checks | Boundary |
+-|---|---|---|
+-| Input and inference integrity | Strict CSV, complete feature observations, fixed H5 methods and bootstrap evidence | Model-free preflight does not grant experiment readiness or authorize stopped training |
+-
+-[Round 7 at this level](../round7.md#reading-level-1) · [Round 7 source](../../../7차/)
+-
+-
+-Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics and partial historical-rate evidence. Round 8 is available in Korean and English. Real training is stopped; complete research approval and measured outcomes are unavailable. [Revision 8 · Korean](../../../8차/docs/차수설명.md#reading-level-1).
+-
+-## Round 8 record
+-
+-| Focus | Current checks | Boundary |
+-|---|---|---|
+-| Input lineage and completion | Full 48-month audit, selected manifest and post-analysis hash checks | Data integrity is not independent location truth, historical-vintage approval or measured performance |
+-
+-[Round 8 at this level](../round8.md#reading-level-1) · [Round 8 source](../../../8차/)
+-
+-
+-Revision 9 validates both saved summaries before combined analysis and checks holdout calibration contract identity against the ordinary non-Seoul subset. 171 controlled tests pass; real training remains stopped. Round 9 is available in Korean and English. [Revision 9 · Korean](../../../9차/docs/차수설명.md#reading-level-1).
+-
+-
+-## Round 9 record
+-
+-A result file and its saved description must tell the same story. Before comparing the two experiments, the program checks both descriptions. A different contract cannot quietly replace a calibration example. Different predictions are expected when a different model is trained.
+-
+-| Situation | Check | Outcome |
+-|---|---|---|
+-| Description and stored result disagree | Both saved summaries | Stop before combined analysis |
+-| A different contract is substituted | Contract identity | Reject the comparison |
+-| A new model predicts a different amount | Observed contract is unchanged | Allow the comparison |
+-
+-[Round 9 at this level](../round9.md#reading-level-1) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#reading-level-1)
+-
+-
+-## Round 10 record
+-
+-Repeated table-row labels do not mean the apartments are the same. The fix prevents one apartment’s station and line counts from overwriting another’s. Existing contract information cannot be replaced by new feature or provenance columns.
+-
+-| Situation | Meaning | Action |
+-|---|---|---|
+-| Same row label, different apartment | Separate observations | Compute each apartment separately |
+-| A destination column already exists | Existing information | Reject the join |
+-| Apartment key is unknown | Insufficient evidence | Keep missing features |
+-
+-[Round 10 at this level](../round10.md#reading-level-1) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#reading-level-1)
+-
+-
+-## Round 11 record
+-
+-Two actual values require two corresponding predictions. Wrong shapes and missing values must not become performance scores.
+-
+-| Case | Meaning | Behavior |
+-|---|---|---|
+-| Two actuals and a matrix | Ambiguous pairing | Reject two-dimensional input |
+-| Empty or NaN values | Insufficient calculation input | Reject before scoring |
+-| Negative radius | Invalid interval | Reject the calculation |
+-
+-[Round 11 at this level](../round11.md#reading-level-1) · [한국어 같은 수준](../../../11차/docs/차수설명.md#reading-level-1) · [Round 11 source](../../../11차/)
+-
+-
+-## Round12 record
+-
+-A loose parser can truncate a value or skip a row even when the file hash is correct. Raw contracts now use the same strict CSV contract as stored results.
+-
+-| Case | Meaning | Behavior |
+-|---|---|---|
+-| NUL in an amount | Displayed value differs from raw cell | Reject before calculation |
+-| Duplicate header or blank row | Ambiguous structure | Reject instead of automatic repair |
+-| Code changes during execution | Methods could be mixed | Do not report completion |
+-
+-[Round 12 at this level](../round12.md#reading-level-1) · [한국어 같은 수준](../../../12차/docs/차수설명.md#reading-level-1) · [Round 12 source](../../../12차/)
+-
+-Source numbers are also rejected if conversion would produce infinity.
+-
+-
+-## Latest Round13
+-
+-The study asks about prediction errors, interval reliability and changes across time and regions. Preparation checks data and execution without running real training.
+-
+-| Area | Condition or behavior | Boundary |
+-|---|---|---|
+-| Data audit | Verify rows and lineage against downloaded bytes | Not measured predictive performance |
+-| 31 unknown clusters | Building identity lacks evidence | Do not invent IDs or silently remove rows |
+-| Missing evidence | Record failure or unmeasured output | Do not turn it into zero error |
+-
+-[Round13 at this level](../round13.md#reading-level-1) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-1) · [Current source](../../../13차/)
+-
+-Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
++# LEVEL 1 - Beginner
++
++## Latest research
++
++| Round | Same-level explanation |
++|---|---|
++| 14 | [14차 · LEVEL 1](../round14.md#reading-level-1) |
++| 15 | [15차 · LEVEL 1](../round15.md#reading-level-1) |
++
++
++<details>
++<summary>Historical explanations through round 13</summary>
++
++**Latest: Round13.** [Read the current round at this level](../round13.md#reading-level-1). The Round 4 foundation below is retained for context.
++
++[English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨1.md)
++
++[LEVEL 2](level2.md) · [LEVEL 3](level3.md) · [LEVEL 4](level4.md) · [LEVEL 5](level5.md)
++
++## Understand what is ready
++
++A collected file is like a box of receipts: having the receipts does not mean a prediction has been tested. Round 4 preserves the original fields and prepares information about nearby facilities. The program must still establish which facility observation belongs to each contract and whether that information existed at the relevant time.
++
++| Question | Plain-language answer | What to check |
++|---|---|---|
++| What enters the study? | Lease-contract rows and separately sourced facility records | Original source, row count and file fingerprint |
++| What would come out? | Separate deposit/rent predictions and ranges | Real training is stopped, so these are intended outputs, not measured results |
++| How is accuracy read? | MAE is the average absolute difference between predicted and actual amounts | A small average does not make every individual prediction correct |
++| Why show a range? | An interval expresses uncertainty around the prediction | Read inclusion rate together with interval width |
++
++Start with the status table, then read the round at this same level. Treat missing results as unavailable; they are not zero. A facility-data download is not a verified link to a home, and a current facility list does not prove its historical state.
++
++[Round 4 at this level](../round4.md#reading-level-1) · [Round 4 source](../../../4차/)
++
++| Earlier round · Korean | Same-level detail |
++|---|---|
++| 1 | [Round 1](../../../2차/history/1차/차수설명.md#reading-level-1) |
++| 2 | [Round 2](../../../2차/docs/차수설명.md#reading-level-1) |
++| 3 | [Round 3](../../../3차/docs/차수설명.md#reading-level-1) |
++
++## Round 5 · Data Acquisition
++
++| Focus | Current behavior | Boundary |
++|---|---|---|
++| Collected information | Six population years, earlier policy-rate decisions, and current apartment information | A download is not a tested price prediction |
++
++[Round 5 at this level](../round5.md#reading-level-1) · [Round 5 source](../../../5차/)
++
++Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../../../6차/docs/차수설명.md#reading-level-1).
++
++## Round 6 · Prediction Integrity
++
++| Focus | Current behavior | Boundary |
++|---|---|---|
++| Prediction and facility integrity | Validate identities, splits, modes, Seoul comparisons and hash-bound facility reports | 145 technical checks do not establish measured hypothesis results or historical facility truth |
++
++[Round 6 at this level](../round6.md#reading-level-1) · [Round 6 source](../../../6차/)
++
++
++Revision 7 adds strict CSV/feature input validation, frozen-condition evidence and a model-free preflight CLI. It is available in Korean and English. Real training remains stopped and measured paper outcomes are unavailable. [Revision 7](../../../7차/docs/차수설명.md#reading-level-1).
++
++## Round 7 · Input Integrity
++
++| Focus | Current checks | Boundary |
++|---|---|---|
++| Input and inference integrity | Strict CSV, complete feature observations, fixed H5 methods and bootstrap evidence | Model-free preflight does not grant experiment readiness or authorize stopped training |
++
++[Round 7 at this level](../round7.md#reading-level-1) · [Round 7 source](../../../7차/)
++
++
++Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics and partial historical-rate evidence. Round 8 is available in Korean and English. Real training is stopped; complete research approval and measured outcomes are unavailable. [Revision 8 · Korean](../../../8차/docs/차수설명.md#reading-level-1).
++
++## Round 8 record
++
++| Focus | Current checks | Boundary |
++|---|---|---|
++| Input lineage and completion | Full 48-month audit, selected manifest and post-analysis hash checks | Data integrity is not independent location truth, historical-vintage approval or measured performance |
++
++[Round 8 at this level](../round8.md#reading-level-1) · [Round 8 source](../../../8차/)
++
++
++Revision 9 validates both saved summaries before combined analysis and checks holdout calibration contract identity against the ordinary non-Seoul subset. 171 controlled tests pass; real training remains stopped. Round 9 is available in Korean and English. [Revision 9 · Korean](../../../9차/docs/차수설명.md#reading-level-1).
++
++
++## Round 9 record
++
++A result file and its saved description must tell the same story. Before comparing the two experiments, the program checks both descriptions. A different contract cannot quietly replace a calibration example. Different predictions are expected when a different model is trained.
++
++| Situation | Check | Outcome |
++|---|---|---|
++| Description and stored result disagree | Both saved summaries | Stop before combined analysis |
++| A different contract is substituted | Contract identity | Reject the comparison |
++| A new model predicts a different amount | Observed contract is unchanged | Allow the comparison |
++
++[Round 9 at this level](../round9.md#reading-level-1) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#reading-level-1)
++
++
++## Round 10 record
++
++Repeated table-row labels do not mean the apartments are the same. The fix prevents one apartment’s station and line counts from overwriting another’s. Existing contract information cannot be replaced by new feature or provenance columns.
++
++| Situation | Meaning | Action |
++|---|---|---|
++| Same row label, different apartment | Separate observations | Compute each apartment separately |
++| A destination column already exists | Existing information | Reject the join |
++| Apartment key is unknown | Insufficient evidence | Keep missing features |
++
++[Round 10 at this level](../round10.md#reading-level-1) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#reading-level-1)
++
++
++## Round 11 record
++
++Two actual values require two corresponding predictions. Wrong shapes and missing values must not become performance scores.
++
++| Case | Meaning | Behavior |
++|---|---|---|
++| Two actuals and a matrix | Ambiguous pairing | Reject two-dimensional input |
++| Empty or NaN values | Insufficient calculation input | Reject before scoring |
++| Negative radius | Invalid interval | Reject the calculation |
++
++[Round 11 at this level](../round11.md#reading-level-1) · [한국어 같은 수준](../../../11차/docs/차수설명.md#reading-level-1) · [Round 11 source](../../../11차/)
++
++
++## Round12 record
++
++A loose parser can truncate a value or skip a row even when the file hash is correct. Raw contracts now use the same strict CSV contract as stored results.
++
++| Case | Meaning | Behavior |
++|---|---|---|
++| NUL in an amount | Displayed value differs from raw cell | Reject before calculation |
++| Duplicate header or blank row | Ambiguous structure | Reject instead of automatic repair |
++| Code changes during execution | Methods could be mixed | Do not report completion |
++
++[Round 12 at this level](../round12.md#reading-level-1) · [한국어 같은 수준](../../../12차/docs/차수설명.md#reading-level-1) · [Round 12 source](../../../12차/)
++
++Source numbers are also rejected if conversion would produce infinity.
++
++
++## Latest Round13
++
++The study asks about prediction errors, interval reliability and changes across time and regions. Preparation checks data and execution without running real training.
++
++| Area | Condition or behavior | Boundary |
++|---|---|---|
++| Data audit | Verify rows and lineage against downloaded bytes | Not measured predictive performance |
++| 31 unknown clusters | Building identity lacks evidence | Do not invent IDs or silently remove rows |
++| Missing evidence | Record failure or unmeasured output | Do not turn it into zero error |
++
++[Round13 at this level](../round13.md#reading-level-1) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-1) · [Current source](../../../13차/)
++
++Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
++
++</details>
+diff --git a/en/docs/levels/level2.md b/en/docs/levels/level2.md
+index 78cc2fe..30a4c03 100644
+--- a/en/docs/levels/level2.md
++++ b/en/docs/levels/level2.md
+@@ -1,142 +1,154 @@
+-# LEVEL 2 - Explorer
+-
+-
+-**Latest: Round13.** [Read the current round at this level](../round13.md#reading-level-2). The Round 4 foundation below is retained for context.
+-
+-[English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨2.md)
+-
+-[LEVEL 1](level1.md) · [LEVEL 3](level3.md) · [LEVEL 4](level4.md) · [LEVEL 5](level5.md)
+-
+-## Follow the information flow
+-
+-The pipeline separates source verification, feature construction, model selection, interval calibration and final evaluation. A file fingerprint checks whether the file is unchanged; it does not prove that the file covers every relevant contract or that its values were publicly available in the past.
+-
+-| Stage | Input | Output and boundary |
+-|---|---|---|
+-| Audit | Source CSV, metadata and SHA-256 | Tracked rows and exclusion reasons; the original remains unchanged |
+-| Feature preparation | Contract key/date, facility coordinates and publication metadata | Matched features, missingness indicators and observation lineage |
+-| Fit | 2022–2023 contracts | Training-fitted preprocessing and candidate models |
+-| Select / calibrate | First / second half of 2024 | Validation-MAE selection / separate interval-calibration residuals |
+-| Evaluate | 2025 contracts | Errors, interval inclusion/width and regional summaries, once an experiment is completed |
+-
+-Round 4 adds 21-column preservation and exploratory information-group comparisons. The candidate feature catalog does not mean all 62 candidates have been acquired. Current public snapshots must not be relabeled as proven historical observations.
+-
+-[Round 4 at this level](../round4.md#reading-level-2) · [Round 4 source](../../../4차/)
+-
+-| Earlier round · Korean | Same-level detail |
+-|---|---|
+-| 1 | [Round 1](../../../2차/history/1차/차수설명.md#reading-level-2) |
+-| 2 | [Round 2](../../../2차/docs/차수설명.md#reading-level-2) |
+-| 3 | [Round 3](../../../3차/docs/차수설명.md#reading-level-2) |
+-
+-## Round 5 · Data Acquisition
+-
+-| Focus | Current behavior | Boundary |
+-|---|---|---|
+-| Linkage units | Contracts, region-months, complex codes and map points remain separate | 13.47% complex linkage does not prove representativeness |
+-
+-[Round 5 at this level](../round5.md#reading-level-2) · [Round 5 source](../../../5차/)
+-
+-Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../../../6차/docs/차수설명.md#reading-level-2).
+-
+-## Round 6 · Prediction Integrity
+-
+-| Focus | Current behavior | Boundary |
+-|---|---|---|
+-| Prediction and facility integrity | Validate identities, splits, modes, Seoul comparisons and hash-bound facility reports | 145 technical checks do not establish measured hypothesis results or historical facility truth |
+-
+-[Round 6 at this level](../round6.md#reading-level-2) · [Round 6 source](../../../6차/)
+-
+-
+-Revision 7 adds strict CSV/feature input validation, frozen-condition evidence and a model-free preflight CLI. It is available in Korean and English. Real training remains stopped and measured paper outcomes are unavailable. [Revision 7](../../../7차/docs/차수설명.md#reading-level-2).
+-
+-## Round 7 · Input Integrity
+-
+-| Focus | Current checks | Boundary |
+-|---|---|---|
+-| Input and inference integrity | Strict CSV, complete feature observations, fixed H5 methods and bootstrap evidence | Model-free preflight does not grant experiment readiness or authorize stopped training |
+-
+-[Round 7 at this level](../round7.md#reading-level-2) · [Round 7 source](../../../7차/)
+-
+-
+-Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics and partial historical-rate evidence. Round 8 is available in Korean and English. Real training is stopped; complete research approval and measured outcomes are unavailable. [Revision 8 · Korean](../../../8차/docs/차수설명.md#reading-level-2).
+-
+-## Round 8 record
+-
+-| Focus | Current checks | Boundary |
+-|---|---|---|
+-| Input lineage and completion | Full 48-month audit, selected manifest and post-analysis hash checks | Data integrity is not independent location truth, historical-vintage approval or measured performance |
+-
+-[Round 8 at this level](../round8.md#reading-level-2) · [Round 8 source](../../../8차/)
+-
+-
+-Revision 9 validates both saved summaries before combined analysis and checks holdout calibration contract identity against the ordinary non-Seoul subset. 171 controlled tests pass; real training remains stopped. Round 9 is available in Korean and English. [Revision 9 · Korean](../../../9차/docs/차수설명.md#reading-level-2).
+-
+-
+-## Round 9 record
+-
+-Start with ordinary calibration contracts and remove Seoul. The remaining source-row IDs must exactly match the holdout calibration set. Match the observed amount, date, region and apartment-cluster ID for each contract. Row order and model predictions may differ.
+-
+-| Data transition | Must remain the same | May differ |
+-|---|---|---|
+-| Ordinary calibration to non-Seoul subset | Complete set of remaining row IDs | Row order |
+-| Ordinary to holdout observations | Amount, date, region and cluster | Model prediction |
+-| Saved summary to preserved copy | JSON values, types and validated bytes | Filename for the analysis result |
+-
+-[Round 9 at this level](../round9.md#reading-level-2) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#reading-level-2)
+-
+-
+-## Round 10 record
+-
+-A source-row ID identifies a contract; a cluster ID identifies an apartment; the DataFrame index is only a row label. String keys 01 and 1 remain distinct. Numeric 1 is not silently converted into string 1 for matching.
+-
+-| Transition | Check | Result |
+-|---|---|---|
+-| Contract to observation | Exact string key | Match only identical keys |
+-| Apartment to spatial arithmetic | Unique cluster ID and coordinates | Ignore duplicate row labels internally |
+-| Feature to output | Value, source and missingness columns | Reject any existing-column collision |
+-
+-[Round 10 at this level](../round10.md#reading-level-2) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#reading-level-2)
+-
+-
+-## Round 11 record
+-
+-Validate finite nonempty vectors of equal length before computing error. A missing radius leaves interval measures unmeasured; insufficient residuals still return None.
+-
+-| Input | Requirement | Output |
+-|---|---|---|
+-| Actuals/predictions | Equal one-dimensional vectors | MAE/RMSE |
+-| Radius | `None` or finite nonnegative scalar | Missing interval or interval `metrics` |
+-| Residuals | Finite nonnegative vector | Fixed rank or `None` |
+-
+-[Round 11 at this level](../round11.md#reading-level-2) · [한국어 같은 수준](../../../11차/docs/차수설명.md#reading-level-2) · [Round 11 source](../../../11차/)
+-
+-
+-## Round12 record
+-
+-Pass the exact hashed bytes to the CSV validator. Require a timezone on acquisition timestamps. Compare the research-code file inventory and hashes across execution boundaries.
+-
+-| Connection | Check | Evidence |
+-|---|---|---|
+-| Raw file to table | NUL, headers, rows and cell counts | Raw SHA-256 and preserved string IDs |
+-| Acquisition to provenance | Explicit timezone | Not historical truth certification |
+-| Code to execution | Module and parser hashes | Failed state if changed |
+-
+-[Round 12 at this level](../round12.md#reading-level-2) · [한국어 같은 수준](../../../12차/docs/차수설명.md#reading-level-2) · [Round 12 source](../../../12차/)
+-
+-Source-number validation checks both Decimal finiteness and the converted float.
+-
+-
+-## Latest Round13
+-
+-The fixed eight-hypothesis experiment and external-feature comparisons have different roles. Acquiring a current source does not establish its historical availability.
+-
+-| Area | Condition or behavior | Boundary |
+-|---|---|---|
+-| Basic experiment | Contract features, observed deposit, fixed splits | Eight hypotheses and fifteen evaluations retained |
+-| Expanded experiment | Building, access, population and market groups | Exploratory intervals; qualified features required |
+-| Join diagnostics | Same rows, publication cutoff, missingness by split | Preserve denominators |
+-
+-[Round13 at this level](../round13.md#reading-level-2) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-2) · [Current source](../../../13차/)
+-
+-Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
++# LEVEL 2 - Explorer
++
++## Latest research
++
++| Round | Same-level explanation |
++|---|---|
++| 14 | [14차 · LEVEL 2](../round14.md#reading-level-2) |
++| 15 | [15차 · LEVEL 2](../round15.md#reading-level-2) |
++
++
++<details>
++<summary>Historical explanations through round 13</summary>
++
++**Latest: Round13.** [Read the current round at this level](../round13.md#reading-level-2). The Round 4 foundation below is retained for context.
++
++[English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨2.md)
++
++[LEVEL 1](level1.md) · [LEVEL 3](level3.md) · [LEVEL 4](level4.md) · [LEVEL 5](level5.md)
++
++## Follow the information flow
++
++The pipeline separates source verification, feature construction, model selection, interval calibration and final evaluation. A file fingerprint checks whether the file is unchanged; it does not prove that the file covers every relevant contract or that its values were publicly available in the past.
++
++| Stage | Input | Output and boundary |
++|---|---|---|
++| Audit | Source CSV, metadata and SHA-256 | Tracked rows and exclusion reasons; the original remains unchanged |
++| Feature preparation | Contract key/date, facility coordinates and publication metadata | Matched features, missingness indicators and observation lineage |
++| Fit | 2022–2023 contracts | Training-fitted preprocessing and candidate models |
++| Select / calibrate | First / second half of 2024 | Validation-MAE selection / separate interval-calibration residuals |
++| Evaluate | 2025 contracts | Errors, interval inclusion/width and regional summaries, once an experiment is completed |
++
++Round 4 adds 21-column preservation and exploratory information-group comparisons. The candidate feature catalog does not mean all 62 candidates have been acquired. Current public snapshots must not be relabeled as proven historical observations.
++
++[Round 4 at this level](../round4.md#reading-level-2) · [Round 4 source](../../../4차/)
++
++| Earlier round · Korean | Same-level detail |
++|---|---|
++| 1 | [Round 1](../../../2차/history/1차/차수설명.md#reading-level-2) |
++| 2 | [Round 2](../../../2차/docs/차수설명.md#reading-level-2) |
++| 3 | [Round 3](../../../3차/docs/차수설명.md#reading-level-2) |
++
++## Round 5 · Data Acquisition
++
++| Focus | Current behavior | Boundary |
++|---|---|---|
++| Linkage units | Contracts, region-months, complex codes and map points remain separate | 13.47% complex linkage does not prove representativeness |
++
++[Round 5 at this level](../round5.md#reading-level-2) · [Round 5 source](../../../5차/)
++
++Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../../../6차/docs/차수설명.md#reading-level-2).
++
++## Round 6 · Prediction Integrity
++
++| Focus | Current behavior | Boundary |
++|---|---|---|
++| Prediction and facility integrity | Validate identities, splits, modes, Seoul comparisons and hash-bound facility reports | 145 technical checks do not establish measured hypothesis results or historical facility truth |
++
++[Round 6 at this level](../round6.md#reading-level-2) · [Round 6 source](../../../6차/)
++
++
++Revision 7 adds strict CSV/feature input validation, frozen-condition evidence and a model-free preflight CLI. It is available in Korean and English. Real training remains stopped and measured paper outcomes are unavailable. [Revision 7](../../../7차/docs/차수설명.md#reading-level-2).
++
++## Round 7 · Input Integrity
++
++| Focus | Current checks | Boundary |
++|---|---|---|
++| Input and inference integrity | Strict CSV, complete feature observations, fixed H5 methods and bootstrap evidence | Model-free preflight does not grant experiment readiness or authorize stopped training |
++
++[Round 7 at this level](../round7.md#reading-level-2) · [Round 7 source](../../../7차/)
++
++
++Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics and partial historical-rate evidence. Round 8 is available in Korean and English. Real training is stopped; complete research approval and measured outcomes are unavailable. [Revision 8 · Korean](../../../8차/docs/차수설명.md#reading-level-2).
++
++## Round 8 record
++
++| Focus | Current checks | Boundary |
++|---|---|---|
++| Input lineage and completion | Full 48-month audit, selected manifest and post-analysis hash checks | Data integrity is not independent location truth, historical-vintage approval or measured performance |
++
++[Round 8 at this level](../round8.md#reading-level-2) · [Round 8 source](../../../8차/)
++
++
++Revision 9 validates both saved summaries before combined analysis and checks holdout calibration contract identity against the ordinary non-Seoul subset. 171 controlled tests pass; real training remains stopped. Round 9 is available in Korean and English. [Revision 9 · Korean](../../../9차/docs/차수설명.md#reading-level-2).
++
++
++## Round 9 record
++
++Start with ordinary calibration contracts and remove Seoul. The remaining source-row IDs must exactly match the holdout calibration set. Match the observed amount, date, region and apartment-cluster ID for each contract. Row order and model predictions may differ.
++
++| Data transition | Must remain the same | May differ |
++|---|---|---|
++| Ordinary calibration to non-Seoul subset | Complete set of remaining row IDs | Row order |
++| Ordinary to holdout observations | Amount, date, region and cluster | Model prediction |
++| Saved summary to preserved copy | JSON values, types and validated bytes | Filename for the analysis result |
++
++[Round 9 at this level](../round9.md#reading-level-2) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#reading-level-2)
++
++
++## Round 10 record
++
++A source-row ID identifies a contract; a cluster ID identifies an apartment; the DataFrame index is only a row label. String keys 01 and 1 remain distinct. Numeric 1 is not silently converted into string 1 for matching.
++
++| Transition | Check | Result |
++|---|---|---|
++| Contract to observation | Exact string key | Match only identical keys |
++| Apartment to spatial arithmetic | Unique cluster ID and coordinates | Ignore duplicate row labels internally |
++| Feature to output | Value, source and missingness columns | Reject any existing-column collision |
++
++[Round 10 at this level](../round10.md#reading-level-2) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#reading-level-2)
++
++
++## Round 11 record
++
++Validate finite nonempty vectors of equal length before computing error. A missing radius leaves interval measures unmeasured; insufficient residuals still return None.
++
++| Input | Requirement | Output |
++|---|---|---|
++| Actuals/predictions | Equal one-dimensional vecto

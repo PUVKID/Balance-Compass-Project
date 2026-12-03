@@ -1,0 +1,1281 @@
+a.rent.eq(0)].copy()
++        first, _, _ = fit_target(jeonse, "jeonse", None)
++        jeonse.loc[jeonse.date.dt.year.eq(2025), "deposit"] = 999999999
++        second, _, _ = fit_target(jeonse, "jeonse", None)
++        self.assertEqual(first["selected_model"], second["selected_model"])
++        self.assertEqual(first["validation"], second["validation"])
++        self.assertEqual(first["conformal_radius_won"], second["conformal_radius_won"])
++
++    def test_preprocessing_train_only_and_unknown_region(self):
++        processor = preprocessor(["area"])
++        processor.fit(pd.DataFrame({"area": [10.0, 20.0, np.nan], "region": ["훈련지역"] * 3}))
++        self.assertEqual(processor.named_transformers_["numeric"].named_steps["impute"].statistics_[0], 15)
++        result = processor.transform(pd.DataFrame({"area": [np.nan], "region": ["새지역"]}))
++        self.assertTrue(np.isfinite(result).all())
++        self.assertEqual(processor.named_transformers_["category"].categories_[0].tolist(), ["훈련지역"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git "a/14\354\260\250/tests/test_engine_v3.py" "b/14\354\260\250/tests/test_engine_v3.py"
+new file mode 100644
+index 0000000..e2ff97f
+--- /dev/null
++++ "b/14\354\260\250/tests/test_engine_v3.py"
+@@ -0,0 +1,162 @@
++"""3차 엔진 입력과 학습기 고정 계약의 회귀 검사."""
++import json
++import tempfile
++import types
++import sys
++import unittest
++from pathlib import Path
++from unittest.mock import patch
++import numpy as np
++import pandas as pd
++from rentlab import engine as e
++
++class EngineV3Tests(unittest.TestCase):
++    def prepared(self):
++        return e.prepare(e.synthetic_data())[0]
++
++    def test_optional_cancel_missing_is_unobserved(self):
++        raw = e.synthetic_data().iloc[:3].copy()
++        raw['해제사유발생일'] = [np.nan, '', '20250101']
++        data, audit = e.prepare(raw)
++        self.assertEqual(data.exclusion_reason.tolist(), ['', '', 'cancelled'])
++        self.assertEqual(audit['cancellation_observability']['unobserved_rows'], 1)
++        self.assertEqual(audit['cancellation_observability']['observed_rows'], 2)
++
++    def test_strict_date_shapes_and_calendar(self):
++        raw = e.synthetic_data().iloc[:6].copy()
++        raw['계약년월'] = ['20221', '202201', '202202', '202201', '202402', '202201']
++        raw['계약일'] = ['01', '001', '29', '1', '29', '1.0']
++        data, _ = e.prepare(raw)
++        self.assertEqual(data.exclusion_reason.tolist(), ['invalid_date']*3 + ['', '', 'invalid_date'])
++
++    def test_floor_and_build_year(self):
++        raw = e.synthetic_data().iloc[:5].copy()
++        raw['층'] = ['', 'abc', '1.5', '-1', '3']
++        raw['건축년도'] = ['2000', '2000', '2000', '2000.5', '2000']
++        data, audit = e.prepare(raw)
++        self.assertEqual(data.exclusion_reason.tolist(), ['', 'invalid_floor', 'invalid_floor', 'invalid_build_year', ''])
++        self.assertEqual(audit['missing_floor_rows'], 1)
++
++    def test_projected_duplicate_and_lineage(self):
++        raw = pd.concat([e.synthetic_data().iloc[:1]]*2, ignore_index=True)
++        raw['source_file'] = ['fixture.csv']*2
++        data, audit = e.prepare(raw)
++        self.assertEqual(audit['projected_duplicate_rows_retained'], 1)
++        self.assertNotIn('identical_rows_retained', audit)
++        self.assertEqual(data.source_row_id.nunique(), 2)
++        self.assertTrue(data.cluster_id.isna().all())
++
++    def test_manifest_schema_controlled(self):
++        with tempfile.TemporaryDirectory() as folder:
++            path = Path(folder)/'manifest.json'
++            for value in [[], None, {'files':[{'path':[],'sha256':'0'*64,'rows':1,'source_url':'https://x','acquired_at':{},'snapshot_id':'x'}]}]:
++                path.write_text(json.dumps(value), encoding='utf-8')
++                with self.assertRaises(ValueError):
++                    e.read_manifest(path)
++
++    def test_exact_region_not_collapsed(self):
++        frame = pd.DataFrame({'area': np.ones(100), 'region': [f'시도{i//10} 구{i}' for i in range(100)]})
++        processor = e.preprocessor(['area'])
++        transformed = processor.fit_transform(frame)
++        if hasattr(transformed, 'toarray'):
++            transformed = transformed.toarray()
++        self.assertEqual(len(np.unique(transformed, axis=0)), 100)
++
++    def test_candidates_lineage_and_frozen_edges(self):
++        data = self.prepared()
++        data = data.loc[data.rent.gt(0)].copy()
++        first, test, frames = e.fit_target(data, 'monthly', None)
++        names = {'global_median','region_median','ridge','hist_gradient_boosting'}
++        self.assertEqual(set(first['candidate_test_metrics']), names)
++        for column in ['source_row_id','cluster_id','prediction_ai_won','prediction_no_deposit_won'] + [f'prediction_{name}_won' for name in names]:
++            self.assertIn(column, test)
++            self.assertIn(column, frames['calibration'])
++        changed = data.copy()
++        changed.loc[changed.date.dt.year.eq(2025), 'rent'] *= 100
++        second, _, _ = e.fit_target(changed, 'monthly', None)
++        for key in ['train_price_edges_won','train_target_median_won','best_ai_model','no_deposit_best_ai_model']:
++            self.assertEqual(first[key], second[key])
++        self.assertEqual(first['train_price_edges_won'], np.unique(np.quantile(data.loc[data.date.dt.year.le(2023),'rent'], [0,.2,.4,.6,.8,1])).tolist())
++
++    def test_hgb_preserves_all_upper_regions(self):
++        frame = pd.DataFrame({'area': np.ones(100), 'region': [f'시도{i//10} 구{i} 동{i}' for i in range(100)]})
++        hierarchy = e.HierarchicalRegions().fit_transform(frame)
++        processor = e.preprocessor(['area'], hierarchical=True)
++        result = processor.fit_transform(hierarchy)
++        self.assertEqual(len(np.unique(result, axis=0)), 100)
++        self.assertEqual(len(processor.named_transformers_['hierarchy'].categories_[1]), 100)
++        self.assertEqual(processor.named_transformers_['category'].max_categories, 64)
++
++    def test_group_artifacts_use_target_train_edges_and_counts(self):
++        data = self.prepared()
++        results, tests = {}, {}
++        for target, mask in [('jeonse', data.rent.eq(0)), ('monthly', data.rent.gt(0))]:
++            results[target], tests[target], _ = e.fit_target(data.loc[mask], target, None)
++        summary = {'mode':'SYNTHETIC', 'targets':results, 'audit':{'excluded_by_reason':{}}, 'split_counts':{k:v['split_counts'] for k,v in results.items()}}
++        with tempfile.TemporaryDirectory() as folder:
++            output = Path(folder)
++            artifacts = e.write_artifacts(output, summary, data, tests)
++            table = pd.read_csv(output/'price_test_mae.csv')
++            for target, frame in tests.items():
++                section = table.loc[table.target.eq(target)]
++                self.assertEqual(section.n.sum(), len(frame))
++                self.assertAlmostEqual(np.average(section.value, weights=section.n), results[target]['metrics']['mae'])
++                self.assertEqual(section.interval_n.sum(), len(frame))
++                self.assertAlmostEqual(np.average(section.coverage, weights=section.interval_n), results[target]['metrics']['coverage'])
++            for item in artifacts:
++                if item['status'] == 'measured':
++                    self.assertTrue(all(panel['displayed_rows'] <= 50 for panel in item['panels']))
++                    self.assertEqual(item['row_limit_per_panel'], 50)
++
++    def test_all_missing_floor_artifacts_remain_unmeasured(self):
++        data = self.prepared()
++        data['floor'] = np.nan
++        results, tests = {}, {}
++        for target, mask in [('jeonse', data.rent.eq(0)), ('monthly', data.rent.gt(0))]:
++            results[target], tests[target], _ = e.fit_target(data.loc[mask], target, None)
++        summary = {'mode':'SYNTHETIC', 'targets':results, 'audit':{'excluded_by_reason':{}}, 'split_counts':{k:v['split_counts'] for k,v in results.items()}}
++        with tempfile.TemporaryDirectory() as folder:
++            artifacts = e.write_artifacts(Path(folder), summary, data, tests)
++            floor = next(item for item in artifacts if item['id'] == 'floor_test_mae')
++            self.assertEqual(floor['status'], 'unmeasured')
++
++    def test_run_writes_all_splits_before_research_and_times(self):
++        raw = e.synthetic_data()
++        raw = raw.loc[raw['계약년월'].isin(['202201','202401','202407','202501'])].copy()
++        module = types.ModuleType('rentlab.research_metrics')
++        calls = []
++        def research(output, summary):
++            for target in ('jeonse','monthly'):
++                for suffix in ('predictions','validation_predictions','calibration_predictions'):
++                    frame = pd.read_csv(output / f'{target}_{suffix}.csv')
++                    self.assertTrue({'source_row_id','cluster_id','date','region','actual_won','prediction_won','lower_won','upper_won','prediction_ai_won'}.issubset(frame.columns))
++                if target == 'monthly':
++                    self.assertIn('prediction_no_deposit_won', frame)
++            calls.append(summary['created_at'])
++            return {'hypotheses':[], 'artifacts':[]}
++        module.write_research_results = research
++        with tempfile.TemporaryDirectory() as folder:
++            output = Path(folder)/'result'
++            with patch.dict(sys.modules, {'rentlab.research_metrics':module}), patch.object(e, 'synthetic_data', return_value=raw), patch.object(e, 'write_artifacts', return_value=[]):
++                result = e.run(output, synthetic=True)
++            self.assertEqual(len(calls), 1)
++            self.assertEqual(result['status'], 'completed')
++            self.assertLessEqual(result['created_at'], result['completed_at'])
++            self.assertEqual(json.loads((output/'summary.json').read_text(encoding='utf-8'))['completed_at'], result['completed_at'])
++
++    def test_each_plot_panel_reports_fifty_row_limit(self):
++        data = self.prepared()
++        results, tests = {}, {}
++        for target, mask in [('jeonse', data.rent.eq(0)), ('monthly', data.rent.gt(0))]:
++            results[target], tests[target], _ = e.fit_target(data.loc[mask], target, None)
++            results[target]['groups'] = [{'region':f'지역{i}', 'n':1, 'mae':1, 'coverage':1} for i in range(60)]
++        summary = {'mode':'SYNTHETIC','targets':results,'audit':{'excluded_by_reason':{}},'split_counts':{k:v['split_counts'] for k,v in results.items()}}
++        with tempfile.TemporaryDirectory() as folder, patch.object(e, 'PURPOSES', [('regional_coverage','지역별 구간 포함률')]):
++            item = e.write_artifacts(Path(folder), summary, data, tests)[0]
++            self.assertEqual(item['displayed_rows'], 100)
++            self.assertEqual(item['total_rows'], 120)
++            self.assertEqual(len(item['panels']), 2)
++            self.assertTrue(all(panel['truncated'] and panel['displayed_rows'] == 50 and panel['total_rows'] == 60 for panel in item['panels']))
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/14\354\260\250/tests/test_execution_code_guard_v12.py" "b/14\354\260\250/tests/test_execution_code_guard_v12.py"
+new file mode 100644
+index 0000000..e500a29
+--- /dev/null
++++ "b/14\354\260\250/tests/test_execution_code_guard_v12.py"
+@@ -0,0 +1,48 @@
++import unittest,tempfile,json,hashlib,sys,types
++from pathlib import Path
++from unittest.mock import patch
++from rentlab import experiment_runner as runner
++from rentlab import engine
++
++class ExecutionCodeGuardV12(unittest.TestCase):
++    def fixture(self,base):
++        root=base/'input';root.mkdir();(root/'수집진행.json').write_text(json.dumps(dict(stage='completed',processed=48,normalized=48)),encoding='utf8')
++        (root/'자료_manifest.json').write_text('{}',encoding='utf8')
++        code=base/'code';(code/'rentlab').mkdir(parents=True)
++        (code/'rentlab/engine.py').write_text('# controlled engine',encoding='utf8')
++        module=code/'rentlab/research_metrics.py';module.write_text('# controlled analysis',encoding='utf8')
++        return root,code,module
++    def test_analysis_module_change_during_run_cannot_complete(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            base=Path(tmp);root,code,module=self.fixture(base)
++            def fake_run(*a,**k):module.write_text('# changed',encoding='utf8');return dict(mode='SYNTHETIC',rows=1)
++            with patch.object(runner,'ROOT',code):result=runner.execute(root,base/'run',run=fake_run)
++            self.assertEqual(result,2)
++            state=json.loads((base/'run/학습진행.json').read_text(encoding='utf8'));self.assertEqual(state['status'],'failed')
++            self.assertIn('코드',state['error'])
++    def test_analysis_module_change_during_combination_cannot_complete(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            base=Path(tmp);root,code,module=self.fixture(base)
++            def combine(*a,**k):module.write_text('# changed',encoding='utf8')
++            with patch.object(runner,'ROOT',code),patch.object(runner,'combine_results',side_effect=combine):
++                result=runner.execute(root,base/'run',run=lambda *a,**k:dict(mode='SYNTHETIC',rows=1),with_holdout='서울특별시')
++            self.assertEqual(result,2)
++    def test_unchanged_code_hashes_recorded(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            base=Path(tmp);root,code,module=self.fixture(base)
++            with patch.object(runner,'ROOT',code):result=runner.execute(root,base/'run',run=lambda *a,**k:dict(mode='SYNTHETIC',rows=1))
++            self.assertEqual(result,0)
++            state=json.loads((base/'run/학습진행.json').read_text(encoding='utf8'))
++            self.assertIn('code_files_sha256',state)
++            self.assertEqual(state['code_files_sha256']['rentlab/research_metrics.py'],hashlib.sha256(module.read_bytes()).hexdigest())
++    def test_direct_engine_rejects_changed_analysis_code_before_publish(self):
++        actual_binary=engine.rust_binary()
++        with tempfile.TemporaryDirectory() as tmp:
++            base=Path(tmp);_,code,module=self.fixture(base)
++            fake=types.ModuleType('rentlab.research_metrics')
++            def research(*a,**k):module.write_text('# changed',encoding='utf8');return dict(hypotheses=[],artifacts=[])
++            fake.write_research_results=research
++            def fit(data,*a,**k):return {'split_counts':{}},data.copy(),{}
++            with patch.object(engine,'ROOT',code),patch.object(engine,'rust_binary',return_value=actual_binary),patch.object(engine,'fit_target',side_effect=fit),patch.object(engine,'write_artifacts',return_value=[]),patch.dict(sys.modules,{'rentlab.research_metrics':fake}):
++                with self.assertRaises(ValueError):engine.run(base/'result',synthetic=True)
++            self.assertFalse((base/'result').exists())
+diff --git "a/14\354\260\250/tests/test_execution_environment_v14.py" "b/14\354\260\250/tests/test_execution_environment_v14.py"
+new file mode 100644
+index 0000000..ab34eda
+--- /dev/null
++++ "b/14\354\260\250/tests/test_execution_environment_v14.py"
+@@ -0,0 +1,31 @@
++"""Resource refusal and actual loaded native threadpool controls; no model fit."""
++from pathlib import Path
++import tempfile
++import unittest
++from threadpoolctl import threadpool_limits
++from rentlab.execution_environment import resource_snapshot, checked_threadpools
++
++class EnvironmentTests(unittest.TestCase):
++    def test_actual_resource_observations_are_positive(self):
++        with tempfile.TemporaryDirectory() as folder:
++            d=resource_snapshot(Path(folder))
++            self.assertGreater(d['available_memory_bytes'],0)
++            self.assertGreaterEqual(d['total_memory_bytes'],d['available_memory_bytes'])
++            self.assertGreater(d['free_disk_bytes'],0)
++            self.assertIn('observed_at',d)
++
++    def test_loaded_pools_actually_limited(self):
++        import sklearn
++        with threadpool_limits(limits=2):
++            pools=checked_threadpools()
++            self.assertTrue(pools)
++            self.assertTrue(all(1<=p['num_threads']<=2 for p in pools))
++
++    def test_absent_invalid_and_excess_pools_rejected(self):
++        for pools in ([],[{'num_threads':3}],[{'num_threads':True}],[{'num_threads':0}],
++                      [{'num_threads':2.0}],[{}]):
++            with self.subTest(pools=pools),self.assertRaises(ValueError):
++                checked_threadpools(lambda:pools)
++        self.assertEqual(checked_threadpools(lambda:[{'num_threads':2}]),[{'num_threads':2}])
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_expansion.py" "b/14\354\260\250/tests/test_expansion.py"
+new file mode 100644
+index 0000000..34ffe44
+--- /dev/null
++++ "b/14\354\260\250/tests/test_expansion.py"
+@@ -0,0 +1,169 @@
++import tempfile
++import unittest
++import hashlib
++from pathlib import Path
++import pandas as pd
++import numpy as np
++
++from rentlab import engine
++from rentlab import public_sources, feature_store, expansion
++
++
++class ExpansionTests(unittest.TestCase):
++    def contracts(self):
++        return pd.DataFrame({'source_row_id':['a','b','c'], 'cluster_id':['x','x','y'],
++                             'date':pd.to_datetime(['2025-01-02']*3), 'region':['서울']*3})
++
++    def observations(self):
++        return pd.DataFrame([
++            dict(entity_key='x',feature='households',value=120,valid_from='2020-01-01',valid_to='',
++                 published_at='2024-01-01T00:00:00+09:00',source_id='fixture',record_id='1'),
++            dict(entity_key='x',feature='households',value=999,valid_from='2020-01-01',valid_to='',
++                 published_at='2025-01-02T00:00:00+09:00',source_id='fixture',record_id='2')])
++
++    def test_asof_excludes_same_day_and_preserves_unmatched(self):
++        frame,audit=feature_store.join_features(self.contracts(),self.observations(),mode='strict_asof')
++        self.assertEqual(len(frame),3)
++        self.assertEqual(frame.households.iloc[:2].tolist(),[120,120])
++        self.assertTrue(pd.isna(frame.households.iloc[2]))
++        self.assertEqual(audit['features']['households']['matched_rows'],2)
++
++    def test_duplicate_vintage_rejected(self):
++        obs=self.observations().iloc[[0,0]]
++        with self.assertRaises(ValueError):feature_store.join_features(self.contracts(),obs)
++
++    def test_expired_and_future_validity_excluded(self):
++        obs=self.observations().iloc[[0]].copy();obs['valid_to']='2025-01-02'
++        f,_=feature_store.join_features(self.contracts(),obs)
++        self.assertTrue(f.households.isna().all())
++        obs['valid_to']='';obs['valid_from']='2025-01-03'
++        f,_=feature_store.join_features(self.contracts(),obs)
++        self.assertTrue(f.households.isna().all())
++
++    def test_rejects_target_and_nonfinite_and_missing_key(self):
++        for col,val in [('feature','actual_won'),('value',float('inf')),('entity_key','')]:
++            obs=self.observations().iloc[[0]].copy();obs[col]=val
++            with self.assertRaises(ValueError):feature_store.join_features(self.contracts(),obs)
++
++    def test_snapshot_does_not_claim_historical_availability(self):
++        obs=self.observations().iloc[[0]].copy();obs['published_at']='2026-01-01T00:00:00+09:00'
++        f,_=feature_store.join_features(self.contracts(),obs)
++        self.assertTrue(f.households.isna().all())
++        f,a=feature_store.join_features(self.contracts(),obs,mode='retrospective_snapshot')
++        self.assertEqual(f.households.iloc[0],120)
++        self.assertFalse(a['historical_availability_proven'])
++
++    def test_duplicate_contract_id_and_colliding_column_rejected(self):
++        for f in [pd.concat([self.contracts(),self.contracts().iloc[[0]]]), self.contracts().assign(households=5)]:
++            with self.assertRaises(ValueError):feature_store.join_features(f,self.observations())
++
++    def test_standard_page_count_and_shape(self):
++        h={'totalCount':3,'columList':[{'columCode':'ID','columNm':'아이디'}]}
++        self.assertEqual(len(public_sources.validate_pages(h,[[{'ID':1},{'ID':2}],[{'ID':3}]])),3)
++        for pages in [[[{'ID':1}]], [[{'ID':1}],[{'ID':1}],[{'ID':1}]], [[{'bad':1},{'ID':2},{'ID':3}]]]:
++            with self.assertRaises(ValueError):public_sources.validate_pages(h,pages)
++
++    def test_readiness_missing_sources_and_unproven_labels(self):
++        r=expansion.readiness([],mode='strict_asof',labels_verified=False)
++        self.assertFalse(r['ready'])
++        self.assertIn('label_availability_unproven',r['blockers'])
++        self.assertIn('external_features_missing',r['blockers'])
++
++    def test_extra_numeric_reaches_model_and_no_deposit_ablation(self):
++        data=engine.prepare(engine.synthetic_data())[0]
++        data=data[data.exclusion_reason.eq('') & data.rent.gt(0)].copy()
++        data['households']=np.arange(len(data))%4
++        result,test,_=engine.fit_target(data,'monthly',None,extra_numeric=['households'])
++        self.assertIn('households',result['input_numeric'])
++        self.assertIn('households',result['no_deposit_input_numeric'])
++        self.assertNotIn('deposit',result['no_deposit_input_numeric'])
++        self.assertEqual(len(test),result['split_counts']['test'])
++
++    def test_comparison_same_rows_and_fixed_model(self):
++        data=engine.prepare(engine.synthetic_data())[0]
++        data=data[data.exclusion_reason.eq('') & data.rent.gt(0)].copy()
++        data['households']=np.arange(len(data))%5
++        result,predictions=expansion.run_comparison(data,'monthly',{'building':['households']})
++        self.assertEqual(result['inference_role'],'exploratory')
++        self.assertEqual(len(predictions),result['n'])
++        self.assertEqual(result['comparisons']['without_building']['model'],result['full_model'])
++        self.assertTrue(np.isfinite(predictions['prediction_full_won']).all())
++
++    def test_paired_cluster_ci_known_effect_and_missing_clusters(self):
++        frame=pd.DataFrame({'cluster_id':[str(i) for i in range(25)],'actual_won':[10]*25,
++                            'prediction_full_won':[10]*25,'prediction_basic_won':[12]*25})
++        result=expansion.paired_cluster_ci(frame,'prediction_basic_won')
++        self.assertEqual(result['effect_won'],2)
++        self.assertEqual(result['ci_won'],[2,2])
++        self.assertEqual(result['family_adjustment'],'none; exploratory pointwise interval')
++        frame.loc[0,'cluster_id']=''
++        self.assertIsNone(expansion.paired_cluster_ci(frame,'prediction_basic_won')['ci_won'])
++
++    def test_ambiguous_overlapping_versions_and_naive_publication_rejected(self):
++        obs=self.observations().iloc[[0]].copy()
++        other=obs.copy();other['valid_from']='2021-01-01';other['record_id']='3'
++        with self.assertRaises(ValueError):feature_store.join_features(self.contracts(),pd.concat([obs,other]))
++        obs['published_at']='2024-01-01'
++        with self.assertRaises(ValueError):feature_store.join_features(self.contracts(),obs)
++
++    def test_facility_counts_do_not_double_count_station_lines(self):
++        from rentlab import spatial_features
++        origins=pd.DataFrame({'cluster_id':['x','y'],'latitude':[37,37],'longitude':[127,np.nan]})
++        facilities=pd.DataFrame({'facility_id':['s','s','t'],'latitude':[37,37,37.02],
++                                 'longitude':[127,127,127],'line':['1','2','3']})
++        f=spatial_features.station_features(origins,facilities)
++        self.assertAlmostEqual(f.station_distance_m.iloc[0],0,places=6)
++        self.assertEqual(f.stations_1000m.iloc[0],1)
++        self.assertEqual(f.lines_1000m.iloc[0],2)
++        self.assertTrue(pd.isna(f.station_distance_m.iloc[1]))
++        self.assertEqual(f.coordinate_status.iloc[1],'missing')
++
++    def test_source_feature_manifest_rejects_unverified_provenance(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            manifest={'status':'verified_feature_snapshot','features':['households'],'path':'none.csv','sha256':'0'*64}
++            with self.assertRaises(ValueError):feature_store.validate_feature_manifest(manifest,Path(tmp))
++
++    def test_group_metrics_keep_interval_coverage_and_width(self):
++        f=pd.DataFrame({'actual_won':[10,30],'prediction_full_won':[10,10],
++                        'lower_full_won':[5,5],'upper_full_won':[15,15]})
++        m=expansion.prediction_metrics(f,'prediction_full_won')
++        self.assertEqual(m['coverage'],.5)
++        self.assertEqual(m['width'],10)
++        self.assertEqual(m['interval_score'],160)
++
++    def test_missing_station_line_is_not_zero(self):
++        from rentlab import spatial_features
++        origins=pd.DataFrame({'cluster_id':['x'],'latitude':[37],'longitude':[127]})
++        fac=pd.DataFrame({'facility_id':['s'],'latitude':[37],'longitude':[127],'line':[None]})
++        with self.assertRaises(ValueError):spatial_features.station_features(origins,fac)
++
++    def test_korea_facility_coordinate_outlier_rejected(self):
++        from rentlab import spatial_features
++        origins=pd.DataFrame({'cluster_id':['x'],'latitude':[37],'longitude':[127]})
++        fac=pd.DataFrame({'facility_id':['s'],'latitude':[37],'longitude':[137.2],'line':['1']})
++        with self.assertRaises(ValueError):spatial_features.station_features(origins,fac)
++
++    def test_source_rows_and_acquisition_time_verified(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root=Path(tmp);source=root/'source.csv';source.write_text('id,value\n1,10\n2,20\n',encoding='utf-8')
++            obs=root/'obs.csv';self.observations().iloc[[0]].assign(feature='base_rate').to_csv(obs,index=False)
++            m={'status':'verified_feature_snapshot','features':['base_rate'],'key_column':'cluster_id',
++               'path':'obs.csv','sha256':hashlib.sha256(obs.read_bytes()).hexdigest(),'rows':1,'sources':[
++                 {'source_id':'fixture','status':'acquired_current_snapshot','source_url':'https://example.org',
++                  'path':'source.csv','sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'rows':999,
++                  'acquired_at':'2026-11-26T00:00:00+09:00','encoding':'utf-8'}]}
++            with self.assertRaises(ValueError):feature_store.validate_feature_manifest(m,root)
++            m['sources'][0]['rows']=2;m['sources'][0]['acquired_at']='garbage'
++            with self.assertRaises(ValueError):feature_store.validate_feature_manifest(m,root)
++            m['sources'][0]['acquired_at']='2026-11-26T00:00:00+09:00'
++            self.assertEqual(len(feature_store.validate_feature_manifest(m,root)),1)
++
++    def test_holdout_rejects_price_features_without_derivation_audit(self):
++        data=engine.prepare(engine.synthetic_data())[0]
++        data=data[data.exclusion_reason.eq('') & data.rent.gt(0)].copy()
++        data['monthly_median_per_m2']=data.rent  # 고의 누수 제어 입력, 실측 아님
++        with self.assertRaisesRegex(ValueError,'홀드아웃 가격 집계'):
++            expansion.run_comparison(data,'monthly',{'lagged_prices':['monthly_median_per_m2']},holdout='합성시 지역0')
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_expansion_guard_v13.py" "b/14\354\260\250/tests/test_expansion_guard_v13.py"
+new file mode 100644
+index 0000000..1ec8a08
+--- /dev/null
++++ "b/14\354\260\250/tests/test_expansion_guard_v13.py"
+@@ -0,0 +1,30 @@
++import json,tempfile,unittest
++from pathlib import Path
++from unittest.mock import patch
++import pandas as pd
++from rentlab import engine,expansion
++
++class ExpansionGuardV13(unittest.TestCase):
++    def exercise(self,base,mutate):
++        module=base/'code/rentlab/feature_store.py';module.parent.mkdir(parents=True);module.write_text('# before')
++        features=base/'features.json';features.write_text(json.dumps(dict(features=['base_rate'],sha256='0'*64)))
++        raw=engine.synthetic_data().iloc[:2]
++        obs=pd.DataFrame({'feature':['base_rate']})
++        data=pd.DataFrame({'rent':[0,10],'source_row_id':['a','b']})
++        predictions=pd.DataFrame({'date':['2025-01-01'],'region':['x'],'cluster_id':['a'],'external_matched':[True]})
++        def comparison(*a,**k):
++            if mutate:module.write_text('# changed')
++            return {},predictions.copy()
++        with patch.object(engine,'ROOT',base/'code'),patch.object(expansion,'readiness',return_value={'ready':True}),patch.object(expansion,'validate_feature_manifest',return_value=obs),patch.object(engine,'read_manifest',return_value=(raw,{})),patch.object(engine,'prepare',return_value=(data.assign(exclusion_reason=''),{})),patch.object(expansion,'join_features',return_value=(data,{})),patch.object(expansion,'run_comparison',side_effect=comparison):
++            return expansion.evaluate(base/'contracts.json',features,base/'result')
++    def test_expansion_cannot_publish_mixed_code(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            base=Path(tmp)
++            with self.assertRaisesRegex(ValueError,'코드'):self.exercise(base,True)
++            self.assertFalse((base/'result').exists())
++            self.assertFalse(list(base.glob('.expansion-*')))
++    def test_expansion_records_unchanged_code(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            base=Path(tmp);result=self.exercise(base,False)
++            self.assertIn('code_files_sha256',result)
++            self.assertIn('rentlab/feature_store.py',result['code_files_sha256'])
+diff --git "a/14\354\260\250/tests/test_facility_quality.py" "b/14\354\260\250/tests/test_facility_quality.py"
+new file mode 100644
+index 0000000..cb1184d
+--- /dev/null
++++ "b/14\354\260\250/tests/test_facility_quality.py"
+@@ -0,0 +1,131 @@
++import csv
++import hashlib
++import json
++import tempfile
++import unittest
++from pathlib import Path
++import pandas as pd
++from rentlab import feature_store
++
++
++def school(**changes):
++    row = dict(학교ID='S1', 학교명='학교', 설립일자='2000-03-01', 운영상태='운영',
++               위도='37', 경도='127', 데이터기준일자='2024-10-01')
++    row.update(changes)
++    return row
++
++
++class FacilityQualityTests(unittest.TestCase):
++    def qualify(self, rows, kind='SCHOOL', as_of='2024-12-31', reference_start='2024-01-01'):
++        from rentlab.facility_quality import qualify_rows
++        return qualify_rows(rows, kind, as_of=as_of, reference_start=reference_start)
++
++    def test_park_duplicate_id_never_first_latest_or_average(self):
++        rows = [dict(관리번호='P1', 공원명='A', 위도='37', 경도='127', 지정고시일='2000-01-01',
++                     데이터기준일자='2024-10-01', 공원면적='10')]
++        rows.append({**rows[0], '공원명': 'B', '위도': '37.1'})
++        result = self.qualify(rows, 'PARK')
++        self.assertEqual(result['rows'], 2)
++        self.assertEqual(result['eligible_rows'], [])
++        self.assertEqual(result['identifier_duplicate_groups'], 1)
++        self.assertEqual(result['identifier_coordinate_conflicts'], 1)
++        self.assertEqual(result['reason_counts']['ambiguous_identifier'], 2)
++        self.assertFalse(result['all_rows_eligible'])
++
++    def test_rail_stale_and_line_key_not_physical_identity(self):
++        row = dict(역번호='1', 역사명='역', 운영기관명='기관', 노선번호='L1', 역위도='37', 역경도='127', 데이터기준일자='2021-04-09')
++        result = self.qualify([row], 'RAIL', as_of='2026-11-27', reference_start='2026-01-01')
++        self.assertIn('stale_reference', result['row_status'][0]['reasons'])
++        self.assertIn('physical_identity_unproven', result['row_status'][0]['reasons'])
++        self.assertIn('start_date_unknown', result['row_status'][0]['reasons'])
++
++    def test_future_and_missing_start_dates_preserved(self):
++        for text, expected in [('2026-03-01', 'future_start'), ('', 'start_date_unknown')]:
++            with self.subTest(text=text):
++                result = self.qualify([school(설립일자=text)])
++                self.assertEqual(result['rows'], 1)
++                self.assertIn(expected, result['row_status'][0]['reasons'])
++                self.assertFalse(result['all_rows_eligible'])
++
++    def test_future_reference_invalid_coordinates_and_inactive_school(self):
++        for change, reason in [(dict(데이터기준일자='2025-01-01'), 'future_reference'),
++                               (dict(경도='137.2'), 'invalid_coordinates'),
++                               (dict(운영상태='폐교'), 'inactive_or_unknown_operation')]:
++            with self.subTest(change=change):
++                result = self.qualify([school(**change)])
++                self.assertIn(reason, result['row_status'][0]['reasons'])
++
++    def test_snapshot_eligibility_not_historical_or_complete_inventory_proof(self):
++        result = self.qualify([school()])
++        self.assertEqual(result['eligible_rows'], [1])
++        self.assertTrue(result['all_rows_eligible'])
++        self.assertFalse(result['historical_availability_proven'])
++        self.assertFalse(result['source_completeness_proven'])
++
++    def test_kapt_future_approval_and_unknown_reference_are_blocked(self):
++        row = {'단지코드': 'K1', '단지명': '단지', '사용승인일': '20260301', '세대수': '100'}
++        result = self.qualify([row], 'KAPT', as_of='2025-12-31', reference_start='2025-01-01')
++        self.assertIn('future_start', result['row_status'][0]['reasons'])
++        self.assertIn('reference_date_unknown', result['row_status'][0]['reasons'])
++
++    def fixture(self, folder, feature='primary_distance_m'):
++        source = folder / 'school.csv'
++        with source.open('w', encoding='utf-8-sig', newline='') as stream:
++            row = school(); writer = csv.DictWriter(stream, fieldnames=list(row))
++            writer.writeheader(); writer.writerow(row)
++        observations = pd.DataFrame([dict(entity_key='x', feature=feature, value=10,
++                                         valid_from='2024-12-31', valid_to='',
++                                         published_at='2024-12-31T12:00:00+09:00',
++                                         source_id='school', record_id='r1')])
++        observations.to_csv(folder / 'obs.csv', index=False)
++        digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
++        descriptor = dict(path='obs.csv', sha256=digest(folder/'obs.csv'), rows=1,
++                          features=[feature], key_column='cluster_id', status='verified_feature_snapshot',
++                          sources=[dict(path=source.name, sha256=digest(source), rows=1, source_id='school',
++                                        source_url='https://example.org/school', status='acquired_current_snapshot',
++                                        acquired_at='2024-12-31T00:00:00+09:00')])
++        return descriptor, observations
++
++    def proof(self, folder, descriptor):
++        from rentlab.facility_quality import source_report
++        source = descriptor['sources'][0]
++        report = source_report(folder / source['path'], source_id=source['source_id'], kind='SCHOOL',
++                               as_of='2024-12-31', reference_start='2024-01-01')
++        path = folder / 'quality.json'; path.write_text(json.dumps(report), encoding='utf-8')
++        descriptor['quality_reports'] = [dict(source_id=source['source_id'], path=path.name,
++                                              sha256=hashlib.sha256(path.read_bytes()).hexdigest())]
++        return report
++
++    def test_facility_features_require_source_bound_recomputed_quality_report(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root = Path(tmp); descriptor, _ = self.fixture(root)
++            with self.assertRaisesRegex(ValueError, '시설|자격|quality'):
++                feature_store.validate_feature_manifest(descriptor, root)
++            self.proof(root, descriptor)
++            self.assertEqual(len(feature_store.validate_feature_manifest(descriptor, root)), 1)
++            report = json.loads((root/'quality.json').read_text())
++            report['all_rows_eligible'] = False
++            (root/'quality.json').write_text(json.dumps(report))
++            descriptor['quality_reports'][0]['sha256'] = hashlib.sha256((root/'quality.json').read_bytes()).hexdigest()
++            with self.assertRaisesRegex(ValueError, '자격|재계산|quality'):
++                feature_store.validate_feature_manifest(descriptor, root)
++
++    def test_unknown_quality_cannot_backdate_current_facility(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root = Path(tmp); descriptor, obs = self.fixture(root)
++            self.proof(root, descriptor)
++            obs['valid_from'] = '2022-01-01'; obs.to_csv(root/'obs.csv', index=False)
++            descriptor['sha256'] = hashlib.sha256((root/'obs.csv').read_bytes()).hexdigest()
++            with self.assertRaisesRegex(ValueError, '과거|유효|시점'):
++                feature_store.validate_feature_manifest(descriptor, root)
++
++    def test_quality_report_cannot_be_reused_for_wrong_feature_kind(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root = Path(tmp); descriptor, _ = self.fixture(root, feature='park_distance_m')
++            self.proof(root, descriptor)
++            with self.assertRaisesRegex(ValueError, '종류|kind|시설'):
++                feature_store.validate_feature_manifest(descriptor, root)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/14\354\260\250/tests/test_feature_boundaries_v10.py" "b/14\354\260\250/tests/test_feature_boundaries_v10.py"
+new file mode 100644
+index 0000000..3559ece
+--- /dev/null
++++ "b/14\354\260\250/tests/test_feature_boundaries_v10.py"
+@@ -0,0 +1,71 @@
++"""실제 취득/학습 없이 식별키·원행 인덱스·생성 열 경계를 검사한다."""
++import unittest
++import pandas as pd
++import numpy as np
++from pandas.testing import assert_frame_equal
++from rentlab.feature_store import join_features, validate_observations
++from rentlab.spatial_features import station_features
++
++
++class FeatureBoundaryTests(unittest.TestCase):
++    def origins(self):
++        return pd.DataFrame(dict(cluster_id=['seoul','busan'],latitude=[37.5,35.18],longitude=[127.,129.07]))
++    def facilities(self):
++        return pd.DataFrame(dict(facility_id=['s','b1','b2'],latitude=[37.5,35.18,35.18001],longitude=[127.,129.07,129.07001],line=['L1','L2','L3']))
++    def contracts(self):
++        return pd.DataFrame(dict(source_row_id=['a','b','c'],cluster_id=['01','1','missing'],date=['2025-01-02']*3))
++    def observations(self):
++        return pd.DataFrame([dict(entity_key=key,feature='households',value=value,valid_from='2020-01-01',valid_to='',published_at='2024-01-01T00:00:00+09:00',source_id='fixture',record_id=str(i)) for i,(key,value) in enumerate([('01',120),('1',240)])])
++    def test_duplicate_origin_index_preserves_distinct_values_and_index(self):
++        origins=self.origins();fac=self.facilities();expected=station_features(origins,fac)
++        origins.index=pd.Index([7,7],name='original_row');before=origins.copy(deep=True)
++        actual=station_features(origins,fac)
++        self.assertEqual(actual.stations_1000m.tolist(),[1,2])
++        self.assertEqual(actual.lines_1000m.tolist(),[1,2])
++        self.assertTrue(actual.index.equals(origins.index))
++        assert_frame_equal(actual.reset_index(drop=True),expected.reset_index(drop=True))
++        assert_frame_equal(origins,before)
++    def test_invalid_coordinates_with_duplicate_index_remain_missing(self):
++        origins=self.origins();origins.index=[8,8];origins['latitude']=np.nan
++        actual=station_features(origins,self.facilities())
++        self.assertEqual(actual.coordinate_status.tolist(),['missing','missing'])
++        self.assertFalse(actual.attrs['historical_availability_proven'])
++        self.assertIn('not walking',actual.attrs['distance'])
++        self.assertTrue(actual.station_distance_m.isna().all())
++        self.assertTrue(actual.index.equals(origins.index))
++    def test_observation_identifiers_must_be_strings(self):
++        for field in ('entity_key','source_id','record_id'):
++            with self.subTest(field=field):
++                obs=self.observations();obs.loc[0,field]=1
++                with self.assertRaisesRegex(ValueError,'문자열'):
++                    validate_observations(obs)
++    def test_contract_identifiers_must_not_be_coerced(self):
++        for field in ('source_row_id','cluster_id'):
++            with self.subTest(field=field):
++                contracts=self.contracts();contracts.loc[0,field]=1
++                with self.assertRaisesRegex(ValueError,'문자열'):
++                    join_features(contracts,self.observations())
++    def test_every_generated_column_collision_is_rejected_without_mutation(self):
++        for field in ('households','households__record','households__missing'):
++            with self.subTest(field=field):
++                contracts=self.contracts();contracts[field]='preserve';before=contracts.copy(deep=True)
++                with self.assertRaisesRegex(ValueError,'충돌'):
++                    join_features(contracts,self.observations())
++                assert_frame_equal(contracts,before)
++    def test_spatial_identifiers_cannot_mix_numeric_and_string_labels(self):
++        for field in ('cluster_id','facility_id','line'):
++            with self.subTest(field=field):
++                origins=self.origins();fac=self.facilities()
++                (origins if field=='cluster_id' else fac).loc[0,field]=1
++                with self.assertRaisesRegex(ValueError,'문자열'):
++                    station_features(origins,fac)
++    def test_distinct_string_keys_and_unknown_key_preserve_contracts(self):
++        contracts=self.contracts();contracts.index=[4,4,6];contracts.loc[contracts.cluster_id.eq('missing'),'cluster_id']=None
++        frame,audit=join_features(contracts,self.observations())
++        self.assertEqual(frame.households.iloc[:2].tolist(),[120.,240.])
++        self.assertTrue(pd.isna(frame.households.iloc[2]))
++        self.assertEqual(frame.source_row_id.tolist(),contracts.source_row_id.tolist())
++        self.assertTrue(frame.index.equals(contracts.index))
++        self.assertEqual(audit['features']['households']['unmatched_rows'],1)
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_feature_preflight.py" "b/14\354\260\250/tests/test_feature_preflight.py"
+new file mode 100644
+index 0000000..f1e74ac
+--- /dev/null
++++ "b/14\354\260\250/tests/test_feature_preflight.py"
+@@ -0,0 +1,75 @@
++import hashlib
++import json
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import unittest
++
++
++class FeaturePreflightTests(unittest.TestCase):
++    def test_report_fingerprints_derived_lineage_validator(self):
++        from rentlab.feature_preflight import inspect_snapshot
++        from rentlab import derived_sources
++        report=inspect_snapshot()
++        expected=hashlib.sha256(Path(derived_sources.__file__).read_bytes()).hexdigest()
++        self.assertEqual(report['validation_code_sha256'].get('derived_sources.py'),expected)
++
++    def fixture(self,root):
++        (root/'source.csv').write_text('id,value\n1,3\n',encoding='utf8')
++        (root/'obs.csv').write_text('entity_key,feature,value,valid_from,valid_to,published_at,source_id,record_id\n001,base_rate,3,2024-01-01,,2024-01-01T00:00:00+09:00,s,001\n',encoding='utf8')
++        d=dict(status='verified_feature_snapshot',features=['base_rate'],key_column='region',path='obs.csv',rows=1,
++               sha256=hashlib.sha256((root/'obs.csv').read_bytes()).hexdigest(),sources=[dict(source_id='s',path='source.csv',
++               rows=1,sha256=hashlib.sha256((root/'source.csv').read_bytes()).hexdigest(),source_url='https://example.org',
++               status='acquired_current_snapshot',acquired_at='2026-11-27T00:00:00+09:00')])
++        path=root/'features.json';path.write_text(json.dumps(d),encoding='utf8');return path
++
++    def test_valid_input_reports_scope_and_provenance_without_model_import(self):
++        from rentlab.feature_preflight import inspect_snapshot
++        with tempfile.TemporaryDirectory() as tmp:
++            root=Path(tmp);path=self.fixture(root)
++            report=inspect_snapshot(path)
++            self.assertEqual(report['status'],'validated_input_only')
++            self.assertEqual(report['observations'],1)
++            self.assertEqual(report['feature_profile']['base_rate']['rows'],1)
++            self.assertEqual(report['manifest_sha256'],hashlib.sha256(path.read_bytes()).hexdigest())
++            self.assertFalse(report['training_started'])
++            self.assertFalse(report['historical_availability_proven'])
++            result=subprocess.run([sys.executable,'-B','-X','utf8','-c',
++                "from rentlab.feature_preflight import inspect_snapshot; import sys; inspect_snapshot(sys.argv[1]); assert 'rentlab.engine' not in sys.modules; assert 'sklearn' not in sys.modules",str(path)],capture_output=True,text=True)
++            self.assertEqual(result.returncode,0,result.stderr)
++
++    def test_absent_and_malformed_inputs_fail_closed(self):
++        from rentlab.feature_preflight import inspect_snapshot
++        self.assertEqual(inspect_snapshot()['status'],'missing_input')
++        with tempfile.TemporaryDirectory() as tmp:
++            path=Path(tmp)/'features.json';path.write_text('[]')
++            report=inspect_snapshot(path)
++            self.assertEqual(report['status'],'invalid_input')
++            self.assertFalse(report['training_started'])
++
++    def test_cli_writes_new_report_and_does_not_overwrite(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root=Path(tmp);path=self.fixture(root);out=root/'report.json'
++            args=[sys.executable,'-B','-X','utf8','-m','rentlab.feature_preflight','--features',str(path),'--output',str(out)]
++            result=subprocess.run(args,capture_output=True,text=True)
++            self.assertEqual(result.returncode,0,result.stderr)
++            before=out.read_bytes();result=subprocess.run(args,capture_output=True,text=True)
++            self.assertEqual(result.returncode,2)
++            self.assertEqual(out.read_bytes(),before)
++
++    def test_corrupt_source_and_unknown_encoding_produce_invalid_report(self):
++        for kind in ['quote','encoding','nul']:
++            with self.subTest(kind=kind),tempfile.TemporaryDirectory() as tmp:
++                root=Path(tmp);path=self.fixture(root);descriptor=json.loads(path.read_text())
++                if kind=='quote':(root/'source.csv').write_text('id,value\n1,"broken\n',encoding='utf8')
++                elif kind=='nul':(root/'source.csv').write_bytes(b'id,value\n1,3\x00junk\n')
++                else:descriptor['sources'][0]['encoding']='unknown-codec'
++                descriptor['sources'][0]['sha256']=hashlib.sha256((root/'source.csv').read_bytes()).hexdigest()
++                path.write_text(json.dumps(descriptor));out=root/'report.json'
++                result=subprocess.run([sys.executable,'-B','-X','utf8','-m','rentlab.feature_preflight','--features',str(path),'--output',str(out)],capture_output=True,text=True)
++                self.assertEqual(result.returncode,2,result.stderr)
++                self.assertEqual(json.loads(out.read_text())['status'],'invalid_input')
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_fit_telemetry_v14.py" "b/14\354\260\250/tests/test_fit_telemetry_v14.py"
+new file mode 100644
+index 0000000..70b240b
+--- /dev/null
++++ "b/14\354\260\250/tests/test_fit_telemetry_v14.py"
+@@ -0,0 +1,106 @@
++"""Tiny controlled estimators only; not a real-data experiment."""
++import json
++from pathlib import Path
++import tempfile
++import unittest
++import threading
++from sklearn.base import BaseEstimator
++from sklearn.pipeline import Pipeline
++from sklearn.dummy import DummyRegressor
++from rentlab.fit_telemetry import track_fits
++
++class NoLearning(BaseEstimator):
++    def fit(self,x,y=None):self.called=True;return self
++
++class Failing(BaseEstimator):
++    def fit(self,x,y=None):raise RuntimeError('controlled failure')
++
++class TelemetryTests(unittest.TestCase):
++    def test_parallel_outer_fit_is_rejected_before_estimator_call(self):
++        entered=threading.Event();release=threading.Event();errors=[]
++        class Blocking(BaseEstimator):
++            def fit(self,x,y=None):
++                entered.set()
++                if not release.wait(3):raise RuntimeError('controlled timeout')
++                return self
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)/'fits.json';second=NoLearning()
++            with track_fits(p,token='controlled',expected=1,should_stop=lambda:False):
++                def run():
++                    try:Pipeline([('model',Blocking())]).fit([[1]],[1])
++                    except BaseException as error:errors.append(error)
++                worker=threading.Thread(target=run);worker.start()
++                try:
++                    self.assertTrue(entered.wait(2))
++                    with self.assertRaisesRegex(ValueError,'parallel'):
++                        Pipeline([('model',second)]).fit([[1]],[1])
++                    self.assertFalse(hasattr(second,'called'))
++                finally:release.set();worker.join(3)
++                self.assertFalse(worker.is_alive());self.assertEqual(errors,[])
++            self.assertEqual(json.loads(p.read_text())['completed'],1)
++
++    def test_nested_estimators_count_only_outer_fit(self):
++        for estimator in (DummyRegressor(),Pipeline([('model',NoLearning())])):
++            with self.subTest(estimator=type(estimator).__name__), tempfile.TemporaryDirectory() as folder:
++                p=Path(folder)/'fits.json';model=Pipeline([('model',estimator)])
++                with track_fits(p,token='controlled',expected=1,should_stop=lambda:False):
++                    self.assertIs(model.fit([[1],[2]],[1,2]),model)
++                d=json.loads(p.read_text(encoding='utf8'))
++                self.assertEqual((d['started'],d['completed'],len(d['events'])),(1,1,1))
++
++    def test_outer_pipeline_and_dummy_counts_return_values_and_restores(self):
++        original=Pipeline.fit;dummy_original=DummyRegressor.fit
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)/'fits.json';model=Pipeline([('model',NoLearning())])
++            with track_fits(p,token='controlled',expected=2,should_stop=lambda:False):
++                self.assertIs(model.fit([[1],[2]],[1,2]),model)
++                DummyRegressor().fit([[1],[2]],[1,2])
++            d=json.loads(p.read_text(encoding='utf8'))
++            self.assertEqual((d['started'],d['completed'],d['expected']),(2,2,2))
++            self.assertEqual(len(d['events']),2)
++            self.assertTrue(all(e['seconds']>=0 for e in d['events']))
++        self.assertIs(Pipeline.fit,original);self.assertIs(DummyRegressor.fit,dummy_original)
++
++    def test_stop_before_fit_does_not_call_estimator(self):
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)/'fits.json';est=NoLearning()
++            with self.assertRaises(KeyboardInterrupt):
++                with track_fits(p,token='controlled',expected=1,should_stop=lambda:True):
++                    Pipeline([('model',est)]).fit([[1]],[1])
++            self.assertFalse(hasattr(est,'called'))
++            self.assertEqual(json.loads(p.read_text())['started'],0)
++
++    def test_failure_is_preserved_and_methods_restored(self):
++        original=Pipeline.fit
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)/'fits.json'
++            with self.assertRaisesRegex(RuntimeError,'controlled failure'):
++                with track_fits(p,token='controlled',expected=1,should_stop=lambda:False):
++                    Pipeline([('model',Failing())]).fit([[1]],[1])
++            d=json.loads(p.read_text());self.assertEqual((d['started'],d['completed']),(1,0))
++            self.assertEqual(d['events'][0]['status'],'failed')
++        self.assertIs(Pipeline.fit,original)
++
++    def test_unplanned_fit_is_rejected_before_call(self):
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)/'fits.json';second=NoLearning()
++            with self.assertRaisesRegex(ValueError,'planned'):
++                with track_fits(p,token='controlled',expected=1,should_stop=lambda:False):
++                    Pipeline([('model',NoLearning())]).fit([[1]],[1])
++                    Pipeline([('model',second)]).fit([[1]],[1])
++            self.assertFalse(hasattr(second,'called'))
++            self.assertEqual(json.loads(p.read_text())['completed'],1)
++
++    def test_incomplete_count_and_thread_check_reject(self):
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)/'fits.json'
++            with self.assertRaisesRegex(ValueError,'incomplete'):
++                with track_fits(p,token='controlled',expected=1,should_stop=lambda:False):pass
++            p=Path(folder)/'threads.json';est=NoLearning()
++            def reject():raise ValueError('thread budget')
++            with self.assertRaisesRegex(ValueError,'thread budget'):
++                with track_fits(p,token='controlled',expected=1,should_stop=lambda:False,thread_check=reject):
++                    Pipeline([('model',est)]).fit([[1]],[1])
++            self.assertFalse(hasattr(est,'called'))
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_frozen_execution_v14.py" "b/14\354\260\250/tests/test_frozen_execution_v14.py"
+new file mode 100644
+index 0000000..d502b6f
+--- /dev/null
++++ "b/14\354\260\250/tests/test_frozen_execution_v14.py"
+@@ -0,0 +1,187 @@
++"""Controlled files only: no contract replay, model fit, or external source acquisition."""
++import copy
++import hashlib
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++
++from rentlab.runtime import research_code_snapshot
++from rentlab.frozen_execution import load_frozen_plan, check_resources
++
++
++class FrozenExecutionTests(unittest.TestCase):
++    def fixture(self, root):
++        research=root/'research';(research/'rentlab').mkdir(parents=True)
++        (research/'rentlab/module.py').write_text('VALUE=1\n')
++        for name in ('engine.py','input_contracts.py','feature_store.py','vintage_counts.py'):
++            (research/'rentlab'/name).write_text('# Controlled, never imported: '+name+'\n')
++        binary=research/'rust_money/target/release/bc-money.exe';binary.parent.mkdir(parents=True)
++        binary.write_bytes(b'controlled binary; never executed')
++        def write(name, data):
++            p=root/name;p.parent.mkdir(parents=True,exist_ok=True)
++            p.write_text(json.dumps(data),encoding='utf8')
++            return {'path':name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
++        def text(name,content):
++            p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content,encoding='utf8')
++            return {'path':name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
++        observation=text('observations.csv','entity_key,feature,value\ncontrolled,regional_store_count,1\n')
++        source=text('aggregate.csv','snapshot,district_code,district_names,store_rows\n20211231,11110,controlled,1\n')
++        contract_files=[]
++        for i in range(48):
++            ref=text(f'contract_{i:02}.csv',f'controlled fixture {i}\n')
++            contract_files.append(dict(ref,rows=4845039 if i==0 else 1))
++        descriptor={'status':'verified_feature_snapshot','features':['regional_store_count'],
++          **observation,
++          'key_column':'region','allowed_modes':['retrospective_snapshot'],
++          'sources':[{'source_id':'SBIZ_COUNT_20211231','status':'verified_derived_snapshot',
++            **source,'derived_lineage':{'references':{}}}]}
++        report={'status':'actual_feature_store_join_checked_not_training_approval',
++          'raw_rows':4845086,'eligible_rows':2857449,'strict_asof_matched_rows':0,'unknown_cluster_rows':31,
++          'original_columns_preserved':True,'missing_candidates_not_zero_filled':True,'held_statistics_absent':True}
++        refs={'feature_manifest':write('feature.json',descriptor),'join_report':write('join.json',report),
++          'hold_register':write('holds.json',{'holds':[{'id':x} for x in (
++            'REB_MONTHLY_REGION_CODE_DISAGREEMENT','UNSOLD_2025_COMPLETED_TOTAL_DISAGREEMENT',
++            'SBIZ_SINGLE_20241231_NOT_ASOF','SBIZ_TEMPORAL_MISSING_COMPONENTS_AND_PUBLICATION')]}),
++          'contract_manifest':write('contracts.json',{'rows':4845086,'files':contract_files}),
++          'protected_stop':write('실제 실험/1차/학습진행.json',{'status':'stopped_by_user'})}
++        # Controlled files cannot reproduce the real preserved history's cryptographic digest.
++        # Only this test instance substitutes the constant; no actual preflight is patched.
++        protected=patch('rentlab.frozen_execution.PROTECTED_STOP_SHA256',refs['protected_stop']['sha256'])
++        protected.start();self.addCleanup(protected.stop)
++        consumed=[refs[k] for k in ('contract_manifest','feature_manifest','hold_register')]+[observation,source]+contract_files
++        for p in sorted(research.rglob('*')):
++            if p.is_file():consumed.append({'path':str(p.relative_to(root)),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()})
++        report['parsed_input_sha256']={r['path']:r['sha256'] for r in consumed}
++        refs['join_report']=write('join.json',report)
++        refs['join_review']=write('review.json',{'verdict':'PASS','open_actionable_findings':[],
++          'input_code_report_sha256':{refs[k]['path']:refs[k]['sha256'] for k in ('join_report','feature_manifest','contract_manifest')}})
++        for role in ('science_hypotheses','science_bib','science_design','science_formulas'):
++            p=root/(role+'.md');p.write_text('Controlled scientific document\n',encoding='utf8')
++            refs[role]={'path':p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
++        plan={'schema_version':1,'status':'frozen_execution_conditions','training_authorized':True,
++          'research_root':'research','output_root':'실제 실험/14차/new','mode':'retrospective_snapshot',
++          'approved_features':['regional_store_count'],'references':refs,'frozen_dependencies':[],
++          'code_sha256':research_code_snapshot(research),
++          'protocol':{'hypotheses':8,'evaluations':15,'alpha':0.1,'family_size':15,
++            'conformal_alpha':0.1,'exploratory_confidence':0.95,'exploratory_family_adjustment':'none_pointwise',
++            'hgb_random_state':42,'bootstrap_seed':20261126,'bootstrap_replicates':9999,
++            'train':'2022-01-01/2023-12-31','validation':'2024-01-01/2024-06-30',
++            'calibration':'2024-07-01/2024-12-31','test':'2025-01-01/2025-12-31',
++            'holdout_region':'서울특별시'},
++          'resource_policy':{'cpu_threads':2,'project_model_concurrency':1,
++            'min_available_memory_bytes':16*1024**3,'min_free_disk_bytes':20*1024**3}}
++        return plan,write
++
++    def save(self, root, plan):
++        p=root/'freeze.json';p.write_text(json.dumps(plan),encoding='utf8')
++        return p,hashlib.sha256(p.read_bytes()).hexdigest()
++
++    def test_valid_gate_is_read_only_and_digest_is_external(self):
++        with tempfile.TemporaryDirectory() as folder:
++            root=Path(folder);plan,_=self.fixture(root);p,h=self.save(root,plan)
++            self.assertEqual(load_frozen_plan(root,p,h)['approved_features'],['regional_store_count'])
++            self.assertFalse((root/plan['output_root']).exists())
++            with self.assertRaises(ValueError):load_frozen_plan(root,p,'0'*64)
++
++    def test_unapproved_feature_or_strict_mode_rejected(self):
++        for mutation in ('mode','feature','source'):
++            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
++                root=Path(folder);plan,write=self.fixture(root)
++                if mutation=='mode':plan['mode']='strict_asof'
++                else:
++                    descriptor=json.loads((root/'feature.json').read_text())
++                    if mutation=='feature':descriptor['features'].append('completed_unsold')
++                    else:descriptor['sources'][0]['source_id']='HIRA_FACILITIES'
++                    plan['references']['feature_manifest']=write('feature.json',descriptor)
++                p,h=self.save(root,plan)
++                with self.assertRaises(ValueError):load_frozen_plan(root,p,h)
++
++    def test_changed_dependency_or_code_rejected(self):
++        for name in ('feature.json','research/rentlab/module.py'):
++            with self.subTest(name=name),tempfile.TemporaryDirectory() as folder:
++                root=Path(folder);plan,_=self.fixture(root);p,h=self.save(root,plan)
++                (root/name).write_text('changed')
++                with self.assertRaises(ValueError):load_frozen_plan(root,p,h)
++
++    def test_existing_output_and_outside_paths_rejected(self):
++        for mutation in ('existing','escape','review'):
++            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
++                root=Path(folder);plan,write=self.fixture(root)
++                if mutation=='existing':(root/plan['output_root']).mkdir(parents=True)
++                elif mutation=='escape':plan['output_root']='../escape'
++                else:plan['references']['join_review']=write('review.json',{'verdict':'PASS','open_actionable_findings':[], 'input_code_report_sha256':{}})
++                p,h=self.save(root,plan)
++                with self.assertRaises(ValueError):load_frozen_plan(root,p,h)
++
++    def test_failed_integration_or_changed_protocol_rejected(self):
++        for mutation in ('rows','preservation','seed','stop'):
++            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
++                root=Path(folder);plan,write=self.fixture(root)
++                if mutation=='seed':plan['protocol']['hgb_random_state']=7
++                elif mutation=='stop':plan['references']['protected_stop']=write('실제 실험/1차/학습진행.json',{'status':'running'})
++                else:
++                    report=json.loads((root/'join.json').read_text())
++                    report['eligible_rows' if mutation=='rows' else 'original_columns_preserved']=0
++                    plan['references']['join_report']=write('join.json',report)
++                p,h=self.save(root,plan)
++                with self.assertRaises(ValueError):load_frozen_plan(root,p,h)
++
++    def test_resource_shortfall_rejects_without_model(self):
++        policy={'cpu_threads':2,'project_model_concurrency':1,
++          'min_available_memory_bytes':16*1024**3,'min_free_disk_bytes':20*1024**3}
++        check_resources(policy,available_memory_bytes=17*1024**3,free_disk_bytes=21*1024**3)
++        for memory,disk in ((15,21),(17,19)):
++            with self.assertRaises(ValueError):
++                check_resources(policy,available_memory_bytes=memory*1024**3,free_disk_bytes=disk*1024**3)
++
++    def test_old_round_output_or_weakened_resource_policy_rejected(self):
++        for mutation in ('old_round','missing_policy','weakened_policy'):
++            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
++                root=Path(folder);plan,_=self.fixture(root)
++                if mutation=='old_round':plan['output_root']='실제 실험/1차/new'
++                elif mutation=='missing_policy':plan.pop('resource_policy')
++                else:plan['resource_policy']['min_available_memory_bytes']=1
++                p,h=self.save(root,plan)
++                with self.assertRaises(ValueError):load_frozen_plan(root,p,h)
++
++    def test_science_scope_and_all_four_documents_are_required(self):
++        for mutation in ('missing_document','exploratory_ci','conformal_alpha'):
++            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
++                root=Path(folder);plan,_=self.fixture(root)
++                if mutation=='missing_document':plan['references'].pop('science_bib')
++                elif mutation=='exploratory_ci':plan['protocol']['exploratory_confidence']=0.9
++                else:plan['protocol']['conformal_alpha']=0.05
++                p,h=self.save(root,plan)
++                with self.assertRaisesRegex(ValueError,'scientific|protocol'):load_frozen_plan(root,p,h)
++
++    def test_observation_closure_is_checked_even_with_empty_manual_dependencies(self):
++        with tempfile.TemporaryDirectory() as folder:
++            root=Path(folder);plan,_=self.fixture(root);p,h=self.save(root,plan)
++            (root/'observations.csv').write_text('changed')
++            with self.assertRaisesRegex(ValueError,'changed|missing|closure'):load_frozen_plan(root,p,h)
++
++    def test_reviewed_consumed_code_and_contract_cannot_be_rebased(self):
++        for mutation in ('code','contract'):
++            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as folder:
++                root=Path(folder);plan,write=self.fixture(root)
++                if mutation=='code':
++                    (root/'research/rentlab/engine.py').write_text('# changed consumer\n')
++                    plan['code_sha256']=research_code_snapshot(root/'research')
++                else:
++                    manifest=json.loads((root/'contracts.json').read_text())
++                    manifest['snapshot_id']='different snapshot with same row count'
++                    plan['references']['contract_manifest']=write('contracts.json',manifest)
++                p,h=self.save(root,plan)
++                with self.assertRaisesRegex(ValueError,'changed|consum|bind|conflicting'):load_frozen_plan(root,p,h)
++
++    def test_real_protected_stop_cannot_be_replaced_with_another_json(self):
++        with tempfile.TemporaryDirectory() as folder:
++            root=Path(folder);plan,write=self.fixture(root)
++            write('실제 실험/1차/학습진행.json',{'status':'running'})
++            plan['references']['protected_stop']=write('other_stop.json',{'status':'stopped_by_user'})
++            p,h=self.save(root,plan)
++            with self.assertRaisesRegex(ValueError,'protected|stop'):load_frozen_plan(root,p,h)
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_frozen_runner_v14.py" "b/14\354\260\250/tests/test_frozen_runner_v14.py"
+new file mode 100644
+index 0000000..f6455f7
+--- /dev/null
++++ "b/14\354\260\250/tests/test_frozen_runner_v14.py"
+@@ -0,0 +1,212 @@
++"""Supervisor controls use fake child operations, never real research data/models."""
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++from rentlab.frozen_runner import execute
++from rentlab.runtime import atomic_json, RunLock
++
++class SupervisorTests(unittest.TestCase):
++    def test_nonobject_state_or_mirror_preserves_parent_terminal_receipt(self):
++        from rentlab.frozen_runner import _dashboard_path
++        for which in ('state','mirror'):
++            with tempfile.TemporaryDirectory() as folder:
++                p=Path(folder)
++                def child(root,plan,step,output,state,should_stop,poll):
++                    target=output/'학습진행.json' if which=='state' else _dashboard_path(root)
++                    atomic_json(target,[])
++                    return dict(returncode=7,stopped=False,pid=123,completed_fits=0)
++                self.assertEqual(self.exercise(p,child),2)
++                self.assertEqual(json.loads((p/'new/감독종료.json').read_text(encoding='utf8'))['status'],'failed')
++
++    def test_runtime_changed_during_final_output_verification_rejected(self):
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder);changed=False
++            def runtime(plan):
++                if changed:raise ValueError('runtime changed')
++                return {}
++            def verification(*args):
++                nonlocal changed
++                changed=True;return {}
++            def child(root,plan,step,output,state,should_stop,poll):
++                return dict(returncode=0,stopped=False,pid=123,completed_fits=step['fits'])
++            self.assertEqual(self.exercise(p,child,runtime=runtime,verification=verification),2)
++            self.assertEqual(json.loads((p/'new/감독종료.json').read_text(encoding='utf8'))['status'],'failed')
++
++    def test_corrupt_external_state_preserves_parent_failure_receipt(self):
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)
++            def child(root,plan,step,output,state,should_stop,poll):
++                (output/'학습진행.json').write_text('{broken',encoding='utf8')
++                return dict(returncode=7,stopped=False,pid=123,completed_fits=0)
++            self.assertEqual(self.exercise(p,child),2)
++            terminal=json.loads((p/'new/감독종료.json').read_text(encoding='utf8'))
++            self.assertEqual(terminal['status'],'failed')
++            self.assertEqual((p/'new/학습진행.json').read_text(),'{broken')
++
++    def test_runtime_fingerprint_missing_or_changed_is_rejected(self):
++        from rentlab.frozen_runner import _check_runtime,runtime_fingerprint
++        fingerprint=runtime_fingerprint()
++        self.assertEqual(_check_runtime({'runtime_fingerprint':fingerprint}),fingerprint)
++        with self.assertRaises(ValueError):_check_runtime({})
++        changed=dict(fingerprint,executable_sha256='0'*64)
++        with self.assertRaises(ValueError):_check_runtime({'runtime_fingerprint':changed})
++
++    def test_dashboard_mirror_is_sanitized_and_external_stop_preserved(self):
++        from rentlab.frozen_runner import _mirror_progress,_dashboard_path
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder);path=_dashboard_path(p);path.parent.mkdir(parents=True)
++            state={'run_id':'owned','status':'running','stage':'primary_general','expected_model_fits':32,
++                'completed_model_fits':4,'progress_unit':'completed_outer_model_fit_calls_not_research_completion',
++                'private_input':'must_not_publish'}
++            atomic_json(path,{'run_id':'owned','status':'running'})
++            self.assertTrue(_mirror_progress(p,state))
++            saved=json.loads(path.read_text());self.assertEqual(saved['completed_model_fits'],4)
++            self.assertNotIn('private_input',saved)
++            atomic_json(path,{'run_id':'owned','status':'stopped_by_user'})
++            self.assertFalse(_mirror_progress(p,state));self.assertEqual(json.loads(path.read_text())['status'],'stopped_by_user')
++
++    def test_final_save_refusal_cannot_report_success(self):
++        from rentlab.runtime import save_owned_state
++        for reason in ('stop','foreign_owner'):
++            with tempfile.TemporaryDirectory() as folder:
++                p=Path(folder)
++                def final_race(path,state):
++                    if state['status']=='training_outputs_ready_for_review':
++                        other=dict(state)
++                        if reason=='stop':other['status']='stopped_by_user'
++                        else:other['run_id']='different_owner'
++                        atomic_json(path,other);return False
++                    return save_owned_state(path,state)
++                def child(root,plan,step,output,state,should_stop,poll):
++                    return dict(returncode=0,stopped=False,pid=123,completed_fits=step['fits'])
++                with patch('rentlab.frozen_runner.save_owned_state',side_effect=final_race):
++                    self.assertEqual(self.exercise(p,child),130)
++                terminal=json.loads((p/'new/감독종료.json').read_text(encoding='utf8'))
++                self.assertEqual(terminal['status'],'stopped_by_user')
++                saved=json.loads((p/'new/학습진행.json').read_text(encoding='utf8'))
++                self.assertEqual(saved['status'],'stopped_by_user') if reason=='stop' else self.assertEqual(saved['run_id'],'different_owner')
++
++    def test_summary_changed_before_first_hash_not_approved(self):
++        from rentlab.frozen_runner import _verify_outputs,STEPS
++        from rentlab.frozen_execution import file_sha256
++        with tempfile.TemporaryDirectory() as folder:
++            root=Path(folder);output=root/'out';output.mkdir()
++            contract=root/'contracts.json';feature=root/'feature.json';feature.write_text(json.dumps({'sha256':'fixed'}))
++            plan={'references':{'contract_manifest':{'path':str(contract)},'feature_manifest':{'path':str(feature)}}}
++            for step in STEPS:
++                target=output/step['output'];target.mkdir(parents=True)
++                summary={'mode':'REAL','provenance':{'manifest':str(contract),'sources':[{'sha256':'fixed'}]},'holdout_region':step['holdout']}
++                if step['name'].startswith('exploratory'):
++                    summary.update(evaluation_mode='retrospective_snapshot',inference_role='exploratory',feature_sha256='fixed',join_audit={'features':{'regional_store_count':{'matched_rows':2827395,'unmatched_rows':30054}}})
++                atomic_json(target/'summary.json',summary)
++                for name in ('jeonse_predictions.csv','monthly_predictions.csv','jeonse_expansion_predictions.csv','monthly_expansion_predictions.csv'):(target/name).write_text('controlled fixture')
++            first=output/'주분석/결과/summary.json';changed=False
++            def race(path):
++                nonlocal changed
++                if not changed:
++                    summary=json.loads(first.read_text());summary['mode']='SYNTHETIC';atomic_json(first,summary);changed=True
++                return file_sha256(path)
++            def rows(*args,**kwargs):
++                return {'general_rows':372671 if 'jeonse' in str(args[0]) else 377571,'unknown_clusters':3 if 'jeonse' in str(args[0]) else 1}
++            with patch('rentlab.frozen_runner.file_sha256',side_effect=race),patch('rentlab.result_rows.compare_prediction_rows',side_effect=rows):
++                with self.assertRaises(ValueError):_verify_outputs(root,plan,output)
++
++    def test_32_outer_fit_budget_using_actual_loops_and_fake_estimators(self):
++        import numpy as np
++        from sklearn.base import BaseEstimator
++        from sklearn.pipeline import Pipeline
++        from rentlab import engine,expansion
++        from rentlab.fit_telemetry import track_fits
++        class Controlled(BaseEstimator):
++            def fit(self,x,y):self.value_=float(np.mean(y));return self
++            def predict(self,x):return np.full(len(x),self.value_)
++        def candidates(numeric):
++            return {name:Pipeline([('model',Controlled())]) for name in ('ridge','hist_gradient_boosting')}
++        data,_=engine.prepare(engine.synthetic_data())
++        data['region']=np.where(data['region'].str.endswith('지역0'),'서울특별시 강남구','부산광역시 중구')
++        data['cluster_id']='CONTROLLED_SYNTHETIC_ONLY';data['regional_store_count']=1;data['regional_store_count__missing']=0
++        with tempfile.TemporaryDirectory() as folder,patch.object(engine,'ai_candidates',side_effect=candidates):
++            counts=[]
++            for role,holdout in [('primary',None),('primary','서울특별시'),('exploratory',None),('exploratory','서울특별시')]:
++                p=Path(folder)/(str(len(counts))+'.json')
++                with track_fits(p,token='synthetic_control_only',expected=8,should_stop=lambda:False):
++                    for target,mask in [('jeonse',data.rent.eq(0)),('monthly',data.rent.gt(0))]:
++                        if role=='primary':engine.fit_target(data.loc[mask],target,holdout)
++                        else:expansion.run_comparison(data.loc[mask],target,{'local_context':['regional_store_count']},holdout)
++                counts.append(json.loads(p.read_text())['completed'])
++            self.assertEqual(counts,[8,8,8,8]);self.assertEqual(sum(counts),32)
++
++    def test_base_child_can_load_native_libraries_with_two_threads_without_fit(self):
++        import os,sys,sysconfig
++        from rentlab.owned_child import run_owned_child
++        research=Path(__file__).resolve().parents[1]
++        paths=[str(research),sysconfig.get_path('purelib')]
++        code=(f'import sys;sys.path[:0]={paths!r};from rentlab import engine;'
++              'from threadpoolctl import threadpool_limits;from rentlab.execution_environment import checked_threadpools;'
++              '\nwith threadpool_limits(limits=2):print(len(checked_threadpools()))')
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)
++            result=run_owned_child([sys._base_executable,'-I','-B','-X','utf8','-c',code],cwd=p,
++                env=os.environ.copy(),log=p/'log',marker=p/'start',should_stop=lambda:False,poll_seconds=.1)
++            self.assertEqual(result['returncode'],0,(p/'log').read_text(encoding='utf8'))
++            self.assertGreater(int((p/'log').read_text()),0)
++
++    def setup_root(self,p):
++        (p/'contracts').mkdir();(p/'research').mkdir()
++        return {'output_root':'new','research_root':'research','resource_policy':{},
++            'references':{'contract_manifest':{'path':'contracts/manifest.json'}}}
++    def exercise(self,p,child,runtime=None,verification=None):
++        plan=self.setup_root(p)
++        with patch('rentlab.frozen_runner.load_frozen_plan',return_value=plan),\
++             patch('rentlab.frozen_runner._check_runtime',side_effect=runtime or (lambda plan:{})),\
++             patch('rentlab.frozen_runner._check_resources',return_value={'available_memory_bytes':1}),\
++             patch('rentlab.frozen_runner._launch_step',side_effect=child),\
++             patch('rentlab.frozen_runner._verify_outputs',side_effect=verification or (lambda *args:{'saved_rows_verified':True})):
++            return execute(p,p/'freeze','a'*64)
++    def test_all_steps_share_lock_and_end_review_pending(self):
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder);calls=[]
++            def child(root,plan,step,output,state,should_stop,poll):
++                self.assertFalse(should_stop())
++                with self.assertRaises(RuntimeError):
++                    with RunLock(p/'contracts/.experiment.lock'):pass
++                calls.append(step['name']);poll(123)
++                return {'returncode':0,'stopped':False,'pid':123,'completed_fits':step['fits']}
++            self.assertEqual(self.exercise(p,child),0)
++            state=json.loads((p/'new/학습진행.json').read_text(encoding='utf8'))
++            self.assertEqual(len(calls),5);self.assertEqual(state['completed_model_fits'],32)
++            self.assertEqual(state['status'],'training_outputs_ready_for_review')
++            self.assertFalse(state['research_completed'])
++    def test_native_exit_stops_next_steps_and_parent_is_failed(self):
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder);calls=[]
++            def child(*args):calls.append(1);return {'returncode':3221225477,'stopped':False,'pid':123,'completed_fits':0}
++            self.assertEqual(self.exercise(p,chi

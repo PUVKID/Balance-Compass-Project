@@ -1,0 +1,1186 @@
+1990–2009 초기 학습; 2010–2014 검증; 2015–2019 보정; 2020–2025 평가 | 현재판의 과거 개정으로 PIT 가용성은 인증하지 않음 |
++| 후보 | StandardScaler+Ridge α=1·10·100, HGB leaf=7·15 | 검증 MAE로 Ridge 100을 주모델로 고정 |
++| 적합 예산 | 검증 5×20=100, 보정 2×20=40, 평가 2×24=48 | 신규 fit 188, 복원 0 |
++| 시간 경계 | 종가 i 정보로 i+1 종가 가상 체결, 목표 수익 i+2 | 분기 첫 목표 j의 학습 정답은 j−2까지 |
++| 불확실성 | 실현된 최근 252거래일 잔차, α=0.1 | 온라인 평균 포함률 약 89.93%, 조건부 90% 보장 아님 |
++| 배분·비용 | AI·벌점 AI·동일가중·위험만 대조, 5거래일 재조정, 주비용 5bp | 진입·드리프트·말기 청산·비용후 자산 보존 포함 |
++| 독립 검산 | 저장 NPZ 191개 각 1회, 260수치 대조 | 불일치 0, 검산 exit 0; producer raw exit는 미확인 |
++
++## 검증 결과
++
++| 평가 | 효과량 | 보정 CI | 해석 |
++|---|---:|---|---|
++| H2 · AI−동일가중 평균 수익 | 0.000080182 | [-0.000094591, 0.000373499] | 평균 수익 우월성 미지지 |
++| H3 · AI ES95−벌점 AI ES95 | 0.003283930 | [0.001998645, 0.004805191] | 고정 경로에서 손실위험 감소 지지 |
++| H4 · 포함률−0.90 | -0.000701023 | [-0.017798499, 0.013406278] | 평균 포함률 ±0.02 동등성 지지 |
++
++수익은 소수 단위입니다. CI는 가족 3개 Bonferroni 보정, 원형 블록 20거래일·9,999회·seed 20261203이며 **저장된 예측·배분 경로에 조건부**입니다. 재표집 안에서 모델 적합·선택·보정을 다시 하지 않습니다.
++
++| 5bp 주비용 전략 | 최종 자산 (초기 1) | 일평균 순수익 |
++|---|---:|---:|
++| ai | 2.337059248 | 0.000672176 |
++| equal | 2.124499633 | 0.000591994 |
++| penalized | 1.980365332 | 0.000539589 |
++| risk_only | 1.867773150 | 0.000490069 |
++
++최종 자산이 더 높다는 관측만으로 H2의 통계적 우월성을 주장하지 않습니다. 비용은 실제 체결 관측이 아닌 합성 가정입니다.
++
++[구현 위치](code-map.md) · [직전 차수와 비교](차수비교.md)
++
++
++<a id="reading-level-2"></a>
++
++## LEVEL 2 - Explorer
++
++[차수 홈](../README.md) · [English](../en/round15-level2.md)
++
++## 자료가 어떻게 흐르나
++
++공식 49산업·RF 자료 → 백분율을 소수 수익률로 변환 → 과거 63거래일 특징 → 분기별 후보 학습 → 검증 MAE 선택 → 과거 잔차 구간 보정 → 비용후 배분 → 독립 저장결과 검산 순서입니다.
++
++| 구분 | 고정한 방법 | 실제 결과·조건 |
++|---|---|---|
++| 자료 | Kenneth French 49 Industry Portfolios Daily, value-weighted; 일별 RF 날짜 결합 | 9,319거래일 × 49산업, 1989–2025, 202609 현재판 |
++| 시간 분할 | 1989 warmup; 1990–2009 초기 학습; 2010–2014 검증; 2015–2019 보정; 2020–2025 평가 | 현재판의 과거 개정으로 PIT 가용성은 인증하지 않음 |
++| 후보 | StandardScaler+Ridge α=1·10·100, HGB leaf=7·15 | 검증 MAE로 Ridge 100을 주모델로 고정 |
++| 적합 예산 | 검증 5×20=100, 보정 2×20=40, 평가 2×24=48 | 신규 fit 188, 복원 0 |
++| 시간 경계 | 종가 i 정보로 i+1 종가 가상 체결, 목표 수익 i+2 | 분기 첫 목표 j의 학습 정답은 j−2까지 |
++| 불확실성 | 실현된 최근 252거래일 잔차, α=0.1 | 온라인 평균 포함률 약 89.93%, 조건부 90% 보장 아님 |
++| 배분·비용 | AI·벌점 AI·동일가중·위험만 대조, 5거래일 재조정, 주비용 5bp | 진입·드리프트·말기 청산·비용후 자산 보존 포함 |
++| 독립 검산 | 저장 NPZ 191개 각 1회, 260수치 대조 | 불일치 0, 검산 exit 0; producer raw exit는 미확인 |
++
++## 검증 결과
++
++| 평가 | 효과량 | 보정 CI | 해석 |
++|---|---:|---|---|
++| H2 · AI−동일가중 평균 수익 | 0.000080182 | [-0.000094591, 0.000373499] | 평균 수익 우월성 미지지 |
++| H3 · AI ES95−벌점 AI ES95 | 0.003283930 | [0.001998645, 0.004805191] | 고정 경로에서 손실위험 감소 지지 |
++| H4 · 포함률−0.90 | -0.000701023 | [-0.017798499, 0.013406278] | 평균 포함률 ±0.02 동등성 지지 |
++
++수익은 소수 단위입니다. CI는 가족 3개 Bonferroni 보정, 원형 블록 20거래일·9,999회·seed 20261203이며 **저장된 예측·배분 경로에 조건부**입니다. 재표집 안에서 모델 적합·선택·보정을 다시 하지 않습니다.
++
++| 5bp 주비용 전략 | 최종 자산 (초기 1) | 일평균 순수익 |
++|---|---:|---:|
++| ai | 2.337059248 | 0.000672176 |
++| equal | 2.124499633 | 0.000591994 |
++| penalized | 1.980365332 | 0.000539589 |
++| risk_only | 1.867773150 | 0.000490069 |
++
++최종 자산이 더 높다는 관측만으로 H2의 통계적 우월성을 주장하지 않습니다. 비용은 실제 체결 관측이 아닌 합성 가정입니다.
++
++[구현 위치](code-map.md) · [직전 차수와 비교](차수비교.md)
++
++
++<a id="reading-level-3"></a>
++
++## LEVEL 3 - Practitioner
++
++[차수 홈](../README.md) · [English](../en/round15-level3.md)
++
++## 재현 전에 무엇이 필요한가
++
++financelab의 data/features/protocol/engine은 입력·특징·모델·분기 학습, costs/portfolio는 비용과 보유액, evaluation/result_paths는 구간·전략·CI, checkpoint/evaluation_store는 저장·복원 무결성을 담당합니다. run_finance.py는 승인 gate와 원고 완료 영수증을 요구하는 연구용 실행기이며 공개 묶음에 사적 운영 gate는 없습니다. 무검토 자동 실행을 권하지 않습니다.
++
++| 구분 | 고정한 방법 | 실제 결과·조건 |
++|---|---|---|
++| 자료 | Kenneth French 49 Industry Portfolios Daily, value-weighted; 일별 RF 날짜 결합 | 9,319거래일 × 49산업, 1989–2025, 202609 현재판 |
++| 시간 분할 | 1989 warmup; 1990–2009 초기 학습; 2010–2014 검증; 2015–2019 보정; 2020–2025 평가 | 현재판의 과거 개정으로 PIT 가용성은 인증하지 않음 |
++| 후보 | StandardScaler+Ridge α=1·10·100, HGB leaf=7·15 | 검증 MAE로 Ridge 100을 주모델로 고정 |
++| 적합 예산 | 검증 5×20=100, 보정 2×20=40, 평가 2×24=48 | 신규 fit 188, 복원 0 |
++| 시간 경계 | 종가 i 정보로 i+1 종가 가상 체결, 목표 수익 i+2 | 분기 첫 목표 j의 학습 정답은 j−2까지 |
++| 불확실성 | 실현된 최근 252거래일 잔차, α=0.1 | 온라인 평균 포함률 약 89.93%, 조건부 90% 보장 아님 |
++| 배분·비용 | AI·벌점 AI·동일가중·위험만 대조, 5거래일 재조정, 주비용 5bp | 진입·드리프트·말기 청산·비용후 자산 보존 포함 |
++| 독립 검산 | 저장 NPZ 191개 각 1회, 260수치 대조 | 불일치 0, 검산 exit 0; producer raw exit는 미확인 |
++
++## 검증 결과
++
++| 평가 | 효과량 | 보정 CI | 해석 |
++|---|---:|---|---|
++| H2 · AI−동일가중 평균 수익 | 0.000080182 | [-0.000094591, 0.000373499] | 평균 수익 우월성 미지지 |
++| H3 · AI ES95−벌점 AI ES95 | 0.003283930 | [0.001998645, 0.004805191] | 고정 경로에서 손실위험 감소 지지 |
++| H4 · 포함률−0.90 | -0.000701023 | [-0.017798499, 0.013406278] | 평균 포함률 ±0.02 동등성 지지 |
++
++수익은 소수 단위입니다. CI는 가족 3개 Bonferroni 보정, 원형 블록 20거래일·9,999회·seed 20261203이며 **저장된 예측·배분 경로에 조건부**입니다. 재표집 안에서 모델 적합·선택·보정을 다시 하지 않습니다.
++
++| 5bp 주비용 전략 | 최종 자산 (초기 1) | 일평균 순수익 |
++|---|---:|---:|
++| ai | 2.337059248 | 0.000672176 |
++| equal | 2.124499633 | 0.000591994 |
++| penalized | 1.980365332 | 0.000539589 |
++| risk_only | 1.867773150 | 0.000490069 |
++
++최종 자산이 더 높다는 관측만으로 H2의 통계적 우월성을 주장하지 않습니다. 비용은 실제 체결 관측이 아닌 합성 가정입니다.
++
++[구현 위치](code-map.md) · [직전 차수와 비교](차수비교.md)
++
++
++<a id="reading-level-4"></a>
++
++## LEVEL 4 - Advanced
++
++[차수 홈](../README.md) · [English](../en/round15-level4.md)
++
++## 시점과 회계를 어떻게 맞췄나
++
++원점 i에서 i까지의 특징만 계산하고 i+1 종가에 가상 재조정해 r[i+2]를 평가합니다. 학습 정답과 잔차 보정은 각각 실제 실현 시점으로 제한합니다. k=cΣ|(1−k)w−u|를 풀어 비용후 보유액·현금·수수료가 체결 전 자산과 같은지 확인하고, 비재조정일 드리프트·말기 청산·파산 흡수상태를 유지합니다.
++
++| 구분 | 고정한 방법 | 실제 결과·조건 |
++|---|---|---|
++| 자료 | Kenneth French 49 Industry Portfolios Daily, value-weighted; 일별 RF 날짜 결합 | 9,319거래일 × 49산업, 1989–2025, 202609 현재판 |
++| 시간 분할 | 1989 warmup; 1990–2009 초기 학습; 2010–2014 검증; 2015–2019 보정; 2020–2025 평가 | 현재판의 과거 개정으로 PIT 가용성은 인증하지 않음 |
++| 후보 | StandardScaler+Ridge α=1·10·100, HGB leaf=7·15 | 검증 MAE로 Ridge 100을 주모델로 고정 |
++| 적합 예산 | 검증 5×20=100, 보정 2×20=40, 평가 2×24=48 | 신규 fit 188, 복원 0 |
++| 시간 경계 | 종가 i 정보로 i+1 종가 가상 체결, 목표 수익 i+2 | 분기 첫 목표 j의 학습 정답은 j−2까지 |
++| 불확실성 | 실현된 최근 252거래일 잔차, α=0.1 | 온라인 평균 포함률 약 89.93%, 조건부 90% 보장 아님 |
++| 배분·비용 | AI·벌점 AI·동일가중·위험만 대조, 5거래일 재조정, 주비용 5bp | 진입·드리프트·말기 청산·비용후 자산 보존 포함 |
++| 독립 검산 | 저장 NPZ 191개 각 1회, 260수치 대조 | 불일치 0, 검산 exit 0; producer raw exit는 미확인 |
++
++## 검증 결과
++
++| 평가 | 효과량 | 보정 CI | 해석 |
++|---|---:|---|---|
++| H2 · AI−동일가중 평균 수익 | 0.000080182 | [-0.000094591, 0.000373499] | 평균 수익 우월성 미지지 |
++| H3 · AI ES95−벌점 AI ES95 | 0.003283930 | [0.001998645, 0.004805191] | 고정 경로에서 손실위험 감소 지지 |
++| H4 · 포함률−0.90 | -0.000701023 | [-0.017798499, 0.013406278] | 평균 포함률 ±0.02 동등성 지지 |
++
++수익은 소수 단위입니다. CI는 가족 3개 Bonferroni 보정, 원형 블록 20거래일·9,999회·seed 20261203이며 **저장된 예측·배분 경로에 조건부**입니다. 재표집 안에서 모델 적합·선택·보정을 다시 하지 않습니다.
++
++| 5bp 주비용 전략 | 최종 자산 (초기 1) | 일평균 순수익 |
++|---|---:|---:|
++| ai | 2.337059248 | 0.000672176 |
++| equal | 2.124499633 | 0.000591994 |
++| penalized | 1.980365332 | 0.000539589 |
++| risk_only | 1.867773150 | 0.000490069 |
++
++최종 자산이 더 높다는 관측만으로 H2의 통계적 우월성을 주장하지 않습니다. 비용은 실제 체결 관측이 아닌 합성 가정입니다.
++
++[구현 위치](code-map.md) · [직전 차수와 비교](차수비교.md)
++
++
++<a id="reading-level-5"></a>
++
++## LEVEL 5 - Expert
++
++[차수 홈](../README.md) · [English](../en/round15-level5.md)
++
++## 어떤 주장을 검증했나
++
++확인적 가족은 H2 평균 순수익 차이, H3 ES95 차이, H4 평균 포함률 동등성의 3개입니다. paired circular moving-block bootstrap은 20일 블록·9,999회이며 Bonferroni 양측 tail=0.05/(2×3)입니다. H4는 CI 전체가 (−0.02,0.02)에 들어오는지 판단합니다. 고정 경로 조건부 결과로 모델 선택·보정 불확실성, 현재판의 PIT 제약, 산업 포트폴리오의 비거래 가능성을 제거하지 않습니다.
++
++| 구분 | 고정한 방법 | 실제 결과·조건 |
++|---|---|---|
++| 자료 | Kenneth French 49 Industry Portfolios Daily, value-weighted; 일별 RF 날짜 결합 | 9,319거래일 × 49산업, 1989–2025, 202609 현재판 |
++| 시간 분할 | 1989 warmup; 1990–2009 초기 학습; 2010–2014 검증; 2015–2019 보정; 2020–2025 평가 | 현재판의 과거 개정으로 PIT 가용성은 인증하지 않음 |
++| 후보 | StandardScaler+Ridge α=1·10·100, HGB leaf=7·15 | 검증 MAE로 Ridge 100을 주모델로 고정 |
++| 적합 예산 | 검증 5×20=100, 보정 2×20=40, 평가 2×24=48 | 신규 fit 188, 복원 0 |
++| 시간 경계 | 종가 i 정보로 i+1 종가 가상 체결, 목표 수익 i+2 | 분기 첫 목표 j의 학습 정답은 j−2까지 |
++| 불확실성 | 실현된 최근 252거래일 잔차, α=0.1 | 온라인 평균 포함률 약 89.93%, 조건부 90% 보장 아님 |
++| 배분·비용 | AI·벌점 AI·동일가중·위험만 대조, 5거래일 재조정, 주비용 5bp | 진입·드리프트·말기 청산·비용후 자산 보존 포함 |
++| 독립 검산 | 저장 NPZ 191개 각 1회, 260수치 대조 | 불일치 0, 검산 exit 0; producer raw exit는 미확인 |
++
++## 검증 결과
++
++| 평가 | 효과량 | 보정 CI | 해석 |
++|---|---:|---|---|
++| H2 · AI−동일가중 평균 수익 | 0.000080182 | [-0.000094591, 0.000373499] | 평균 수익 우월성 미지지 |
++| H3 · AI ES95−벌점 AI ES95 | 0.003283930 | [0.001998645, 0.004805191] | 고정 경로에서 손실위험 감소 지지 |
++| H4 · 포함률−0.90 | -0.000701023 | [-0.017798499, 0.013406278] | 평균 포함률 ±0.02 동등성 지지 |
++
++수익은 소수 단위입니다. CI는 가족 3개 Bonferroni 보정, 원형 블록 20거래일·9,999회·seed 20261203이며 **저장된 예측·배분 경로에 조건부**입니다. 재표집 안에서 모델 적합·선택·보정을 다시 하지 않습니다.
++
++| 5bp 주비용 전략 | 최종 자산 (초기 1) | 일평균 순수익 |
++|---|---:|---:|
++| ai | 2.337059248 | 0.000672176 |
++| equal | 2.124499633 | 0.000591994 |
++| penalized | 1.980365332 | 0.000539589 |
++| risk_only | 1.867773150 | 0.000490069 |
++
++최종 자산이 더 높다는 관측만으로 H2의 통계적 우월성을 주장하지 않습니다. 비용은 실제 체결 관측이 아닌 합성 가정입니다.
++
++[구현 위치](code-map.md) · [직전 차수와 비교](차수비교.md)
+diff --git "a/15\354\260\250/en/round15-level1.md" "b/15\354\260\250/en/round15-level1.md"
+new file mode 100644
+index 0000000..3e9050f
+--- /dev/null
++++ "b/15\354\260\250/en/round15-level1.md"
+@@ -0,0 +1,45 @@
++# LEVEL 1 - Beginner · Cost-aware financial allocation with predictive uncertainty
++
++[한국어](../docs/levels/level1.md) · [Round overview](../../en/docs/round15.md)
++
++The experiment predicts industry-portfolio returns and uncertainty, then compares four simulated allocations under identical cost assumptions. It is not live trading.
++
++## Research and implementation
++
++| Component | Frozen method | Result and boundary |
++|---|---|---|
++| Data | Kenneth French 49 Industry Portfolios Daily, value-weighted, joined to daily RF by date | 9,319 trading dates × 49 industries, 1989–2025; current 202609 vintage |
++| Temporal split | 1989 warmup; 1990–2009 initial training; 2010–2014 validation; 2015–2019 calibration; 2020–2025 test | Revisions in the current vintage prevent point-in-time availability certification |
++| Candidates | StandardScaler + Ridge α=1, 10, 100; HGB leaf=7, 15 | Validation MAE selected Ridge 100 as the primary family |
++| Fit budget | Validation 5×20=100; calibration 2×20=40; test 2×24=48 | 188 new fits; zero restored fits |
++| Information timing | Observe information through close i, simulate execution at close i+1, evaluate return i+2 | For first quarterly target j, training labels end at j−2 |
++| Uncertainty | Most recent 252 matured trading-date residuals; α=0.1 | Mean coverage about 89.93%; no conditional 90% guarantee |
++| Allocation and fees | AI, penalized AI, equal weight and risk-only controls; rebalance every five trading dates; primary fee 5bp | Entry, drift, final liquidation and post-cost wealth conservation are included |
++| Independent audit | Read each of 191 saved NPZ files once; compare 260 numbers | Zero mismatches and audit exit 0; producer raw exit remains unknown |
++
++## Results
++
++| Confirmatory evaluation | Effect | Adjusted confidence interval | Interpretation |
++|---|---:|---|---|
++| H2 · AI minus equal-weight mean net return | 0.000080182 | [-0.000094591, 0.000373499] | Mean-return superiority is unsupported |
++| H3 · AI ES95 minus penalized-AI ES95 | 0.003283930 | [0.001998645, 0.004805191] | Loss-risk reduction supported within fixed-path scope |
++| H4 · mean coverage minus 0.90 | -0.000701023 | [-0.017798499, 0.013406278] | Mean-coverage equivalence within ±0.02 supported |
++
++Returns use decimal units. The three-family Bonferroni-adjusted intervals use paired circular 20-trading-date blocks, 9,999 draws and seed 20261203. They are **conditional on saved prediction and allocation paths**: model fitting, selection and calibration are not repeated inside the bootstrap.
++
++| Strategy at primary 5bp cost | Terminal wealth (initial 1) | Mean daily net return |
++|---|---:|---:|
++| ai | 2.337059248 | 0.000672176 |
++| equal | 2.124499633 | 0.000591994 |
++| penalized | 1.980365332 | 0.000539589 |
++| risk_only | 1.867773150 | 0.000490069 |
++
++A higher terminal wealth observation alone does not establish H2 statistical superiority. Fees are simulated assumptions rather than observed executions.
++
++[Source map](../docs/code-map.md) · [Aggregate results](../docs/results-summary.json) · [Previous-round comparison](../docs/차수비교.md)
++
++## Reproduction scope
++
++The source map links to byte-preserved copies of the original research code. Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded. Full execution requires the original data conditions and approved code, environment and execution fingerprints. Downloading this review copy does not start an experiment.
++
++**Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
+diff --git "a/15\354\260\250/en/round15-level2.md" "b/15\354\260\250/en/round15-level2.md"
+new file mode 100644
+index 0000000..adf219a
+--- /dev/null
++++ "b/15\354\260\250/en/round15-level2.md"
+@@ -0,0 +1,45 @@
++# LEVEL 2 - Explorer · Cost-aware financial allocation with predictive uncertainty
++
++[한국어](../docs/levels/level2.md) · [Round overview](../../en/docs/round15.md)
++
++Official 49-industry returns and RF feed a lagged feature pipeline, quarterly expanding fits, validation-only model selection, online residual calibration, cost accounting and saved-output validation.
++
++## Research and implementation
++
++| Component | Frozen method | Result and boundary |
++|---|---|---|
++| Data | Kenneth French 49 Industry Portfolios Daily, value-weighted, joined to daily RF by date | 9,319 trading dates × 49 industries, 1989–2025; current 202609 vintage |
++| Temporal split | 1989 warmup; 1990–2009 initial training; 2010–2014 validation; 2015–2019 calibration; 2020–2025 test | Revisions in the current vintage prevent point-in-time availability certification |
++| Candidates | StandardScaler + Ridge α=1, 10, 100; HGB leaf=7, 15 | Validation MAE selected Ridge 100 as the primary family |
++| Fit budget | Validation 5×20=100; calibration 2×20=40; test 2×24=48 | 188 new fits; zero restored fits |
++| Information timing | Observe information through close i, simulate execution at close i+1, evaluate return i+2 | For first quarterly target j, training labels end at j−2 |
++| Uncertainty | Most recent 252 matured trading-date residuals; α=0.1 | Mean coverage about 89.93%; no conditional 90% guarantee |
++| Allocation and fees | AI, penalized AI, equal weight and risk-only controls; rebalance every five trading dates; primary fee 5bp | Entry, drift, final liquidation and post-cost wealth conservation are included |
++| Independent audit | Read each of 191 saved NPZ files once; compare 260 numbers | Zero mismatches and audit exit 0; producer raw exit remains unknown |
++
++## Results
++
++| Confirmatory evaluation | Effect | Adjusted confidence interval | Interpretation |
++|---|---:|---|---|
++| H2 · AI minus equal-weight mean net return | 0.000080182 | [-0.000094591, 0.000373499] | Mean-return superiority is unsupported |
++| H3 · AI ES95 minus penalized-AI ES95 | 0.003283930 | [0.001998645, 0.004805191] | Loss-risk reduction supported within fixed-path scope |
++| H4 · mean coverage minus 0.90 | -0.000701023 | [-0.017798499, 0.013406278] | Mean-coverage equivalence within ±0.02 supported |
++
++Returns use decimal units. The three-family Bonferroni-adjusted intervals use paired circular 20-trading-date blocks, 9,999 draws and seed 20261203. They are **conditional on saved prediction and allocation paths**: model fitting, selection and calibration are not repeated inside the bootstrap.
++
++| Strategy at primary 5bp cost | Terminal wealth (initial 1) | Mean daily net return |
++|---|---:|---:|
++| ai | 2.337059248 | 0.000672176 |
++| equal | 2.124499633 | 0.000591994 |
++| penalized | 1.980365332 | 0.000539589 |
++| risk_only | 1.867773150 | 0.000490069 |
++
++A higher terminal wealth observation alone does not establish H2 statistical superiority. Fees are simulated assumptions rather than observed executions.
++
++[Source map](../docs/code-map.md) · [Aggregate results](../docs/results-summary.json) · [Previous-round comparison](../docs/차수비교.md)
++
++## Reproduction scope
++
++The source map links to byte-preserved copies of the original research code. Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded. Full execution requires the original data conditions and approved code, environment and execution fingerprints. Downloading this review copy does not start an experiment.
++
++**Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
+diff --git "a/15\354\260\250/en/round15-level3.md" "b/15\354\260\250/en/round15-level3.md"
+new file mode 100644
+index 0000000..f283728
+--- /dev/null
++++ "b/15\354\260\250/en/round15-level3.md"
+@@ -0,0 +1,45 @@
++# LEVEL 3 - Practitioner · Cost-aware financial allocation with predictive uncertainty
++
++[한국어](../docs/levels/level3.md) · [Round overview](../../en/docs/round15.md)
++
++The financelab source and tests are included. run_finance.py remains the original research runner: it requires an approved immutable execution gate and a prior private-manuscript completion receipt. Private gates, raw data, predictions and fitted models are not distributed, so this is not a one-command ready-to-run experiment.
++
++## Research and implementation
++
++| Component | Frozen method | Result and boundary |
++|---|---|---|
++| Data | Kenneth French 49 Industry Portfolios Daily, value-weighted, joined to daily RF by date | 9,319 trading dates × 49 industries, 1989–2025; current 202609 vintage |
++| Temporal split | 1989 warmup; 1990–2009 initial training; 2010–2014 validation; 2015–2019 calibration; 2020–2025 test | Revisions in the current vintage prevent point-in-time availability certification |
++| Candidates | StandardScaler + Ridge α=1, 10, 100; HGB leaf=7, 15 | Validation MAE selected Ridge 100 as the primary family |
++| Fit budget | Validation 5×20=100; calibration 2×20=40; test 2×24=48 | 188 new fits; zero restored fits |
++| Information timing | Observe information through close i, simulate execution at close i+1, evaluate return i+2 | For first quarterly target j, training labels end at j−2 |
++| Uncertainty | Most recent 252 matured trading-date residuals; α=0.1 | Mean coverage about 89.93%; no conditional 90% guarantee |
++| Allocation and fees | AI, penalized AI, equal weight and risk-only controls; rebalance every five trading dates; primary fee 5bp | Entry, drift, final liquidation and post-cost wealth conservation are included |
++| Independent audit | Read each of 191 saved NPZ files once; compare 260 numbers | Zero mismatches and audit exit 0; producer raw exit remains unknown |
++
++## Results
++
++| Confirmatory evaluation | Effect | Adjusted confidence interval | Interpretation |
++|---|---:|---|---|
++| H2 · AI minus equal-weight mean net return | 0.000080182 | [-0.000094591, 0.000373499] | Mean-return superiority is unsupported |
++| H3 · AI ES95 minus penalized-AI ES95 | 0.003283930 | [0.001998645, 0.004805191] | Loss-risk reduction supported within fixed-path scope |
++| H4 · mean coverage minus 0.90 | -0.000701023 | [-0.017798499, 0.013406278] | Mean-coverage equivalence within ±0.02 supported |
++
++Returns use decimal units. The three-family Bonferroni-adjusted intervals use paired circular 20-trading-date blocks, 9,999 draws and seed 20261203. They are **conditional on saved prediction and allocation paths**: model fitting, selection and calibration are not repeated inside the bootstrap.
++
++| Strategy at primary 5bp cost | Terminal wealth (initial 1) | Mean daily net return |
++|---|---:|---:|
++| ai | 2.337059248 | 0.000672176 |
++| equal | 2.124499633 | 0.000591994 |
++| penalized | 1.980365332 | 0.000539589 |
++| risk_only | 1.867773150 | 0.000490069 |
++
++A higher terminal wealth observation alone does not establish H2 statistical superiority. Fees are simulated assumptions rather than observed executions.
++
++[Source map](../docs/code-map.md) · [Aggregate results](../docs/results-summary.json) · [Previous-round comparison](../docs/차수비교.md)
++
++## Reproduction scope
++
++The source map links to byte-preserved copies of the original research code. Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded. Full execution requires the original data conditions and approved code, environment and execution fingerprints. Downloading this review copy does not start an experiment.
++
++**Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
+diff --git "a/15\354\260\250/en/round15-level4.md" "b/15\354\260\250/en/round15-level4.md"
+new file mode 100644
+index 0000000..da02258
+--- /dev/null
++++ "b/15\354\260\250/en/round15-level4.md"
+@@ -0,0 +1,45 @@
++# LEVEL 4 - Advanced · Cost-aware financial allocation with predictive uncertainty
++
++[한국어](../docs/levels/level4.md) · [Round overview](../../en/docs/round15.md)
++
++Features at close i use only information observed by i; simulated rebalancing occurs at i+1 and the target return is i+2. The implicit transaction-cost equation preserves pre-trade wealth as post-cost risky holdings, cash and fees, including drift, entry, liquidation and bankruptcy conventions.
++
++## Research and implementation
++
++| Component | Frozen method | Result and boundary |
++|---|---|---|
++| Data | Kenneth French 49 Industry Portfolios Daily, value-weighted, joined to daily RF by date | 9,319 trading dates × 49 industries, 1989–2025; current 202609 vintage |
++| Temporal split | 1989 warmup; 1990–2009 initial training; 2010–2014 validation; 2015–2019 calibration; 2020–2025 test | Revisions in the current vintage prevent point-in-time availability certification |
++| Candidates | StandardScaler + Ridge α=1, 10, 100; HGB leaf=7, 15 | Validation MAE selected Ridge 100 as the primary family |
++| Fit budget | Validation 5×20=100; calibration 2×20=40; test 2×24=48 | 188 new fits; zero restored fits |
++| Information timing | Observe information through close i, simulate execution at close i+1, evaluate return i+2 | For first quarterly target j, training labels end at j−2 |
++| Uncertainty | Most recent 252 matured trading-date residuals; α=0.1 | Mean coverage about 89.93%; no conditional 90% guarantee |
++| Allocation and fees | AI, penalized AI, equal weight and risk-only controls; rebalance every five trading dates; primary fee 5bp | Entry, drift, final liquidation and post-cost wealth conservation are included |
++| Independent audit | Read each of 191 saved NPZ files once; compare 260 numbers | Zero mismatches and audit exit 0; producer raw exit remains unknown |
++
++## Results
++
++| Confirmatory evaluation | Effect | Adjusted confidence interval | Interpretation |
++|---|---:|---|---|
++| H2 · AI minus equal-weight mean net return | 0.000080182 | [-0.000094591, 0.000373499] | Mean-return superiority is unsupported |
++| H3 · AI ES95 minus penalized-AI ES95 | 0.003283930 | [0.001998645, 0.004805191] | Loss-risk reduction supported within fixed-path scope |
++| H4 · mean coverage minus 0.90 | -0.000701023 | [-0.017798499, 0.013406278] | Mean-coverage equivalence within ±0.02 supported |
++
++Returns use decimal units. The three-family Bonferroni-adjusted intervals use paired circular 20-trading-date blocks, 9,999 draws and seed 20261203. They are **conditional on saved prediction and allocation paths**: model fitting, selection and calibration are not repeated inside the bootstrap.
++
++| Strategy at primary 5bp cost | Terminal wealth (initial 1) | Mean daily net return |
++|---|---:|---:|
++| ai | 2.337059248 | 0.000672176 |
++| equal | 2.124499633 | 0.000591994 |
++| penalized | 1.980365332 | 0.000539589 |
++| risk_only | 1.867773150 | 0.000490069 |
++
++A higher terminal wealth observation alone does not establish H2 statistical superiority. Fees are simulated assumptions rather than observed executions.
++
++[Source map](../docs/code-map.md) · [Aggregate results](../docs/results-summary.json) · [Previous-round comparison](../docs/차수비교.md)
++
++## Reproduction scope
++
++The source map links to byte-preserved copies of the original research code. Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded. Full execution requires the original data conditions and approved code, environment and execution fingerprints. Downloading this review copy does not start an experiment.
++
++**Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
+diff --git "a/15\354\260\250/en/round15-level5.md" "b/15\354\260\250/en/round15-level5.md"
+new file mode 100644
+index 0000000..d2fbd55
+--- /dev/null
++++ "b/15\354\260\250/en/round15-level5.md"
+@@ -0,0 +1,45 @@
++# LEVEL 5 - Expert · Cost-aware financial allocation with predictive uncertainty
++
++[한국어](../docs/levels/level5.md) · [Round overview](../../en/docs/round15.md)
++
++The confirmatory family consists of H2 mean net-return difference, H3 ES95 difference and H4 mean-coverage equivalence. A paired circular block bootstrap uses block 20, 9,999 draws and Bonferroni tails 0.05/(2×3), conditional on fixed prediction/allocation paths. Model-selection and online-calibration uncertainty are not rerun inside the bootstrap.
++
++## Research and implementation
++
++| Component | Frozen method | Result and boundary |
++|---|---|---|
++| Data | Kenneth French 49 Industry Portfolios Daily, value-weighted, joined to daily RF by date | 9,319 trading dates × 49 industries, 1989–2025; current 202609 vintage |
++| Temporal split | 1989 warmup; 1990–2009 initial training; 2010–2014 validation; 2015–2019 calibration; 2020–2025 test | Revisions in the current vintage prevent point-in-time availability certification |
++| Candidates | StandardScaler + Ridge α=1, 10, 100; HGB leaf=7, 15 | Validation MAE selected Ridge 100 as the primary family |
++| Fit budget | Validation 5×20=100; calibration 2×20=40; test 2×24=48 | 188 new fits; zero restored fits |
++| Information timing | Observe information through close i, simulate execution at close i+1, evaluate return i+2 | For first quarterly target j, training labels end at j−2 |
++| Uncertainty | Most recent 252 matured trading-date residuals; α=0.1 | Mean coverage about 89.93%; no conditional 90% guarantee |
++| Allocation and fees | AI, penalized AI, equal weight and risk-only controls; rebalance every five trading dates; primary fee 5bp | Entry, drift, final liquidation and post-cost wealth conservation are included |
++| Independent audit | Read each of 191 saved NPZ files once; compare 260 numbers | Zero mismatches and audit exit 0; producer raw exit remains unknown |
++
++## Results
++
++| Confirmatory evaluation | Effect | Adjusted confidence interval | Interpretation |
++|---|---:|---|---|
++| H2 · AI minus equal-weight mean net return | 0.000080182 | [-0.000094591, 0.000373499] | Mean-return superiority is unsupported |
++| H3 · AI ES95 minus penalized-AI ES95 | 0.003283930 | [0.001998645, 0.004805191] | Loss-risk reduction supported within fixed-path scope |
++| H4 · mean coverage minus 0.90 | -0.000701023 | [-0.017798499, 0.013406278] | Mean-coverage equivalence within ±0.02 supported |
++
++Returns use decimal units. The three-family Bonferroni-adjusted intervals use paired circular 20-trading-date blocks, 9,999 draws and seed 20261203. They are **conditional on saved prediction and allocation paths**: model fitting, selection and calibration are not repeated inside the bootstrap.
++
++| Strategy at primary 5bp cost | Terminal wealth (initial 1) | Mean daily net return |
++|---|---:|---:|
++| ai | 2.337059248 | 0.000672176 |
++| equal | 2.124499633 | 0.000591994 |
++| penalized | 1.980365332 | 0.000539589 |
++| risk_only | 1.867773150 | 0.000490069 |
++
++A higher terminal wealth observation alone does not establish H2 statistical superiority. Fees are simulated assumptions rather than observed executions.
++
++[Source map](../docs/code-map.md) · [Aggregate results](../docs/results-summary.json) · [Previous-round comparison](../docs/차수비교.md)
++
++## Reproduction scope
++
++The source map links to byte-preserved copies of the original research code. Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded. Full execution requires the original data conditions and approved code, environment and execution fingerprints. Downloading this review copy does not start an experiment.
++
++**Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
+diff --git "a/15\354\260\250/financelab/__init__.py" "b/15\354\260\250/financelab/__init__.py"
+new file mode 100644
+index 0000000..9f971b0
+--- /dev/null
++++ "b/15\354\260\250/financelab/__init__.py"
+@@ -0,0 +1 @@
++"""Round15 finance research. Separate from the round14 housing population."""
+diff --git "a/15\354\260\250/financelab/checkpoint.py" "b/15\354\260\250/financelab/checkpoint.py"
+new file mode 100644
+index 0000000..48f850a
+--- /dev/null
++++ "b/15\354\260\250/financelab/checkpoint.py"
+@@ -0,0 +1,62 @@
++"""Actual fit hook. A validated completed checkpoint skips factory and fit entirely."""
++from pathlib import Path
++import hashlib,json,os,time,uuid,stat
++import joblib
++import numpy as np
++
++class ControlBlocked(RuntimeError):pass
++
++def guard_path(path,store=None):
++ path=Path(path).absolute()
++ for item in (path,*path.parents):
++  try:info=item.lstat()
++  except FileNotFoundError:continue
++  if stat.S_ISLNK(info.st_mode) or getattr(info,'st_file_attributes',0)&stat.FILE_ATTRIBUTE_REPARSE_POINT:
++   raise ValueError('Checkpoint symlink/junction/reparse path refused')
++ if store is not None and not path.resolve().is_relative_to(Path(store).resolve()):
++  raise ValueError('Checkpoint path escapes store')
++ return path
++def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf8')
++def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
++def array_digest(value):
++ a=np.asarray(value)
++ if a.dtype.kind not in 'fiu' or not np.isfinite(a).all():raise ValueError('Finite numeric fit arrays required')
++ h=hashlib.sha256(canonical({'shape':list(a.shape),'dtype':str(a.dtype)}));h.update(np.ascontiguousarray(a).view(np.uint8));return h.hexdigest()
++def check(control):
++ if control is not None and control() is not True:raise ControlBlocked('User pause/stop or execution gate blocks fit and reuse')
++def fit_or_restore(store,contract,factory,X,y,counters,control=None):
++ check(control);store=guard_path(store);store.mkdir(parents=True,exist_ok=True);guard_path(store)
++ if np.ndim(X)!=2 or np.ndim(y)!=1 or len(X)!=len(y) or len(y)==0:raise ValueError('Invalid fit dimensions')
++ payload={'contract':contract,'X_sha256':array_digest(X),'y_sha256':array_digest(y),'format_version':1}
++ key=hashlib.sha256(canonical(payload)).hexdigest();folder=store/key;lock=store/(key+'.lock');token=uuid.uuid4().hex
++ guard_path(folder,store);guard_path(lock,store)
++ with lock.open('x',encoding='utf8') as f:
++  json.dump({'pid':os.getpid(),'token':token,'created_unix':time.time(),'key':key},f);f.flush();os.fsync(f.fileno())
++ temporary=None
++ try:
++  check(control)
++  if folder.exists():
++   receipt=folder/'receipt.json';model_file=folder/'model.joblib'
++   guard_path(receipt,store);guard_path(model_file,store)
++   if not receipt.is_file() or not model_file.is_file():raise ValueError('Incomplete checkpoint: no automatic refit')
++   record=json.loads(receipt.read_text(encoding='utf8'))
++   if record.get('key')!=key or record.get('payload')!=payload or record.get('status')!='complete' or digest(model_file)!=record.get('model_sha256'):
++    raise ValueError('Checkpoint integrity mismatch: no automatic refit')
++   check(control);model=joblib.load(model_file);check(control)
++   counters['reused_fits']+=1;return model
++  if list(store.glob(key+'.tmp.*')):raise ValueError('Interrupted checkpoint exists: inspect before any new fit')
++  check(control);model=factory();model.fit(X,y);counters['new_fits']+=1
++  temporary=store/(key+'.tmp.'+token);guard_path(temporary,store);temporary.mkdir()
++  model_file=temporary/'model.joblib'
++  with model_file.open('wb') as f:joblib.dump(model,f,compress=3);f.flush();os.fsync(f.fileno())
++  record={'status':'complete','key':key,'payload':payload,'model_sha256':digest(model_file),'fit_returned':True}
++  with (temporary/'receipt.json').open('x',encoding='utf8') as f:json.dump(record,f,ensure_ascii=False,sort_keys=True,allow_nan=False);f.flush();os.fsync(f.fileno())
++  # Preserve an already returned fit before honoring a newly arrived stop.
++  guard_path(temporary,store);guard_path(folder,store);os.replace(temporary,folder);temporary=None;check(control)
++  return model
++ finally:
++  # Preserve incomplete directories for inspection; remove only this process's lock.
++  try:
++   own=json.loads(lock.read_text(encoding='utf8'))
++   if own.get('token')==token:lock.unlink()
++  except (OSError,ValueError):pass
+diff --git "a/15\354\260\250/financelab/costs.py" "b/15\354\260\250/financelab/costs.py"
+new file mode 100644
+index 0000000..4ce6b83
+--- /dev/null
++++ "b/15\354\260\250/financelab/costs.py"
+@@ -0,0 +1,37 @@
++"""Long-only exact self-financing proportional risky-asset transaction costs."""
++import math
++def require(ok,message):
++ if not ok:raise ValueError(message)
++def finite(x):return type(x) in (int,float) and math.isfinite(x)
++def weights(values):
++ require(len(values)>0 and all(finite(x) and x>=0 for x in values),'Nonnegative finite risky weights required')
++ require(math.fsum(values)<=1,'Leverage not allowed, including positive rounding excess')
++def rebalance(wealth,current,target,cost_rate):
++ require(finite(wealth) and wealth>0,'Positive finite pre-trade wealth required')
++ require(len(current)==len(target),'Weight dimensions differ');weights(current);weights(target)
++ require(finite(cost_rate) and 0<=cost_rate<1,'Cost rate must be in [0,1)')
++ def turnover(k):return math.fsum(abs((1-k)*w-u) for w,u in zip(target,current))
++ initial=turnover(0.)
++ if cost_rate==0 or initial==0:k=0.
++ else:
++  lo,hi=0.,1.
++  for _ in range(64):
++   mid=(lo+hi)/2
++   if mid-cost_rate*turnover(mid)>0:hi=mid
++   else:lo=mid
++  # Lower bracket stays strictly below one even at the last binary float <1.
++  k=lo
++ net=wealth*(1-k);risky=[net*w for w in target];cash=net*(1-math.fsum(target));fee=wealth*k
++ require(0<=k<1 and net>0,'Unable to represent a positive post-cost remainder')
++ require(all(math.isfinite(x) for x in [net,cash,fee,*risky]),'Nonfinite holdings')
++ require(math.isclose(math.fsum(risky)+cash+fee,wealth,rel_tol=1e-11,abs_tol=1e-10),'Wealth conservation failed')
++ actual_fee=cost_rate*math.fsum(abs(new-wealth*u) for new,u in zip(risky,current))
++ require(math.isclose(fee,actual_fee,rel_tol=1e-10,abs_tol=1e-10),'Implicit cost identity failed')
++ return {'wealth_after_cost':net,'risky':risky,'cash':cash,'fee':fee,'cost_fraction':k,'risky_turnover_fraction':turnover(k)}
++def mark_to_market(risky,cash,returns,rf):
++ require(len(risky)==len(returns) and len(risky)>0,'Holdings dimensions differ')
++ require(all(finite(x) and x>=0 for x in [cash,*risky]),'Invalid holdings')
++ require(all(finite(x) and x>=-1 for x in [rf,*returns]),'Simple returns must be finite and >=-1')
++ updated=[h*(1+r) for h,r in zip(risky,returns)];cash_after=cash*(1+rf);wealth=math.fsum(updated)+cash_after
++ require(math.isfinite(wealth) and wealth>=0,'Invalid marked wealth')
++ return {'risky':updated,'cash':cash_after,'wealth':wealth}
+diff --git "a/15\354\260\250/financelab/data.py" "b/15\354\260\250/financelab/data.py"
+new file mode 100644
+index 0000000..eda86b5
+--- /dev/null
++++ "b/15\354\260\250/financelab/data.py"
+@@ -0,0 +1,64 @@
++"""Strict reader for one explicitly selected French daily research-return block."""
++import csv, datetime, math, re
++from pathlib import Path
++
++NUMBER=re.compile(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\Z')
++def validate_source_receipt(receipt,root):
++    expected={'industry49_daily_research_portfolios':'49_Industry_Portfolios_daily_CSV.zip','daily_RF_alignment_only':'F-F_Research_Data_Factors_daily_CSV.zip'}
++    records=receipt.get('files')
++    if not isinstance(records,list) or len(records)!=2:raise ValueError('Exactly two source records required')
++    roles=[r.get('role') for r in records]
++    if len(set(roles))!=2 or set(roles)!=set(expected):raise ValueError('Exact source roles required')
++    result={}
++    for record in records:
++        required=(Path(root)/'data/raw'/expected[record['role']]).resolve()
++        if Path(record['file']).resolve()!=required:raise ValueError('Source path substitution refused')
++        if not re.fullmatch(r'[a-f0-9]{64}',record.get('sha256','')):raise ValueError('Source SHA missing')
++        result[record['role']]={'path':required,'sha256':record['sha256']}
++    return result
++def parse_daily_block(text,marker,expected_columns):
++    lines=text.splitlines()
++    if marker is not None:
++        positions=[i for i,line in enumerate(lines) if line.strip()==marker]
++        if len(positions)!=1:raise ValueError('Unique requested weighting block required')
++        lines=lines[positions[0]+1:]
++    header_at=next((i for i,line in enumerate(lines) if line.strip().startswith(',')),None)
++    if header_at is None:raise ValueError('Missing daily CSV header')
++    header=next(csv.reader([lines[header_at]]));names=[x.strip() for x in header[1:]]
++    if len(names)!=expected_columns or len(set(names))!=len(names) or any(not x for x in names):
++        raise ValueError('Unexpected or duplicate daily columns')
++    dates=[];values=[];previous=''
++    for line in lines[header_at+1:]:
++        if not line.strip():
++            if dates:break
++            continue
++        row=next(csv.reader([line]));day=row[0].strip()
++        if not re.fullmatch(r'\d{8}',day):
++            raise ValueError('Unexpected non-date inside daily block')
++        datetime.datetime.strptime(day,'%Y%m%d')
++        if day<=previous:raise ValueError('Duplicate or unsorted date')
++        if len(row)!=len(header):raise ValueError('Wrong row width')
++        result=[]
++        for raw in row[1:]:
++            raw=raw.strip()
++            if not NUMBER.fullmatch(raw):raise ValueError('Malformed numeric return')
++            number=float(raw)
++            if not math.isfinite(number):raise ValueError('Nonfinite return')
++            if number in (-99.99,-999.):result.append(None)
++            else:
++                number/=100.
++                if number < -1:raise ValueError('Simple return below total loss')
++                result.append(number)
++        dates.append(day);values.append(result);previous=day
++    if not dates:raise ValueError('Empty daily block')
++    return dates,names,values
++
++def align_rf(dates,rf_dates,rf_values):
++    if len(rf_dates)!=len(rf_values) or len(set(rf_dates))!=len(rf_dates):raise ValueError('RF date identity invalid')
++    mapping=dict(zip(rf_dates,rf_values));result=[]
++    for day in dates:
++        if day not in mapping or len(mapping[day])!=1 or mapping[day][0] is None:raise ValueError('Missing aligned RF')
++        value=mapping[day][0]
++        if not math.isfinite(value) or value < -1:raise ValueError('Invalid RF')
++        result.append(value)
++    return result
+diff --git "a/15\354\260\250/financelab/engine.py" "b/15\354\260\250/financelab/engine.py"
+new file mode 100644
+index 0000000..4f26c11
+--- /dev/null
++++ "b/15\354\260\250/financelab/engine.py"
+@@ -0,0 +1,94 @@
++"""Expanding quarterly prediction engine; execution authorization is external."""
++from pathlib import Path
++import json,os,math
++import numpy as np
++from .features import features_at,training_targets
++from .protocol import CANDIDATES,quarter_plan,selection_mask,model_factory
++
++def quarter_indices(dates,year,quarter):
++    d=np.asarray(dates)
++    return np.flatnonzero((d>=f'{year}{3*quarter-2:02d}01')&(d<=f'{year}{3*quarter:02d}31'))
++
++def build_feature_bank(returns,rf,control=None):
++    if len(returns)<65:raise ValueError('insufficient feature history')
++    result=[]
++    for target in range(64,len(returns)):
++        if control is not None and control() is not True:raise RuntimeError('preparation paused/stopped')
++        result.append(features_at(returns,rf,target-2))
++    return np.stack(result)
++
++def validation_choice(rows,returns,first_calibration_target):
++    scores={}
++    for candidate,(targets,predictions) in rows.items():
++        targets=np.asarray(targets);predictions=np.asarray(predictions)
++        if targets.ndim!=1 or predictions.shape!=(len(targets),returns.shape[1]) or not np.isfinite(predictions).all():
++            raise ValueError('invalid validation predictions')
++        eligible=selection_mask(targets,first_calibration_target)
++        if not eligible.any():raise ValueError('no matured validation labels')
++        scores[candidate]=float(np.abs(predictions[eligible]-returns[targets[eligible]]).mean())
++    if set(scores)!=set(CANDIDATES):raise ValueError('exact five candidates required')
++    chosen={family:min((c for c in scores if CANDIDATES[c]['family']==family),key=lambda c:(scores[c],c)) for family in ('ridge','hgb')}
++    primary=CANDIDATES[min(chosen.values(),key=lambda c:(scores[c],c))]['family']
++    return chosen,primary,scores
++
++def write_json(path,value):
++    path=Path(path);temporary=path.with_name(path.name+'.writing')
++    with temporary.open('x',encoding='utf8') as f:
++        json.dump(value,f,ensure_ascii=False,allow_nan=False,sort_keys=True,indent=2);f.flush();os.fsync(f.fileno())
++    os.replace(temporary,path)
++
++def publish_pending_results(output,summary,control):
++    if control() is not True:raise ValueError('control blocks final result publication')
++    write_json(Path(output)/'summary.json',summary)
++    if control() is not True:raise ValueError('control blocks final progress publication')
++    write_json(Path(output)/'progress.json',{'status':'outputs_ready_for_independent_validation','completed_fits':188,'expected_fits':188,'research_complete':False})
++
++def run_predictions(dates,returns,rf,out,contract,control):
++    """Called only after runner verifies immutable gate. No automatic retry."""
++    from .checkpoint import fit_or_restore,digest
++    from threadpoolctl import threadpool_limits
++    out=Path(out);bank=build_feature_bank(returns,rf,control)
++    start=int(np.flatnonzero(dates>='19900101')[0]);firstcal=int(np.flatnonzero(dates>='20150101')[0])
++    counters={'new_fits':0,'reused_fits':0};collected={};chosen=None;primary=None
++    for item in quarter_plan():
++        targets=quarter_indices(dates,item['year'],item['quarter'])
++        if not len(targets):raise ValueError('missing planned quarter')
++        stage=item['stage']
++        if stage!='validation' and chosen is None:
++            val={c:(np.concatenate(collected[('validation',c)][0]),np.concatenate(collected[('validation',c)][1])) for c in CANDIDATES}
++            chosen,primary,scores=validation_choice(val,returns,firstcal)
++            write_json(out/'selection.json',{'chosen':chosen,'primary_family':primary,'mae':scores,'selection_asof_target_index':firstcal-2})
++        candidates=item['candidates'] if stage=='validation' else [chosen['ridge'],chosen['hgb']]
++        train=training_targets(int(targets[0]),start)
++        X=bank[train-64].reshape(-1,bank.shape[-1]);y=returns[train].reshape(-1)
++        testX=bank[targets-64].reshape(-1,bank.shape[-1])
++        for candidate in candidates:
++            if control() is not True:raise RuntimeError('user control blocks next model')
++            fitcontract={**contract,'stage':stage,'year':item['year'],'quarter':item['quarter'],'candidate':candidate,
++                'train_first_target':int(train[0]),'train_last_target':int(train[-1]),'first_prediction_target':int(targets[0]),'parameters':CANDIDATES[candidate]}
++            key=f'{stage}_{item["year"]}q{item["quarter"]}_{candidate}'
++            with threadpool_limits(limits=2):
++                model=fit_or_restore(out/'checkpoints',fitcontract,lambda:model_factory(candidate),X,y,counters,control)
++                prediction=model.predict(testX).reshape(len(targets),returns.shape[1])
++            if not np.isfinite(prediction).all():raise ValueError('nonfinite prediction')
++            path=out/(key+'.npz')
++            receipt=out/(key+'_receipt.json')
++            if path.exists():
++                if not receipt.is_file():raise ValueError('prediction receipt missing; no overwrite')
++                record=json.loads(receipt.read_text(encoding='utf8'))
++                if record.get('sha256')!=digest(path) or record.get('contract')!=fitcontract:
++                    raise ValueError('existing prediction integrity mismatch')
++                with np.load(path,allow_pickle=False) as saved:
++                    if not np.array_equal(saved['targets'],targets) or not np.array_equal(saved['predictions'],prediction):
++                        raise ValueError('restored prediction differs; preserve original')
++            else:
++                if receipt.exists():raise ValueError('orphan prediction receipt; no overwrite')
++                with path.open('xb') as f:
++                    np.savez_compressed(f,targets=targets,predictions=prediction);f.flush();os.fsync(f.fileno())
++                write_json(receipt,{'artifact':path.name,'sha256':digest(path),'contract':fitcontract,'counts':dict(counters)})
++            groups=collected.setdefault((stage,candidate),([],[]));groups[0].append(targets.copy());groups[1].append(prediction)
++            write_json(out/'progress.json',{'status':'running','stage':stage,'last_model':key,'expected_fits':188,**counters})
++    if counters['new_fits']+counters['reused_fits']!=188:raise ValueError('fit budget count mismatch')
++    # Stage receipts remain even if later numerical evaluation fails.
++    write_json(out/'predictions_complete.json',{'status':'predictions_ready_for_validation','expected_fits':188,**counters,'chosen':chosen,'primary_family':primary})
++    return collected,chosen,primary
+diff --git "a/15\354\260\250/financelab/evaluation.py" "b/15\354\260\250/financelab/evaluation.py"
+new file mode 100644
+index 0000000..266eaae
+--- /dev/null
++++ "b/15\354\260\250/financelab/evaluation.py"
+@@ -0,0 +1,50 @@
++"""Protocol1 descriptive and conditional paired-date uncertainty calculations."""
++import math
++import numpy as np
++from .features import matured_residual_targets
++
++def conformal_radius(target_dates, normalized_residuals, origin, window=252, alpha=.1):
++    dates=np.asarray(target_dates); errors=np.asarray(normalized_residuals,dtype=float)
++    if errors.ndim!=2 or len(errors)!=len(dates) or not errors.shape[1] or not 0<alpha<1:
++        raise ValueError('invalid calibration dimensions')
++    selected=matured_residual_targets(dates,origin,window)
++    values=errors[np.isin(dates,selected)].ravel()
++    if not len(values) or not np.isfinite(values).all() or (values<0).any():
++        raise ValueError('no valid matured calibration pool')
++    rank=math.ceil((len(values)+1)*(1-alpha))
++    if rank>len(values):raise ValueError('finite calibration rank unavailable')
++    return float(np.partition(values,rank-1)[rank-1])
++
++def expected_shortfall(returns):
++    losses=-np.asarray(returns,dtype=float)
++    count=math.ceil(.05*len(losses))
++    return float(np.sort(losses)[-count:].mean())
++
++def primary_effects(ai,ew,penalized,coverage):
++    arrays=[np.asarray(x,dtype=float) for x in (ai,ew,penalized,coverage)]
++    if any(a.ndim!=1 or not len(a) or not np.isfinite(a).all() for a in arrays) or any(a.shape!=arrays[0].shape for a in arrays):
++        raise ValueError('paired finite same-date arrays required')
++    a,e,p,c=arrays
++    if (c<0).any() or (c>1).any() or any((x < -1).any() for x in (a,e,p)):
++        raise ValueError('return/coverage domain')
++    return np.array([(a-e).mean(),expected_shortfall(a)-expected_shortfall(p),c.mean()-.9])
++
++def circular_block_indices(n,block,rng):
++    if n<1 or block<1:raise ValueError('positive date and block counts required')
++    starts=rng.integers(0,n,size=math.ceil(n/block))
++    return ((starts[:,None]+np.arange(block))%n).ravel()[:n]
++
++def conditional_intervals(ai,ew,penalized,coverage,repetitions=9999,block=20,seed=20261203,control=None):
++    point=primary_effects(ai,ew,penalized,coverage)
++    arrays=[np.asarray(x,dtype=float) for x in (ai,ew,penalized,coverage)]
++    if repetitions<1:raise ValueError('positive bootstrap count required')
++    draws=np.empty((repetitions,3));rng=np.random.default_rng(seed)
++    for b in range(repetitions):
++        if control is not None and control() is not True:raise RuntimeError('user control blocks bootstrap')
++        ix=circular_block_indices(len(arrays[0]),block,rng)
++        draws[b]=primary_effects(*(a[ix] for a in arrays))
++    tail=.05/(2*3)
++    limits=np.quantile(draws,[tail,1-tail],axis=0,method='linear')
++    return {'effects':point.tolist(),'intervals':limits.T.tolist(),'family':3,'tail':tail,
++            'repetitions':repetitions,'block':block,'seed':seed,
++            'conditional_on_fixed_paths':True,'model_selection_repeated':False}
+diff --git "a/15\354\260\250/financelab/evaluation_store.py" "b/15\354\260\250/financelab/evaluation_store.py"
+new file mode 100644
+index 0000000..f5c7f0d
+--- /dev/null
++++ "b/15\354\260\250/financelab/evaluation_store.py"
+@@ -0,0 +1,32 @@
++"""Atomic per-family evaluation receipt, explicit reuse, and partial-save refusal."""
++import json,os,uuid,hashlib
++from pathlib import Path
++import numpy as np
++from .checkpoint import guard_path,digest,canonical
++from .engine import write_json
++
++def load_completed(output,family,contract):
++    output=guard_path(output);folder=guard_path(output/(family+'_evaluation'),output)
++    if not folder.exists():
++        if list(output.glob(family+'_evaluation.tmp.*')):raise ValueError('incomplete evaluation preserved; inspect before retry')
++        return None
++    receipt=guard_path(folder/'receipt.json',output);arrays=guard_path(folder/'arrays.npz',output)
++    if not receipt.is_file() or not arrays.is_file():raise ValueError('incomplete evaluation; no automatic recompute')
++    record=json.loads(receipt.read_text(encoding='utf8'))
++    if record.get('status')!='complete' or record.get('contract')!=contract or record.get('arrays_sha256')!=digest(arrays):
++        raise ValueError('evaluation identity mismatch')
++    summary=record.get('summary')
++    if not isinstance(summary,dict) or not summary or record.get('summary_sha256')!=hashlib.sha256(canonical(summary)).hexdigest():
++        raise ValueError('evaluation summary schema/hash mismatch')
++    return summary
++
++def save_completed(output,family,contract,arrays,summary):
++    output=guard_path(output);folder=guard_path(output/(family+'_evaluation'),output)
++    if folder.exists() or list(output.glob(family+'_evaluation.tmp.*')):raise ValueError('existing evaluation must be explicitly validated')
++    temp=guard_path(output/(family+'_evaluation.tmp.'+uuid.uuid4().hex),output);temp.mkdir()
++    with (temp/'arrays.npz').open('xb') as f:
++        np.savez_compressed(f,**arrays);f.flush();os.fsync(f.fileno())
++    if not isinstance(summary,dict) or not summary:raise ValueError('nonempty evaluation summary required')
++    summary_sha=hashlib.sha256(canonical(summary)).hexdigest()
++    write_json(temp/'receipt.json',{'status':'complete','contract':contract,'arrays_sha256':digest(temp/'arrays.npz'),'summary_sha256':summary_sha,'summary':summary})
++    guard_path(folder,output);guard_path(temp,output);os.replace(temp,folder)
+diff --git "a/15\354\260\250/financelab/execution_gate.py" "b/15\354\260\250/financelab/execution_gate.py"
+new file mode 100644
+index 0000000..cd56d76
+--- /dev/null
++++ "b/15\354\260\250/financelab/execution_gate.py"
+@@ -0,0 +1,30 @@
++"""Read-only fail-closed authorization and frozen-file gate."""
++import hashlib,json
++from pathlib import Path
++
++def validate_gate(gate,root,verified_buffers=None):
++    if gate.get('status')!='approved_for_one_run' or gate.get('user_execution_authorized') is not True or gate.get('stability_exception_for_round15') is not True or gate.get('fit_budget')!=188:
++        raise ValueError('one-run round15 authorization and188-fit contract required')
++    files=gate.get('files')
++    if not isinstance(files,dict) or not files:raise ValueError('empty frozen manifest')
++    root=Path(root).resolve()
++    for name,expected in files.items():
++        path=(root/name).resolve()
++        if not path.is_relative_to(root) or not path.is_file():raise ValueError('manifest path invalid')
++        content=path.read_bytes()
++        if not isinstance(expected,str) or len(expected)!=64 or hashlib.sha256(content).hexdigest()!=expected:
++            raise ValueError('frozen file mismatch: '+name)
++        if verified_buffers is not None and name in verified_buffers:verified_buffers[name]=content
++    return True
++
++def read_control(path):
++    try:
++        state=json.loads(Path(path).read_text(encoding='utf-8-sig'))
++        return (state.get('status')=='running' and state.get('targets')==[]
++            and state.get('intent') is None and not state.get('stop_requested')
++            and not state.get('paused') and not state.get('mirror_stop'))
++    except (OSError,ValueError,TypeError,AttributeError):return False
++
++def assert_resume_identity(previous,run_id,gate_sha):
++    if previous.get('run_id')!=run_id or previous.get('approved_gate_sha256')!=gate_sha:
++        raise ValueError('resume approved gate/runtime identity mismatch; no new fit')
+diff --git "a/15\354\260\250/financelab/features.py" "b/15\354\260\250/financelab/features.py"
+new file mode 100644
+index 0000000..37bc4d6
+--- /dev/null
++++ "b/15\354\260\250/financelab/features.py"
+@@ -0,0 +1,39 @@
++"""Protocol1 features at close i; target return is i+2, never i+1."""
++import numpy as np
++
++def integer(value,minimum=0):
++    return isinstance(value,(int,np.integer)) and not isinstance(value,(bool,np.bool_)) and value>=minimum
++
++def features_at(returns, rf, origin):
++    r=np.asarray(returns,dtype=float); cash=np.asarray(rf,dtype=float)
++    if r.ndim!=2 or r.shape[1]<1 or cash.shape!=(len(r),):
++        raise ValueError('panel/RF dimensions')
++    if not integer(origin,62) or origin>=len(r):
++        raise ValueError('63 observed trading dates required')
++    # Validate only the observable window; never inspect future outcomes here.
++    past=r[origin-62:origin+1]
++    if not np.isfinite(past).all() or (past < -1).any() or not np.isfinite(cash[origin]) or cash[origin]<-1:
++        raise ValueError('nonfinite or invalid observed returns')
++    market=past.mean(axis=1)
++    columns=[past[-1],past[-2]]
++    columns.extend(past[-w:].mean(axis=0) for w in (5,21,63))
++    columns.extend(past[-w:].std(axis=0,ddof=1) for w in (21,63))
++    columns.extend(np.prod(1+past[-w:],axis=0)-1 for w in (5,21))
++    columns.extend(np.full(r.shape[1],value) for value in (market[-21:].mean(),market[-21:].std(ddof=1),cash[origin]))
++    out=np.column_stack(columns+[np.eye(r.shape[1])])
++    if not np.isfinite(out).all(): raise ValueError('nonfinite features')
++    return out
++
++def training_targets(first_target, first_training_target):
++    """Quarter first signal is first_target-2; labels must have matured then."""
++    if not integer(first_training_target,64) or not integer(first_target,66) or first_target<first_training_target+2:
++        raise ValueError('invalid training target boundaries')
++    return np.arange(first_training_target,first_target-1,dtype=np.int64)
++
++def matured_residual_targets(available_targets, origin, window=252):
++    targets=np.asarray(available_targets)
++    if targets.ndim!=1 or not np.issubdtype(targets.dtype,np.integer) or (targets<0).any() or not integer(origin) or not integer(window,1):
++        raise ValueError('invalid residual dates')
++    if len(targets)>1 and (np.diff(targets)<=0).any():
++        raise ValueError('residual target dates must be unique and increasing')
++    return targets[targets<=origin][-window:]
+diff --git "a/15\354\260\250/financelab/portfolio.py" "b/15\354\260\250/financelab/portfolio.py"
+new file mode 100644
+index 0000000..527137f
+--- /dev/null
++++ "b/15\354\260\250/financelab/portfolio.py"
+@@ -0,0 +1,48 @@
++"""Daily accounting. targets[t] was signalled at t-2, executed at t-1 close."""
++import math
++import numpy as np
++from .costs import rebalance, mark_to_market
++
++def current_weights(risky,cash,wealth):
++    if wealth<=0 or cash<0 or any(h<0 or not math.isfinite(h) for h in risky) or not math.isfinite(cash) or not math.isfinite(wealth):
++        raise ValueError('invalid marked holdings')
++    if math.fsum(risky)+cash!=wealth:raise ValueError('wealth must equal actual marked holdings')
++    w=[float(h/wealth) for h in risky]
++    # Each quotient is rounded independently; a sum one ULP above1 is possible.
++    # Only decrease the largest quotient by representable ULPs. Dollar holdings
++    # and wealth remain untouched, and the cost engine checks conservation.
++    while math.fsum(w)>1:
++        largest=max(range(len(w)),key=w.__getitem__);w[largest]=math.nextafter(w[largest],0.)
++    return w
++
++def simulate(returns, rf, targets, cost_rate=.0005, every=5, control=None):
++    r=np.asarray(returns,dtype=float); riskfree=np.asarray(rf,dtype=float); w=np.asarray(targets,dtype=float)
++    if r.ndim!=2 or not r.size or w.shape!=r.shape or riskfree.shape!=(len(r),):
++        raise ValueError('panel dimensions')
++    if not np.isfinite(r).all() or (r < -1).any() or not np.isfinite(riskfree).all() or (riskfree < -1).any():
++        raise ValueError('simple returns domain')
++    if not isinstance(every,int) or every<1 or not 0<=cost_rate<1 or not math.isfinite(cost_rate):
++        raise ValueError('invalid cost or rebalance schedule')
++    if not np.isfinite(w).all() or (w<0).any() or any(math.fsum(map(float,row))>1 for row in w):
++        raise ValueError('invalid target weights')
++    risky=[0.]*r.shape[1]; cash=1.; wealth=1.; path=[]; daily=[]; fees=[]; trades=[]
++    for t in range(len(r)):
++        if control is not None and control() is not True:raise RuntimeError('user control blocks portfolio accounting')
++        before=wealth; fee=0.
++        if wealth==0:
++            path.append(0.); daily.append(0.); fees.append(0.); continue
++        if t%every==0:
++            current=current_weights(risky,cash,wealth)
++            trade=rebalance(float(wealth),current,list(map(float,w[t])),float(cost_rate))
++            risky=trade['risky']; cash=trade['cash']; fee+=trade['fee']
++            trades.append({'target_index':t,'kind':'rebalance','fee':trade['fee']})
++        marked=mark_to_market(risky,cash,list(map(float,r[t])),float(riskfree[t]))
++        risky,cash,wealth=marked['risky'],marked['cash'],marked['wealth']
++        if t==len(r)-1 and wealth>0:
++            trade=rebalance(float(wealth),current_weights(risky,cash,wealth),[0.]*len(risky),float(cost_rate))
++            risky,cash,wealth=trade['risky'],trade['cash'],trade['wealth_after_cost']
++            fee+=trade['fee']; trades.append({'target_index':t,'kind':'liquidation','fee':trade['fee']})
++        net=wealth/before-1
++        if not math.isfinite(net) or net < -1: raise ValueError('invalid net return')
++        path.append(wealth); daily.append(net); fees.append(fee)
++    return {'wealth':np.array(path),'net_returns':np.array(daily),'fees':np.array(fees),'trades':trades}
+diff --git "a/15\354\260\250/financelab/protocol.py" "b/15\354\260\250/financelab/protocol.py"
+new file mode 100644
+index 0000000..e02ed53
+--- /dev/null
++++ "b/15\354\260\250/financelab/protocol.py"
+@@ -0,0 +1,51 @@
++"""Frozen-candidate preparation; no returns or performance inspected here."""
++import math
++import numpy as np
++
++CANDIDATES={
++ 'ridge_001':{'family':'ridge','alpha':1.},
++ 'ridge_010':{'family':'ridge','alpha':10.},
++ 'ridge_100':{'family':'ridge','alpha':100.},
++ 'hgb_07':{'family':'hgb','max_leaf_nodes':7},
++ 'hgb_15':{'family':'hgb','max_leaf_nodes':15},
++}
++
++def quarter_plan():
++    output=[]
++    for stage,first,last in (('validation',2010,2014),('calibration',2015,2019),('test',2020,2025)):
++        for year in range(first,last+1):
++            for q in range(1,5):
++                output.append({'stage':stage,'year':year,'quarter':q,
++                    'candidates':list(CANDIDATES) if stage=='validation' else ['selected_ridge','selected_hgb']})
++    return output
++
++def selection_mask(target_indices,first_calibration_target):
++    return np.asarray(target_indices)<=first_calibration_target-2
++
++def allocation(mu,sigma,q,mode):
++    mu=np.asarray(mu,dtype=float);sigma=np.asarray(sigma,dtype=float)
++    if mu.ndim!=1 or not len(mu) or sigma.shape!=mu.shape or not np.isfinite(mu).all() or not np.isfinite(sigma).all() or (sigma<0).any() or not math.isfinite(q) or q<0:
++        raise ValueError('invalid forecast or uncertainty vector')
++    score=np.clip(mu/.002,-5,5)
++    penalty=q*np.maximum(sigma,.0001)/.02
++    if mode=='penalized':score=score-penalty
++    elif mode=='risk_only':score=-penalty
++    elif mode=='equal':score=np.zeros_like(mu)
++    elif mode!='ai':raise ValueError('unknown allocation')
++    raw=np.exp(score-score.max());w=raw/math.fsum(map(float,raw))
++    # Represent full risky exposure conservatively; never rely on cost-engine clipping.
++    while math.fsum(map(float,w))>1:
++        largest=int(np.argmax(w));w[largest]=np.nextafter(w[largest],0.)
++    return w
++
++def model_factory(candidate):
++    params=CANDIDATES[candidate]
++    if params['family']=='ridge':
++        from sklearn.pipeline import make_pipeline
++        from sklearn.preprocessing import StandardScaler
++        from sklearn.linear_model import Ridge
++        return make_pipeline(StandardScaler(),Ridge(alpha=params['alpha']))
++    from sklearn.ensemble import HistGradientBoostingRegressor
++    return HistGradientBoostingRegressor(max_iter=60,learning_rate=.1,
++        max_leaf_nodes=params['max_leaf_nodes'],min_samples_leaf=50,max_bins=32,
++        l2_regularization=1.,early_stopping=False,random_state=42)
+diff --git "a/15\354\260\250/financelab/result_paths.py" "b/15\354\260\250/financelab/result_paths.py"
+new file mode 100644
+index 0000000..3883e91
+--- /dev/null
++++ "b/15\354\260\250/financelab/result_paths.py"
+@@ -0,0 +1,47 @@
++"""Build fixed-path intervals and strategy accounting after prediction stages."""
++import numpy as np
++from .evaluation import conformal_radius,conditional_intervals
++from .protocol import allocation
++from .portfolio import simulate
++
++def interval_paths(cal_dates,cal_normalized_errors,targets,prediction,sigma,returns,control=None):
++    cal_dates=np.asarray(cal_dates);targets=np.asarray(targets)
++    pred=np.asarray(prediction,dtype=float);sigma=np.asarray(sigma,dtype=float);cal=np.asarray(cal_normalized_errors,dtype=float)
++    if cal_dates.ndim!=1 or targets.ndim!=1 or not len(cal_dates) or not len(targets) or not np.issubdtype(cal_dates.dtype,np.integer) or not np.issubdtype(targets.dtype,np.integer):
++        raise ValueError('integer target dates required')
++    if (np.diff(cal_dates)<=0).any() or (np.diff(targets)<=0).any() or cal_dates[-1]>=targets[0]:
++        raise ValueError('nonoverlapping increasing calibration/test dates required')
++    if pred.ndim!=2 or pred.shape!=sigma.shape or len(pred)!=len(targets) or cal.shape!=(len(cal_dates),pred.shape[1]):
++        raise ValueError('forecast dimensions')
++    if (sigma<.0001).any() or not np.isfinite(sigma).all() or not np.isfinite(pred).all():raise ValueError('forecast domain')
++    truth=np.asarray(returns,dtype=float)[targets]
++    if truth.shape!=pred.shape or not np.isfinite(truth).all():raise ValueError('truth domain')
++    errors=np.abs(truth-pred)/sigma
++    available=np.concatenate([cal_dates,targets]);pool=np.concatenate([cal,errors])
++    quantiles=[]
++    for t in targets:
++        if control is not None and control() is not True:raise RuntimeError('user control blocks interval accounting')
++        quantiles.append(conformal_radius(available,pool,int(t)-2))
++    q=np.array(quantiles)
++    low=pred-q[:,None]*sigma;high=pred+q[:,None]*sigma
++    coverage=((truth>=low)&(truth<=high)).mean(axis=1)
++    width=high-low
++    interval_score=width+20*np.maximum(low-truth,0)+20*np.maximum(truth-high,0)
++    return {'q':q,'low':low,'high':high,'coverage_by_date':coverage,
++            'mae':float(np.abs(truth-pred).mean()),'rmse':float(np.sqrt(np.square(truth-pred).mean())),
++            'coverage':float(coverage.mean()),'width':float(width.mean()),'interval_score':float(interval_score.mean())}
++
++def evaluate_family(cal_dates,cal_prediction,test_dates,test_prediction,bank,returns,rf,control=None,confirmatory=True):
++    cal_sigma=np.maximum(bank[cal_dates-64,:,5],.0001)
++    sigma=np.maximum(bank[test_dates-64,:,5],.0001)
++    cal_errors=np.abs(returns[cal_dates]-cal_prediction)/cal_sigma
++    interval=interval_paths(cal_dates,cal_errors,test_dates,test_prediction,sigma,returns,control)
++    targets={mode:np.stack([allocation(mu,sd,float(q),mode) for mu,sd,q in zip(test_prediction,sigma,interval['q'])])
++        for mode in ('ai','penalized','equal','risk_only')}
++    simulations={}
++    for cost in (0.,.0001,.0005,.001,.0025):
++        if control is not None and control() is not True:raise RuntimeError('user control blocks next cost case')
++        simulations[str(cost)]={mode:simulate(returns[test_dates],rf[test_dates],w,cost,5,control) for mode,w in targets.items()}
++    main=simulations['0.0005']
++    inference=conditional_intervals(main['ai']['net_returns'],main['equal']['net_returns'],main['penalized']['net_returns'],interval['coverage_by_date'],control=control) if confirmatory else {'status':'secondary_model_no_confirmatory_claim'}
++    return interval,simulations,inference
+diff --git "a/15\354\260\250/normalize_official_data.py" "b/15\354\260\250/normalize_official_data.py"
+new file mode 100644
+index 0000000..5486f30
+--- /dev/null
++++ "b/15\354\260\250/normalize_official_data.py"
+@@ -0,0 +1,42 @@
++"""One normalization of downloaded official ZIPs; no model fitting or strategy results."""
++from pathlib import Path
++import hashlib,json,os,sys,zipfile
++import numpy as np
++from financelab.data import parse_daily_block,align_rf,validate_source_receipt
++ROOT=Path(__file__).resolve().parent
++def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
++def member_text(p,expected):
++    with zipfile.ZipFile(p) as z:
++        infos=z.infolist()
++        if len(infos)!=1 or infos[0].filename!=expected or infos[0].file_size>40_000_000:raise ValueError('Unexpected ZIP member')
++        return z.read(expected).decode('ascii')
++def main():
++    receipt=json.loads((ROOT/'docs/15차_공식자료_취득영수증.json').read_text(encoding='utf-8-sig'))
++    dest=ROOT/'data/normalized'; dest.mkdir(exist_ok=True)
++    output=dest/'industry49_vw_daily_1989_2025.npz'; report=ROOT/'docs/15차_자료정합성_1.json'
++    if output.exists() or report.exists():raise ValueError('Existing normalization output: inspect instead of repeating')
++    sources=validate_source_receipt(receipt,ROOT)
++    for record in sources.values():
++        if sha(record['path'])!=record['sha256']:raise ValueError('Downloaded source SHA mismatch')
++    industry=sources['industry49_daily_research_portfolios']['path'];factors=sources['daily_RF_alignment_only']['path']
++    dates,names,values=parse_daily_block(member_text(industry,'49_Industry_Portfolios_Daily.csv'),'Average Value Weighted Returns -- Daily',49)
++    rf_dates,rf_names,rf_values=parse_daily_block(member_text(factors,'F-F_Research_Data_Factors_daily.csv'),None,4)
++    if rf_names!=['Mkt-RF','SMB','HML','RF']:raise ValueError('RF schema changed')
++    selected=[i for i,day in enumerate(dates) if '19890101'<=day<='20251231']
++    used_dates=[dates[i] for i in selected];used_values=[values[i] for i in selected]
++    missing=sum(x is None for row in used_values for x in row)
++    if missing:raise ValueError('Missing source values in proposed universe: resolve before freezing')
++    returns=np.asarray(used_values,dtype=np.float64)
++    cash=np.asarray(align_rf(used_dates,rf_dates,[[v[3]] for v in rf_values]),dtype=np.float64)
++    if not np.isfinite(returns).all() or returns.shape!=(len(used_dates),49):raise ValueError('Normalized schema invalid')
++    np.savez_compressed(output,dates=np.asarray(used_dates,dtype='U8'),assets=np.asarray(names),returns=returns,rf=cash)
++    periods={}
++    for key,start,end in [('warmup','19890101','19891231'),('train','19900101','20091231'),('validation','20100101','20141231'),('calibration','20150101','20191231'),('test','20200101','20251231')]:
++        n=sum(start<=day<=end for day in used_dates);periods[key]={'first_allowed':start,'last_allowed':end,'trading_dates':n,'asset_date_rows':n*49}
++        if not n:raise ValueError('Requested period unavailable')
++    out={'status':'STRUCTURAL_QUALITY_PASS_NOT_PROTOCOL_OR_TRAINING_APPROVAL','source_receipt':str(ROOT/'docs/15차_공식자료_취득영수증.json'),'source_sha256':[x['sha256'] for x in receipt['files']],
++      'output':str(output),'output_sha256':sha(output),'weighting':'value_weighted','assets':names,'asset_count':49,'trading_dates':len(used_dates),'first':used_dates[0],'last':used_dates[-1],
++      'periods':periods,'missing_values_in_selected_universe':missing,'rf_exact_date_alignment':True,'units':'decimal daily simple returns (source percent divided by100)','source_vintage':'202609 CRSP database',
++      'pit_certified':False,'tradable_instruments':False,'redistribution_authorized':False,'fit_calls':0,'strategy_returns_computed':False,'pid':os.getpid(),'argv':sys.argv,'python':sys.executable,'numpy_version':np.__version__,'script_sha256':sha(Path(__file__))}
++    report.write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf8');print(json.dumps({k:out[k] for k in ['status','asset_count','trading_dates','first','last','periods','output_sha256']}))
++if __name__=='__main__':main()
+diff --git "a/15\354\260\250/run_finance.py" "b/15\354\260\250/run_finance.py"
+new file mode 100644
+index 0000000..0296be5
+--- /dev/null
++++ "b/15\354\260\250/run_finance.py"
+@@ -0,0 +1,106 @@
++"""One explicitly gated run. No schedule, retry loop, installation, or14 retraining."""
++import argparse,json,os,sys,hashlib,shutil,uuid,traceback,faulthandler,io
++from pathlib import Path
++
++ROOT=Path(__file__).resolve().parent
++DATA='data/normalized/industry49_vw_daily_1989_2025.npz'
++DATA_SHA='4c6948e42b75e76416d461aeed962bf4ff6ad502be024c44ee8628d054e63a04'
++
++def main():
++    parser=argparse.ArgumentParser()
++    parser.add_argument('--gate',type=Path,required=True)
++    parser.add_argument('--resume',action='store_true')
++    args=parser.parse_args()
++    gate=json.loads(args.gate.read_text(encoding='utf-8-sig'))
++    gate_sha=hashlib.sha256(json.dumps(gate,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf8')).hexdigest()
++    from financelab.execution_gate import validate_gate,read_control,assert_resume_identity
++    buffers={DATA:None}
++    validate_gate(gate,ROOT,buffers)
++    required={p.relative_to(ROOT).as_posix() for p in (ROOT/'financelab').glob('*.py')}
++    required.update({'run_finance.py',DATA,'docs/15차_금융프로토콜_확정안_1.md'})
++    if not required.issubset(gate['files']) or gate['files'][DATA]!=DATA_SHA:
++        raise ValueError('required source/data manifest is incomplete')
++    if gate.get('independent_code_review_passed') is not True or gate.get('independent_method_review_passed') is not True:
++        raise ValueError('independent pre-execution reviews required')
++    if gate.get('python_executable')!=sys.executable or gate.get('python_executable_sha256')!=hashlib.sha256(Path(sys.executable).read_bytes()).hexdigest():
++        raise ValueError('runtime identity mismatch')
++    receipt=ROOT.parent/'14차'/'논문_비공개'/'14차_논문완료_영수증.json'
++    paper=json.loads(receipt.read_text(encoding='utf-8-sig'))
++    if paper.get('status')!='PRIVATE_TEN_PAGE_MANUSCRIPT_COMPLETED_WITH_SCOPED_VALIDATION':raise ValueError('14paper completion prerequisite')
++    output=Path(gate['output']).resolve();allowed=(ROOT.parents[1]/'실제 실험'/'15차').resolve()
++    if not output.is_relative_to(allowed) or output==allowed:raise ValueError('invalid15output directory')
++    if shutil.disk_usage(ROOT).free<20*1024**3:raise ValueError('20GiB free disk gate')
++    if output.exists() and not args.resume:raise FileExistsError('use explicit reviewed resume; no automatic restart')
++    if args.resume and not output.is_dir():raise ValueError('resume output does not exist')
++    output.mkdir(parents=True,exist_ok=True)
++    # Environment limits are applied before NumPy/sklearn import; no RAM wait.
++    for name in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS'):os.environ[name]='2'
++    from financelab.engine import write_json,run_predictions,build_feature_bank,publish_pending_results
++    from financelab.checkpoint import guard_path
++    guard_path(output)
++    lock=output/'run.lock';token=uuid.uuid4().hex
++    with lock.open('x',encoding='utf8') as f:json.dump({'pid':os.getpid(),'token':token},f)
++    control=output/'control.json'
++    try:
++        if args.resume:
++            previous=json.loads((output/'run_identity.json').read_text(encoding='utf8'))
++            assert_resume_identity(previous,gate['run_id'],gate_sha)
++        else:
++            write_json(output/'run_identity.json',{'run_id':gate['run_id'],'gate_files':gate['files'],'approved_gate_sha256':gate_sha,'python':sys.executable})
++            if control.exists():raise ValueError('existing user control mu

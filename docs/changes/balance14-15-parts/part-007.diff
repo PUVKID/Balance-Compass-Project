@@ -1,0 +1,1310 @@
+),
++                by_year={k:dict(v) for k,v in by_year.items()},by_province={k:dict(v) for k,v in by_province.items()},
++                conflicting_cluster_codes=sum(len(v)>1 for v in cluster_codes.values()),
++                source_features=dict(valid_household_denominator_rows=feature_valid,rejected=dict(source_bad),missing=dict(feature_missing)),
++                unmatched_examples=examples,historical_availability_proven=False,feature_ready=False,
++                limitations=['현재 KAPT 단지 식별의 보수적 후보 연결. 표본검토 없이 오연결 0을 보증하지 않음.',
++                             '법정동주소의 단지명 접미사를 정확 제거 후 번지·단지명이 일치하고 도로명도 일치할 때만 연결.',
++                             '별칭/명칭변경/행정구역 개편/번지 표기 자동 교정 없음. 연결률 최대화보다 오연결 억제 우선.',
++                             '원문 신규 계약이며 분석 정제 전 표본. 미연결/모호를 0값 특징으로 바꾸지 않음.',
++                             '현재 세대/주차/승강기 상태를 2022~2025 상태로 해석할 수 없음. 좌표는 아직 없음.'])
++    atomic_json(output,result);return result
++
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--project',required=True);parser.add_argument('--output',required=True)
++    args=parser.parse_args();result=audit(args.project,args.output)
++    print(json.dumps({k:result[k] for k in ['kapt_complexes','new_raw_contracts','matched_unique_kapt_codes','by_year','source_features']},ensure_ascii=False,indent=2))
+diff --git "a/14\354\260\250/scripts/audit_facility_eligibility.py" "b/14\354\260\250/scripts/audit_facility_eligibility.py"
+new file mode 100644
+index 0000000..d5ae802
+--- /dev/null
++++ "b/14\354\260\250/scripts/audit_facility_eligibility.py"
+@@ -0,0 +1,73 @@
++"""보존된 시설 취득 스냅숏을 검사한다. 학습·다운로드·원문 수정을 수행하지 않는다."""
++import argparse
++import json
++from pathlib import Path
++import shutil
++import sys
++import tempfile
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from rentlab.facility_quality import source_report
++from rentlab.runtime import atomic_json, now
++from audit_national_sources import read_source, digest
++
++
++def audit(project, output, *, as_of, reference_start, historical_cutoff='2025-12-31'):
++    project, output = Path(project).resolve(), Path(output).resolve()
++    if output.exists():
++        raise ValueError('새 시설 감사 출력 폴더 필요')
++    output.parent.mkdir(parents=True, exist_ok=True)
++    stage = Path(tempfile.mkdtemp(prefix='.facility-audit-', dir=output.parent))
++    try:
++        records = []
++        for kind, relative in [('SCHOOL', '외부 자료/1차/학교'), ('PARK', '외부 자료/1차/공원'),
++                               ('RAIL', '외부 자료/1차/철도역'), ('KAPT', '외부 자료/2차/KAPT_검증취득')]:
++            folder = project / relative
++            manifest_bytes = (folder/'manifest.json').read_bytes()
++            rows, manifest = read_source(folder)  # 원응답 해시, CSV 해시와 행 수를 확인한다.
++            source = (folder/manifest['data_path']).resolve(strict=True)
++            for label, cutoff, first in [('snapshot_policy', as_of, reference_start),
++                                          ('research_end', historical_cutoff, historical_cutoff[:4]+'-01-01')]:
++                report = source_report(source, source_id=manifest['source_id'], kind=kind,
++                                       as_of=cutoff, reference_start=first)
++                if report['source_sha256'] != manifest['data_sha256'] or report['rows'] != len(rows):
++                    raise ValueError('감사 원천 SHA/행수 불일치')
++                name = f'{kind}_{label}.json'
++                atomic_json(stage/name, report)
++                records.append(dict(kind=kind, claim=label, path=name, sha256=digest(stage/name),
++                                    source_id=manifest['source_id'], source_sha256=report['source_sha256'],
++                                    rows=report['rows'], eligible_rows=len(report['eligible_rows']),
++                                    all_rows_eligible=report['all_rows_eligible'],
++                                    reason_counts=report['reason_counts'],
++                                    identifier_duplicate_groups=report['identifier_duplicate_groups'],
++                                    identifier_coordinate_conflicts=report['identifier_coordinate_conflicts']))
++            if digest(source) != manifest['data_sha256'] or (folder/'manifest.json').read_bytes() != manifest_bytes:
++                raise ValueError('시설 원자료/manifest가 감사 중 변경됨')
++        summary = dict(created_at=now(), status='audited_not_feature_or_historical_approval',
++                       model_training_executed=False, raw_sources_modified=False,
++                       historical_availability_proven=False, source_completeness_proven=False,
++                       policy=dict(as_of=as_of, reference_start=reference_start, historical_cutoff=historical_cutoff,
++                                   note='명시한 감사 기준일 범위이며 보편적인 최신성 보장 기준이 아님'),
++                       reports=records)
++        atomic_json(stage/'manifest.json', summary)
++        stage.rename(output)
++        return summary
++    except BaseException:
++        if stage.resolve().parent != output.parent.resolve() or not stage.name.startswith('.facility-audit-'):
++            raise RuntimeError('감사 임시 폴더 경계 오류')
++        shutil.rmtree(stage)
++        raise
++
++
++if __name__ == '__main__':
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--project', type=Path, required=True); p.add_argument('--output', type=Path, required=True)
++    p.add_argument('--as-of', required=True); p.add_argument('--reference-start', required=True)
++    p.add_argument('--historical-cutoff', default='2025-12-31')
++    a = p.parse_args()
++    try:
++        print(json.dumps(audit(a.project, a.output, as_of=a.as_of, reference_start=a.reference_start,
++                               historical_cutoff=a.historical_cutoff), ensure_ascii=False, indent=2))
++    except (ValueError, OSError, KeyError) as error:
++        print(f'시설 감사 실패: {error}', file=sys.stderr)
++        raise SystemExit(2)
+diff --git "a/14\354\260\250/scripts/audit_national_sources.py" "b/14\354\260\250/scripts/audit_national_sources.py"
+new file mode 100644
+index 0000000..e1d8d12
+--- /dev/null
++++ "b/14\354\260\250/scripts/audit_national_sources.py"
+@@ -0,0 +1,123 @@
++"""실제 자료의 연결 자격만 감사한다. 모델을 학습하거나 입력을 승인하지 않는다."""
++from __future__ import annotations
++import argparse
++import csv
++import hashlib
++import json
++import sys
++from collections import Counter, defaultdict
++from datetime import date
++from pathlib import Path
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from rentlab.national_sources import population_before_month, rate_before_day, AmbiguousPopulationError
++from rentlab.runtime import atomic_json, now
++
++
++def digest(path):
++    result = hashlib.sha256()
++    with path.open('rb') as stream:
++        for chunk in iter(lambda: stream.read(1024*1024), b''): result.update(chunk)
++    return result.hexdigest()
++
++
++def read_source(folder):
++    manifest = json.loads((folder/'manifest.json').read_text(encoding='utf-8-sig'))
++    source = (folder/manifest['data_path']).resolve(strict=True)
++    if not source.is_relative_to(folder.resolve()) or manifest['status'] != 'acquired_current_snapshot':
++        raise ValueError('원천 경로/취득 상태 오류')
++    if digest(source) != manifest['data_sha256']: raise ValueError('원천 해시 오류')
++    for raw in manifest['raw_responses']:
++        path = (folder/raw['path']).resolve(strict=True)
++        if not path.is_relative_to(folder.resolve()) or digest(path) != raw['sha256']:
++            raise ValueError('원응답 해시 오류')
++    with source.open(encoding='utf-8-sig', newline='') as stream: rows = list(csv.DictReader(stream))
++    if len(rows) != manifest['rows']: raise ValueError('원천 행 수 오류')
++    return rows, manifest
++
++
++def audit(project, output):
++    project = Path(project).resolve(); output = Path(output).resolve()
++    if output.exists(): raise ValueError('새 감사 파일 필요')
++    population = []; source_receipts = []; quality = Counter()
++    for year in range(2020, 2026):
++        rows, receipt = read_source(project/f'외부 자료/2차/MOIS_{year}')
++        population.extend(rows); source_receipts.append(receipt)
++        quality.update(r['quality_status'] for r in rows)
++    rates, receipt = read_source(project/'외부 자료/2차/BOK'); source_receipts.append(receipt)
++    rates = [dict(decision_date=r['decision_date'], base_rate=float(r['base_rate'])) for r in rates]
++    index = defaultdict(list); prior = {}
++    for r in population:
++        index[r['month']].append(r)
++        key = (r['region_code'], r['month'])
++        if key in prior: raise ValueError('지역 코드×월 중복')
++        prior[key] = r
++    # 입력의 원본 SHA/행수까지 검사한 후 캐시된 지역×계약월 연결만 집계한다.
++    input_folder = project/'실제 실험/확장 입력 1차'
++    manifest = json.loads((input_folder/'자료_manifest.json').read_text(encoding='utf-8-sig'))
++    counts = defaultdict(Counter); provinces = defaultdict(Counter); cache = {}; files = []; rows_all = 0
++    rate_counts = Counter(); examples = {}; resolution = Counter(); invalid_dates = 0
++    for entry in manifest['files']:
++        path = (input_folder/entry['path']).resolve(strict=True)
++        if not path.is_relative_to(input_folder.resolve()) or digest(path) != entry['sha256']:
++            raise ValueError('계약 입력 경로/해시 오류')
++        n = 0
++        with path.open(encoding='utf-8-sig', newline='') as stream:
++            for row in csv.DictReader(stream):
++                n += 1; rows_all += 1
++                if row['계약구분'].strip() not in {'신규', '신규계약'}: continue
++                ym = row['계약년월']; region = ' '.join(row['시군구'].split())
++                try:
++                    if len(ym) != 6 or not ym.isdigit(): raise ValueError('계약월 오류')
++                    day = date(int(ym[:4]), int(ym[4:]), int(row['계약일'])).isoformat()
++                except ValueError:
++                    invalid_dates += 1; continue
++                key = (region, ym)
++                if key not in cache:
++                    serial = int(ym[:4])*12+int(ym[4:])-3; yr, mo = divmod(serial, 12)
++                    reference = f'{yr:04}-{mo+1:02}'
++                    status = 'unmatched'
++                    try:
++                        matched = population_before_month(index[reference], region, day)
++                    except AmbiguousPopulationError:
++                        matched = None; status = 'ambiguous_hierarchy'
++                    yoy = False
++                    if matched:
++                        status = 'local' if len(matched['region_name'].split()) >= 2 else 'province'
++                        previous = prior.get((matched['region_code'], f'{yr-1:04}-{mo+1:02}'))
++                        yoy = bool(previous and previous['quality_status'] == 'valid' and int(previous['population']) > 0)
++                    cache[key] = (status, yoy, matched)
++                status, yoy, matched = cache[key]
++                counts[ym[:4]]['new_raw_rows_valid_date'] += 1
++                counts[ym[:4]][status] += 1
++                counts[ym[:4]]['same_code_yoy_available'] += int(yoy)
++                provinces[region.split()[0]][status] += 1
++                if status == 'unmatched' and len(examples) < 20: examples.setdefault(region, ym)
++                if matched: resolution[matched['region_name']] += 1
++                rate_counts['matched' if rate_before_day(rates, day) is not None else 'unmatched'] += 1
++        if n != entry['rows'] or digest(path) != entry['sha256']: raise ValueError('계약 행수/처리 중 파일 변경')
++        files.append(dict(path=entry['path'], rows=n, sha256=entry['sha256']))
++        print(path.name, n, flush=True)
++    result = dict(created_at=now(), status='audit_only_not_feature_approval', model_training_executed=False,
++                  raw_contract_rows=rows_all, input_files=files, population_rows=len(population),
++                  population_quality=dict(quality), rate_history_rows=len(rates), sources=source_receipts,
++                  population_rule='계약월-2개월; 이름의 토큰 경계를 지킨 최장 접두사; 시군구 미일치 시 시도 연결 구분',
++                  publication_rule_status='lag_assumption_not_verified_historical_publication',
++                  rate_rule='결정일 < 계약일 (당일 변경 제외)', by_year={k:dict(v) for k,v in counts.items()},
++                  by_province={k:dict(v) for k,v in provinces.items()}, rates=dict(rate_counts),
++                  unmatched_examples=examples, invalid_new_contract_dates=invalid_dates,
++                  historical_availability_proven=False, feature_ready=False,
++                  limitations=['집계 대상은 원문 신규 계약이며 면적/가격/건축연도 정제 전. 최종 분석 표본과 다름.',
++                               '공간 이름 정확 일치는 경계 불변/법정동과 행정동의 완전한 일치를 보증하지 않음.',
++                               '시도 대체 연결은 세부 지역 특성 아님. 임의 행정구역 명칭 교정/보간 없음.',
++                               '과거 통계의 현재 제공본이며 당시 발표 원본/수정 빈티지 증명 없음.',
++                               '월 지연 2개월은 연구상 가정이며 공식 발표일을 생성하지 않음.',
++                               '본 감사는 주택별 좌표·건물 자료와 통합한 최종 특징 스냅샷이 아님.'])
++    atomic_json(output, result)
++    return result
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--project', required=True); parser.add_argument('--output', required=True)
++    args = parser.parse_args(); result = audit(args.project, args.output)
++    print(json.dumps({k:result[k] for k in ['raw_contract_rows','population_rows','population_quality','by_year','rates']}, ensure_ascii=False, indent=2))
+diff --git "a/14\354\260\250/scripts/collect_kapt_map.py" "b/14\354\260\250/scripts/collect_kapt_map.py"
+new file mode 100644
+index 0000000..77328e5
+--- /dev/null
++++ "b/14\354\260\250/scripts/collect_kapt_map.py"
+@@ -0,0 +1,53 @@
++"""공개 지도에 실제 존재하는 시도 경계만 순차 조회. 현재 응답 원문 보존."""
++import argparse
++import hashlib
++import json
++import re
++import shutil
++import sys
++import tempfile
++from pathlib import Path
++import requests
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
++from rentlab.runtime import now,atomic_json
++
++
++def collect(output,search_month):
++    if not re.fullmatch(r'\d{4}(?:0[1-9]|1[0-2])',search_month):raise ValueError('검색월 형식 오류')
++    output=Path(output).resolve()
++    if output.exists():raise ValueError('새 출력 폴더 필요')
++    output.parent.mkdir(parents=True,exist_ok=True);stage=Path(tempfile.mkdtemp(prefix='.map-',dir=output.parent))
++    base='https://www.k-apt.go.kr'
++    try:
++        with requests.Session() as s:
++            response=s.get(base+'/web/main/index.do',timeout=(10,60));response.raise_for_status()
++            token=re.search(r'name="_csrf" content="([^"]+)"',response.text)
++            if not token:raise ValueError('공개 페이지 CSRF 토큰 없음')
++            response=s.post(base+'/cmmn/knewMapView.do',data={'go_url':'/kaptinfo/openkaptinfo.do','_csrf':token[1]},timeout=(10,60));response.raise_for_status()
++            html=response.text;(stage/'source_page.html').write_bytes(response.content)
++            token=re.search(r'name="_csrf" content="([^"]+)"',html)
++            regions=re.findall(r'<map[^>]*id="map_(\d{2})"[^>]*title="([^"]+)"',html)
++            if not token or not regions or len({c for c,n in regions})!=len(regions):raise ValueError('공개 지역 목록 누락/중복')
++            response=s.get(base+'/knew/js/knew_map.js?v=2',timeout=(10,60));response.raise_for_status()
++            (stage/'coordinate_method.js').write_bytes(response.content)
++            receipts=[];total=0
++            for code,name in regions:
++                url=base+'/kaptinfo/getKaptInfo_poi.do'
++                form={'bjdCode':code,'searchDate':search_month}
++                response=s.post(url,data={**form,'_csrf':token[1]},headers={'Accept':'application/json'},timeout=(10,60));response.raise_for_status()
++                rows=response.json().get('resultList')
++                if not isinstance(rows,list):raise ValueError('지도 응답 구조 오류')
++                filename=f'poi_{code}.json';(stage/filename).write_bytes(response.content);total+=len(rows)
++                receipts.append(dict(path=filename,sha256=hashlib.sha256(response.content).hexdigest(),rows=len(rows),province_code=code,province_name=name,url=url,request=form,acquired_at=now()))
++                print(code,name,len(rows),flush=True)
++        result=dict(status='acquired_current_map_rows_pending_coordinate_validation',rows=total,receipts=receipts,
++                    historical_availability_proven=False,feature_ready=False,created_at=now(),
++                    source_page_sha256=hashlib.sha256((stage/'source_page.html').read_bytes()).hexdigest(),
++                    coordinate_method_sha256=hashlib.sha256((stage/'coordinate_method.js').read_bytes()).hexdigest())
++        atomic_json(stage/'manifest.json',result);stage.rename(output);return result
++    except BaseException:shutil.rmtree(stage);raise
++
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',required=True);parser.add_argument('--search-month',required=True)
++    args=parser.parse_args();print(json.dumps(collect(args.output,args.search_month),ensure_ascii=False,indent=2))
+diff --git "a/14\354\260\250/tests/test_analysis_completion_guard.py" "b/14\354\260\250/tests/test_analysis_completion_guard.py"
+new file mode 100644
+index 0000000..99b78ef
+--- /dev/null
++++ "b/14\354\260\250/tests/test_analysis_completion_guard.py"
+@@ -0,0 +1,55 @@
++"""통합 writer 중 입력 변경은 완료 상태로 승격하지 않는다. 실제 학습은 호출하지 않는다."""
++import hashlib
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++from rentlab import experiment_runner as runner
++
++
++class AnalysisCompletionGuardTests(unittest.TestCase):
++    def check_mutation(self, changed_file):
++        with tempfile.TemporaryDirectory() as folder:
++            base = Path(folder)
++            root = base / 'collection'
++            root.mkdir()
++            (root / '수집진행.json').write_text(json.dumps(dict(stage='completed', processed=48, normalized=48)), encoding='utf-8')
++            stopped = root / '학습진행.json'
++            stopped.write_text('{"status":"stopped_by_user"}', encoding='utf-8')
++            original_stop = stopped.read_bytes()
++            manifest = root / '자료_manifest.json'
++            manifest.write_text('{"selected":true}', encoding='utf-8')
++            code_root = base / 'code'
++            (code_root / 'rentlab').mkdir(parents=True)
++            engine = code_root / 'rentlab/engine.py'
++            engine.write_text('# frozen controlled fixture\n', encoding='utf-8')
++            expected_hash = hashlib.sha256((manifest if changed_file == 'manifest' else engine).read_bytes()).hexdigest()
++            calls = []
++
++            def fake_run(output, **kwargs):
++                calls.append(kwargs)
++                return dict(mode='SYNTHETIC', rows=48)
++
++            def fake_combine(*args, **kwargs):
++                target = manifest if changed_file == 'manifest' else engine
++                target.write_text('changed during analysis', encoding='utf-8')
++                return {}
++
++            with patch.object(runner, 'ROOT', code_root), patch.object(runner, 'combine_results', side_effect=fake_combine) as combine:
++                result = runner.execute(root, base / 'new-run', run=fake_run, with_holdout='서울특별시', manifest_path=manifest)
++            state = json.loads((base / 'new-run/학습진행.json').read_text(encoding='utf-8'))
++            self.assertEqual(len(calls), 2)
++            combine.assert_called_once()
++            self.assertEqual(result, 2)
++            self.assertEqual(state['status'], 'failed')
++            self.assertIn('통합 분석 후', state['error'])
++            self.assertIn('manifest' if changed_file == 'manifest' else '엔진 코드', state['error'])
++            self.assertEqual(state[changed_file + '_sha256'], expected_hash)
++            self.assertEqual(stopped.read_bytes(), original_stop)
++
++    def test_manifest_changed_during_analysis_cannot_complete(self):
++        self.check_mutation('manifest')
++
++    def test_engine_changed_during_analysis_cannot_complete(self):
++        self.check_mutation('engine')
+diff --git "a/14\354\260\250/tests/test_atomic_retry_v14.py" "b/14\354\260\250/tests/test_atomic_retry_v14.py"
+new file mode 100644
+index 0000000..13d0325
+--- /dev/null
++++ "b/14\354\260\250/tests/test_atomic_retry_v14.py"
+@@ -0,0 +1,26 @@
++import json,tempfile,unittest
++from pathlib import Path
++from unittest.mock import patch
++from rentlab.runtime import atomic_json
++
++class AtomicRetryTests(unittest.TestCase):
++    def test_transient_windows_reader_lock_retried(self):
++        with tempfile.TemporaryDirectory() as directory:
++            p=Path(directory)/'state.json';p.write_text('{"old":true}',encoding='utf8')
++            import os
++            original=os.replace;calls=[]
++            def replace(src,dst):
++                calls.append(1)
++                if len(calls)<3:raise PermissionError('controlled reader lock')
++                return original(src,dst)
++            with patch('rentlab.runtime.os.replace',side_effect=replace),patch('rentlab.runtime.time.sleep'):
++                atomic_json(p,{'new':True})
++            self.assertEqual(json.loads(p.read_text()),{'new':True});self.assertEqual(len(calls),3)
++            self.assertEqual(len(list(Path(directory).glob('*.tmp'))),0)
++    def test_persistent_permission_failure_bounded_and_old_preserved(self):
++        with tempfile.TemporaryDirectory() as directory:
++            p=Path(directory)/'state.json';p.write_text('{"old":true}',encoding='utf8')
++            with patch('rentlab.runtime.os.replace',side_effect=PermissionError('persistent')) as replace,patch('rentlab.runtime.time.sleep'):
++                with self.assertRaises(PermissionError):atomic_json(p,{'new':True})
++            self.assertEqual(replace.call_count,6);self.assertEqual(json.loads(p.read_text()),{'old':True})
++            self.assertEqual(len(list(Path(directory).glob('*.tmp'))),0)
+diff --git "a/14\354\260\250/tests/test_bulk_sources_v14.py" "b/14\354\260\250/tests/test_bulk_sources_v14.py"
+new file mode 100644
+index 0000000..4f596b1
+--- /dev/null
++++ "b/14\354\260\250/tests/test_bulk_sources_v14.py"
+@@ -0,0 +1,49 @@
++import io,unittest,zipfile,importlib,tempfile,struct,zlib
++from pathlib import Path
++
++def archive(items):
++ stream=io.BytesIO()
++ with zipfile.ZipFile(stream,'w',zipfile.ZIP_DEFLATED) as z:
++  for name,body in items:
++   info=zipfile.ZipInfo(name)
++   # Windows ZipInfo normalizes backslashes; preserve the intentionally bad fixture bytes.
++   info.filename=name;info.orig_filename=name;z.writestr(info,body)
++ return stream.getvalue()
++
++class BulkSourceTests(unittest.TestCase):
++ def parser(self):return importlib.import_module('rentlab.bulk_sources').inspect_archive
++ def test_utf8_and_cp949_member_counts(self):
++  r=self.parser()(archive([('a.csv','이름,지역\n가,서울\n'.encode('utf-8-sig')),('b.csv','이름,지역\n나,부산\n'.encode('cp949'))]))
++  self.assertEqual(r['rows'],2);self.assertEqual(len(r['tables']),2)
++ def test_reject_wrong_width(self):
++  with self.assertRaises(ValueError):self.parser()(archive([('a.csv',b'a,b\n1,2,3\n')]))
++ def test_reject_missing_and_duplicate_header(self):
++  for body in [b'a,a\n1,2\n',b'a,\n1,2\n',b'']:
++   with self.subTest(body=body),self.assertRaises(ValueError):self.parser()(archive([('a.csv',body)]))
++ def test_reject_unsafe_and_duplicate_member_names(self):
++  for names in [['../a.csv'],['/a.csv'],['C:/a.csv'],['a\\b.csv'],['a.csv','a.csv']]:
++   payload=archive([(x,b'a,b\n1,2\n') for x in names])
++   with zipfile.ZipFile(io.BytesIO(payload)) as z:self.assertEqual([x.orig_filename for x in z.infolist()],names)
++   with self.subTest(names=names),self.assertRaises(ValueError):self.parser()(payload)
++ def test_no_csv_or_bad_archive_is_not_validated(self):
++  for payload in [b'<html>login</html>',archive([('report.xlsx',b'not csv')])]:
++   with self.subTest(payload=payload[:20]),self.assertRaises(ValueError):self.parser()(payload)
++ def test_zero_rows_and_size_budget_rejected(self):
++  with self.assertRaises(ValueError):self.parser()(archive([('a.csv',b'a,b\n')]))
++  with self.assertRaises(ValueError):self.parser()(archive([('a.csv',b'a,b\n1,2\n')]),max_uncompressed=3)
++ def test_unicode_extra_member_copies_by_verified_index(self):
++  stream=io.BytesIO();info=zipfile.ZipInfo('old.csv')
++  payload=b'\x01'+struct.pack('<I',zlib.crc32(b'old.csv'))+'상권.csv'.encode('utf8')
++  info.extra=struct.pack('<HH',0x7075,len(payload))+payload
++  with zipfile.ZipFile(stream,'w') as z:z.writestr(info,b'a,b\n1,2\n')
++  with tempfile.TemporaryDirectory() as directory:
++   root=Path(directory);p=root/'source.zip';p.write_bytes(stream.getvalue());inspection=self.parser()(p)
++   importlib.import_module('rentlab.bulk_sources').materialize_tables(p,inspection,root)
++   self.assertEqual((root/'table_000.csv').read_bytes(),b'a,b\n1,2\n')
++ def test_explicit_sbiz_readme_csv_retained_as_nondata(self):
++  payload=archive([('[필독]파일열람방법.csv','\n파일 열람 방법 설명\n'.encode('utf8')),('a.csv',b'a,b\n1,2\n')])
++  r=self.parser()(payload,source_id='SBIZ_STORES')
++  self.assertEqual(r['rows'],1);self.assertEqual(len(r['non_data_members']),1)
++  self.assertEqual(r['non_data_members'][0]['decoded_member'],'[필독]파일열람방법.csv')
++  with self.assertRaises(ValueError):self.parser()(payload)
++  with self.assertRaises(ValueError):self.parser()(archive([('[필독]파일열람방법.csv',b'notes')]),source_id='SBIZ_STORES')
+diff --git "a/14\354\260\250/tests/test_collection_settlement_v14.py" "b/14\354\260\250/tests/test_collection_settlement_v14.py"
+new file mode 100644
+index 0000000..ca8c227
+--- /dev/null
++++ "b/14\354\260\250/tests/test_collection_settlement_v14.py"
+@@ -0,0 +1,15 @@
++import unittest
++from rentlab.collection_settlement import settle_progress
++
++class SettlementTests(unittest.TestCase):
++    def record(self,name='source',valid=True):return dict(name=name,download_verified=True,csv_validated=valid,downloaded_bytes=20,total_bytes=20,rows=2 if valid else 0)
++    def test_download_and_csv_denominators_separate(self):
++        r=settle_progress([self.record('a'),self.record('b',False)])
++        self.assertEqual((r['processed'],r['normalized'],r['total']),(2,1,2))
++        self.assertEqual(r['stage'],'completed_with_quarantine');self.assertEqual(r['quarantined'],1)
++        self.assertIn('CSV 격리',r['sources'][1]['name'])
++    def test_no_quarantine_is_completed(self):
++        self.assertEqual(settle_progress([self.record()])['stage'],'completed')
++    def test_invalid_or_duplicate_records_rejected(self):
++        for records in [[],[self.record(),self.record()],[dict(self.record(),downloaded_bytes=True)],[dict(self.record(),download_verified=False)],[dict(self.record(),rows=-1)],[dict(self.record(),total_bytes=21)]]:
++            with self.subTest(records=records),self.assertRaises(ValueError):settle_progress(records)
+diff --git "a/14\354\260\250/tests/test_complex_linkage.py" "b/14\354\260\250/tests/test_complex_linkage.py"
+new file mode 100644
+index 0000000..c8f622d
+--- /dev/null
++++ "b/14\354\260\250/tests/test_complex_linkage.py"
+@@ -0,0 +1,37 @@
++import unittest
++from rentlab.complex_linkage import build_index, match_complex, derive_features
++
++
++def source(code='A1', households='200.0'):
++    return {'단지코드':code,'단지명':'단지','법정동주소':'서울특별시 중구 신당동 1 단지',
++            '도로명주소':'서울특별시 중구 도로 10','세대수':households,'동수':'2','총주차대수':'250',
++            '승강기(승객용)':'4','최고층수':'20','최고층수(건축물대장상)':'21'}
++
++
++class ComplexLinkageTests(unittest.TestCase):
++    def test_two_addresses_agree_with_exact_name(self):
++        index=build_index([source()])
++        row={'시군구':'서울특별시 중구 신당동','번지':'1','단지명':'단지','도로명':'도로 10'}
++        self.assertEqual(match_complex(row,index)['status'],'matched_dual_address_name')
++        row['도로명']='도로 11'
++        self.assertEqual(match_complex(row,index)['status'],'address_disagreement')
++        row['단지명']='비슷한단지'
++        self.assertEqual(match_complex(row,index)['status'],'unmatched')
++
++    def test_ambiguous_source_and_missing_key_not_guessed(self):
++        index=build_index([source(),source('A2')])
++        row={'시군구':'서울특별시 중구 신당동','번지':'1','단지명':'단지','도로명':'도로 10'}
++        self.assertEqual(match_complex(row,index)['status'],'ambiguous')
++        row['번지']='-'
++        self.assertEqual(match_complex(row,index)['status'],'incomplete_contract_key')
++
++    def test_features_ratio_missing_and_invalid(self):
++        result=derive_features(source())
++        self.assertEqual(result['parking_per_household'],1.25)
++        self.assertEqual(result['max_floor'],21)
++        self.assertIsNone(result['elevators_per_household'])  # 다른 종류의 미입력을 0으로 가정하지 않는다.
++        for v in ['0','-1','nan','Infinity']:
++            with self.subTest(v=v), self.assertRaises(ValueError):derive_features(source(households=v))
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_confirmatory_evidence.py" "b/14\354\260\250/tests/test_confirmatory_evidence.py"
+new file mode 100644
+index 0000000..c013d96
+--- /dev/null
++++ "b/14\354\260\250/tests/test_confirmatory_evidence.py"
+@@ -0,0 +1,63 @@
++import copy
++from dataclasses import asdict
++import unittest
++import numpy as np
++from rentlab.research_metrics import AnalysisConfig,_blank,_finish
++from run_dashboard import validate_summary
++from test_dashboard_v3 import fixture
++
++
++class ConfirmatoryEvidenceTests(unittest.TestCase):
++    def summary(self):
++        d=fixture();d['mode']='REAL'
++        d['split_counts']={name:dict(counts) for name,counts in d['split_counts'].items()}
++        for name,target in d['targets'].items():
++            target['metrics']['n']=20;target['groups'][0]['n']=20
++            target['split_counts']['test']=20
++            d['split_counts'][name]['test']=20
++        d['research']={'config':asdict(AnalysisConfig())}
++        d['research_hypotheses']=[dict(id='H1',title='control',target='jeonse',status='measured',effect=1.,
++                                     ci=[.5,1.5],decision='support',n=20,clusters=20,
++                                     bootstrap_requested=9999,bootstrap_valid=9999)]
++        return d
++
++    def test_changed_scientific_settings_are_technical_only(self):
++        for change in [dict(minimum_clusters=2),dict(confidence=.9),dict(seed=1),dict(alpha=.2)]:
++            with self.subTest(change=change):
++                config=AnalysisConfig(**change)
++                row=_finish(_blank('H1','jeonse'),1.,np.ones(9999),config,20,20)
++                self.assertEqual(row['status'],'partial')
++                self.assertEqual(row['decision'],'inconclusive')
++
++    def test_display_requires_bootstrap_proof_and_frozen_conditions(self):
++        validate_summary(self.summary())
++        changes=[lambda d:d['research_hypotheses'][0].pop('bootstrap_valid'),
++                 lambda d:d['research_hypotheses'][0].update(bootstrap_requested=99,bootstrap_valid=99),
++                 lambda d:d['research_hypotheses'][0].update(bootstrap_valid=1),
++                 lambda d:d['research_hypotheses'][0].update(bootstrap_valid=10000),
++                 lambda d:d['research_hypotheses'][0].update(clusters=2),
++                 lambda d:d['research']['config'].update(confidence=.9)]
++        for change in changes:
++            with self.subTest(change=change):
++                d=self.summary();change(d)
++                with self.assertRaises(ValueError):validate_summary(d)
++
++    def test_percentile_ci_can_still_exclude_estimate(self):
++        d=self.summary();d['research_hypotheses'][0]['effect']=.1
++        validate_summary(d)
++
++    def test_h6_needs_both_price_subgroup_cluster_counts(self):
++        d=self.summary();d['rows']=72
++        d['targets']['jeonse']['metrics']['n']=40;d['targets']['jeonse']['groups'][0]['n']=40
++        d['targets']['jeonse']['split_counts']['test']=40;d['split_counts']['jeonse']['test']=40
++        row=d['research_hypotheses'][0];row.update(id='H6',n=40,subgroup_clusters={'low':20,'high':20})
++        validate_summary(d)
++        for subgroups in [None,{'low':1,'high':1},{'low':True,'high':20},{'low':21,'high':20}]:
++            with self.subTest(subgroups=subgroups):
++                changed=copy.deepcopy(d)
++                if subgroups is None:changed['research_hypotheses'][0].pop('subgroup_clusters')
++                else:changed['research_hypotheses'][0]['subgroup_clusters']=subgroups
++                with self.assertRaises(ValueError):validate_summary(changed)
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_count_geography_v14.py" "b/14\354\260\250/tests/test_count_geography_v14.py"
+new file mode 100644
+index 0000000..1455554
+--- /dev/null
++++ "b/14\354\260\250/tests/test_count_geography_v14.py"
+@@ -0,0 +1,75 @@
++import unittest
++from rentlab.count_geography import CountGeography
++
++
++class CountGeographyTests(unittest.TestCase):
++    def source(self):
++        return [
++            {'district_code':'11140','district_names':'서울특별시 중구'},
++            {'district_code':'41131','district_names':'경기도 성남시수정구'},
++            {'district_code':'36110','district_names':'세종특별자치시 세종특별자치시'},
++            {'district_code':'28110','district_names':'인천광역시 중구'},
++            {'district_code':'28140','district_names':'인천광역시 동구'},
++            {'district_code':'28260','district_names':'인천광역시 서구'},
++            {'district_code':'29140','district_names':'광주광역시 서구'},
++            {'district_code':'46110','district_names':'전라남도 목포시'},
++        ]
++
++    def make(self, rows=None):
++        return CountGeography(self.source() if rows is None else rows,
++                              source_snapshot='20241231',contract_snapshot='2026-11-26')
++
++    def test_exact_tokens_and_spacing(self):
++        geo=self.make()
++        self.assertEqual(geo.resolve('경기도 성남시 수정구 신흥동',measure='count')['source_codes'],['41131'])
++        self.assertEqual(geo.resolve('서울특별시 중구 명동',measure='count')['status'],'exact_name_candidate')
++        self.assertEqual(geo.resolve('서울특별시 중구동',measure='count')['status'],'unmatched')
++
++    def test_sejong_duplicate_hierarchy(self):
++        result=self.make().resolve('세종특별자치시  아름동',measure='count')
++        self.assertEqual(result['source_codes'],['36110'])
++        self.assertEqual(result['status'],'hierarchy_name_candidate')
++        self.assertFalse(result['historical_availability_proven'])
++
++    def test_incheon_both_geographies_use_same_coarse_units(self):
++        geo=self.make()
++        for district in ['중구','동구','제물포구','영종구']:
++            with self.subTest(district=district):
++                result=geo.resolve('인천광역시 '+district+' 운서동',measure='count')
++                self.assertEqual(result['source_codes'],['28110','28140'])
++                self.assertEqual(result['status'],'coarsened_count_group')
++        for district in ['서구','서해구','검단구']:
++            self.assertEqual(geo.resolve('인천광역시 '+district+' 청라동',measure='count')['source_codes'],['28260'])
++
++    def test_incomplete_group_never_partially_summed(self):
++        geo=self.make([v for v in self.source() if v['district_code']!='28140'])
++        result=geo.resolve('인천광역시 영종구 운서동',measure='count')
++        self.assertEqual(result['status'],'missing_group_components')
++        self.assertEqual(result['source_codes'],[])
++
++    def test_incheon_group_rejects_ambiguous_source_names(self):
++        rows=self.source()+[{'district_code':'99999','district_names':'인천광역시 중구'}]
++        result=self.make(rows).resolve('인천광역시 영종구 운서동',measure='count')
++        self.assertEqual(result['status'],'ambiguous')
++        self.assertEqual(result['source_codes'],[])
++
++    def test_alias_unmatched_and_ambiguity(self):
++        result=self.make().resolve('전남광주통합특별시 서구 치평동',measure='count')
++        self.assertEqual(result['source_codes'],['29140'])
++        self.assertEqual(result['status'],'alias_name_candidate')
++        self.assertEqual(self.make().resolve('미상 지역',measure='count')['source_codes'],[])
++        rows=self.source()+[{'district_code':'99999','district_names':'서울특별시 중구'}]
++        result=self.make(rows).resolve('서울특별시 중구 명동',measure='count')
++        self.assertEqual(result['status'],'ambiguous')
++        self.assertEqual(result['source_codes'],[])
++
++    def test_nonadditive_measure_and_unreviewed_vintage_rejected(self):
++        for measure in ['index','rate','mean',None]:
++            with self.assertRaises(ValueError):self.make().resolve('인천광역시 영종구',measure=measure)
++        with self.assertRaises(ValueError):CountGeography(self.source(),source_snapshot='20260930',contract_snapshot='2026-11-26')
++        with self.assertRaises(ValueError):CountGeography(self.source(),source_snapshot='20241231',contract_snapshot='2025-01-01')
++
++    def test_invalid_or_duplicate_source_codes_rejected(self):
++        for rows in [[],self.source()+self.source()[:1],[{'district_code':'../x','district_names':'서울 중구'}],
++                     [{'district_code':'11140','district_names':''}]]:
++            with self.assertRaises(ValueError):self.make(rows)
+diff --git "a/14\354\260\250/tests/test_dashboard_consistency.py" "b/14\354\260\250/tests/test_dashboard_consistency.py"
+new file mode 100644
+index 0000000..929e3dd
+--- /dev/null
++++ "b/14\354\260\250/tests/test_dashboard_consistency.py"
+@@ -0,0 +1,95 @@
++import copy
++import unittest
++from rentlab.research_protocol import ANALYSIS_DEFAULTS
++from run_dashboard import validate_summary
++from test_dashboard_v3 import fixture
++
++
++class DashboardConsistencyTests(unittest.TestCase):
++    def rejected(self, change):
++        value = fixture(); change(value)
++        with self.assertRaises(ValueError):
++            validate_summary(value)
++
++    def hypothesis_fixture(self):
++        value=fixture();value['rows']=52
++        for name,target in value['targets'].items():
++            target['metrics']['n']=20;target['groups'][0]['n']=20
++            target['split_counts']['test']=20;value['split_counts'][name]['test']=20
++        value['research']={'config':dict(ANALYSIS_DEFAULTS)}
++        return value
++
++    def rejected_hypothesis(self, rows, mode='REAL'):
++        value=self.hypothesis_fixture();value.update(mode=mode,research_hypotheses=rows)
++        with self.assertRaises(ValueError):validate_summary(value)
++
++    def test_regional_counts_and_unique_nonblank_regions(self):
++        self.rejected(lambda d: d['targets']['jeonse']['groups'][0].update(n=200))
++        self.rejected(lambda d: d['targets']['jeonse'].update(groups=[]))
++        self.rejected(lambda d: d['targets']['jeonse']['groups'][0].update(region=' '))
++        self.rejected(lambda d: d['targets']['jeonse']['groups'].append(copy.deepcopy(d['targets']['jeonse']['groups'][0])))
++
++    def test_rmse_and_weighted_regional_mae_coverage(self):
++        self.rejected(lambda d: d['targets']['jeonse']['metrics'].update(mae=100., rmse=1.))
++        self.rejected(lambda d: d['targets']['jeonse']['groups'][0].update(mae=2.))
++        self.rejected(lambda d: d['targets']['jeonse']['groups'][0].update(coverage=.1))
++
++    def test_float_roundoff_and_unequal_regional_weights_accepted(self):
++        value = fixture()
++        for target in value['targets'].values():
++            target['groups'] = [dict(region='A', n=1, mae=.5, coverage=.8), dict(region='B', n=1, mae=1.5, coverage=1.)]
++            target['metrics']['mae'] = 1.+1e-12
++            target['metrics']['rmse'] = 1.25
++        validate_summary(value)
++
++    def test_interval_missingness_must_be_consistent(self):
++        self.rejected(lambda d: d['targets']['jeonse']['metrics'].update(width=None))
++        self.rejected(lambda d: d['targets']['jeonse']['groups'][0].update(coverage=None))
++        value = fixture()
++        for target in value['targets'].values():
++            target['metrics'].update(coverage=None, width=None, interval_score=None)
++            target['groups'][0]['coverage'] = None
++        validate_summary(value)
++
++    @staticmethod
++    def row(**overrides):
++        row = dict(id='H1', title='control', target='jeonse', status='measured',
++                   effect=2., ci=[1., 3.], decision='support', n=20, clusters=20,
++                   bootstrap_requested=9999,bootstrap_valid=9999)
++        row.update(overrides)
++        return row
++
++    def test_invalid_hypothesis_pairs_ci_and_decisions_rejected(self):
++        changes = [dict(ci=[10., -10.]), dict(id='H9'), dict(id='H2', target='jeonse'),
++                   dict(decision='made_up'), dict(status='unmeasured'), dict(ci=None),
++                   dict(status='partial'), dict(n=-1), dict(clusters=21)]
++        for change in changes:
++            with self.subTest(change=change):
++                self.rejected_hypothesis([self.row(**change)])
++
++    def test_synthetic_support_and_duplicate_pairs_rejected(self):
++        self.rejected_hypothesis([self.row()],mode='SYNTHETIC')
++        self.rejected_hypothesis([self.row(), self.row()])
++
++    def test_percentile_interval_need_not_contain_effect(self):
++        value = self.hypothesis_fixture()
++        value.update(mode='REAL', research_hypotheses=[self.row(effect=.9, ci=[1., 3.])])
++        validate_summary(value)
++
++    def test_decision_direction_and_hypothesis_denominators(self):
++        for change in [dict(ci=[-3., -1.]), dict(ci=[-1., 1.]),
++                       dict(id='H3', effect=.5, ci=[.4, .6]),
++                       dict(n=21, clusters=20), dict(n=1, clusters=1)]:
++            with self.subTest(change=change):
++                self.rejected_hypothesis([self.row(**change)])
++        for change in [dict(ci=[-3., -1.], decision='not_support'),
++                       dict(ci=[-1., 1.], decision='inconclusive'),
++                       dict(id='H3', effect=0., ci=[-.01, .01]),
++                       dict(id='H3', effect=.5, ci=[.4, .6], decision='not_support'),
++                       dict(id='H5', n=1, clusters=1,status='partial',ci=None,decision='inconclusive')]:
++            value=self.hypothesis_fixture();value.update(mode='REAL', research_hypotheses=[self.row(**change)])
++            validate_summary(value)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git "a/14\354\260\250/tests/test_dashboard_memory_override_v14.py" "b/14\354\260\250/tests/test_dashboard_memory_override_v14.py"
+new file mode 100644
+index 0000000..bd256a5
+--- /dev/null
++++ "b/14\354\260\250/tests/test_dashboard_memory_override_v14.py"
+@@ -0,0 +1,18 @@
++import json,tempfile,unittest
++from pathlib import Path
++from unittest.mock import patch
++from tests import test_dashboard_preparation_v14 as fixtures
++import run_dashboard
++
++class DashboardMemoryOverrideTests(unittest.TestCase):
++    def test_user_waiver_is_visible_and_memory_does_not_block_ready(self):
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)/'p.json';d=fixtures.PreparationTests().sample();d['memory_start_threshold_waived_by_user']=True;p.write_text(json.dumps(d),'utf8')
++            with patch('run_dashboard.resource_snapshot',return_value=dict(available_memory_bytes=1,total_memory_bytes=64*1024**3,free_disk_bytes=20*1024**3,observed_at='now')):
++                result=run_dashboard.load_status(None,preparation=p)
++            self.assertTrue(result['resources']['ready'])
++            self.assertTrue(result['resources']['memory_start_threshold_waived_by_user'])
++    def test_invalid_waiver_does_not_become_approval(self):
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)/'p.json';d=fixtures.PreparationTests().sample();d['memory_start_threshold_waived_by_user']='yes';p.write_text(json.dumps(d),'utf8')
++            self.assertEqual(run_dashboard.read_preparation(p)['status'],'unavailable')
+diff --git "a/14\354\260\250/tests/test_dashboard_preparation_v14.py" "b/14\354\260\250/tests/test_dashboard_preparation_v14.py"
+new file mode 100644
+index 0000000..9baef85
+--- /dev/null
++++ "b/14\354\260\250/tests/test_dashboard_preparation_v14.py"
+@@ -0,0 +1,42 @@
++"""Preparation facts are independent from absent model results."""
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++import run_dashboard
++
++class PreparationTests(unittest.TestCase):
++    def sample(self):
++        return dict(status='validated_snapshot_inputs_not_model_results',raw_rows=4845086,
++            eligible_rows=2857449,excluded_rows=1987637,matched_rows=2827395,missing_rows=30054,
++            unknown_cluster_rows=31,strict_asof_approved_features=0,
++            min_available_memory_bytes=16*1024**3,min_free_disk_bytes=20*1024**3,
++            updated_at='2026-12-03T00:00:00+09:00',feature_mode='retrospective_snapshot',private_path='hidden')
++    def test_preparation_facts_without_completed_result_and_no_private_fields(self):
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)/'prep.json';p.write_text(json.dumps(self.sample()),encoding='utf8')
++            with patch('run_dashboard.resource_snapshot',return_value=dict(available_memory_bytes=15*1024**3,total_memory_bytes=64*1024**3,free_disk_bytes=100*1024**3,observed_at='now')):
++                result=run_dashboard.load_status(None,preparation=p)
++            self.assertEqual(result['mode'],'UNCONNECTED')
++            self.assertEqual(result['preparation']['eligible_rows'],2857449)
++            self.assertNotIn('private_path',result['preparation'])
++            self.assertFalse(result['resources']['ready'])
++    def test_incoherent_or_invalid_preparation_is_unavailable(self):
++        bad=[dict(raw_rows=1),dict(matched_rows=1),dict(missing_rows=True),dict(unknown_cluster_rows=3000000),
++             dict(raw_rows=10**1000),dict(min_available_memory_bytes=1),dict(feature_mode='strict_asof')]
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)/'prep.json'
++            for values in bad:
++                p.write_text(json.dumps({**self.sample(),**values}),encoding='utf8')
++                with self.subTest(values=values):self.assertEqual(run_dashboard.read_preparation(p)['status'],'unavailable')
++    def test_resource_ready_requires_memory_and_disk_and_errors_are_unknown(self):
++        with tempfile.TemporaryDirectory() as folder:
++            p=Path(folder)/'prep.json';p.write_text(json.dumps(self.sample()),encoding='utf8')
++            for memory,disk,ready in [(16,20,True),(15,20,False),(16,19,False)]:
++                with patch('run_dashboard.resource_snapshot',return_value=dict(available_memory_bytes=memory*1024**3,total_memory_bytes=64*1024**3,free_disk_bytes=disk*1024**3,observed_at='now')):
++                    self.assertEqual(run_dashboard.load_status(None,preparation=p)['resources']['ready'],ready)
++            with patch('run_dashboard.resource_snapshot',side_effect=OSError('controlled')):
++                self.assertEqual(run_dashboard.load_status(None,preparation=p)['resources']['status'],'unavailable')
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_dashboard_units_v14.py" "b/14\354\260\250/tests/test_dashboard_units_v14.py"
+new file mode 100644
+index 0000000..e6c51bc
+--- /dev/null
++++ "b/14\354\260\250/tests/test_dashboard_units_v14.py"
+@@ -0,0 +1,35 @@
++import json,tempfile,unittest
++from pathlib import Path
++import run_dashboard
++
++class DashboardUnitTests(unittest.TestCase):
++ def test_model_call_progress_sanitized_and_strict_denominator(self):
++  with tempfile.TemporaryDirectory() as directory:
++   p=Path(directory)/'progress.json'
++   good=dict(status='running',expected_model_fits=32,completed_model_fits=4,progress_unit='completed_outer_model_fit_calls_not_research_completion',private_path='secret')
++   p.write_text(json.dumps(good),encoding='utf8');r=run_dashboard.read_progress(p)
++   self.assertEqual((r.get('completed_model_fits'),r.get('expected_model_fits')),(4,32));self.assertNotIn('private_path',r)
++   for invalid in [dict(completed_model_fits=True),dict(completed_model_fits=-1),dict(completed_model_fits=33),dict(expected_model_fits=0),dict(expected_model_fits=32.0),dict(progress_unit='whole_research_percent'),dict(expected_model_fits=10**1000),dict(expected_model_fits=10**1001,completed_model_fits=10**1000),dict(expected_model_fits=2**53)]:
++    p.write_text(json.dumps({**good,**invalid}),encoding='utf8')
++    with self.subTest(invalid=invalid):self.assertEqual(run_dashboard.read_progress(p).get('status'),'unavailable')
++
++ def test_source_units_and_labels_retained_but_private_fields_not_exposed(self):
++  with tempfile.TemporaryDirectory() as directory:
++   p=Path(directory)/'progress.json';p.write_text(json.dumps(dict(stage='collecting',processed=1,total=2,normalized=1,rows=10,unit='자료묶음',source_label='선택한 공식자료 취득',normalization_label='CSV 구조 검사',scope_note='선택한2종이며전체국내자료아님',private_path='secret')),encoding='utf8')
++   r=run_dashboard.read_progress(p,collection=True)
++   self.assertEqual(r.get('unit'),'자료묶음');self.assertEqual(r.get('source_label'),'선택한 공식자료 취득');self.assertIn('scope_note',r);self.assertNotIn('private_path',r)
++ def test_labels_cannot_be_objects(self):
++  with tempfile.TemporaryDirectory() as directory:
++   p=Path(directory)/'progress.json';p.write_text(json.dumps(dict(unit={'not':'text'})),encoding='utf8')
++   self.assertEqual(run_dashboard.read_progress(p,collection=True).get('status'),'unavailable')
++ def test_per_source_bytes_sanitized(self):
++  with tempfile.TemporaryDirectory() as directory:
++   p=Path(directory)/'progress.json';p.write_text(json.dumps(dict(sources=[dict(name='상권',downloaded_bytes=10,total_bytes=20,stage='downloading_archive',private='hidden')])),encoding='utf8')
++   r=run_dashboard.read_progress(p,collection=True)
++   self.assertEqual(r.get('sources'),[dict(name='상권',downloaded_bytes=10,total_bytes=20,stage='downloading_archive')])
++ def test_invalid_per_source_bytes_rejected(self):
++  with tempfile.TemporaryDirectory() as directory:
++   p=Path(directory)/'progress.json'
++   for value in [True,-1,'10']:
++    p.write_text(json.dumps(dict(sources=[dict(name='상권',downloaded_bytes=value,total_bytes=20,stage='downloading_archive')])),encoding='utf8')
++    with self.subTest(value=value):self.assertEqual(run_dashboard.read_progress(p,collection=True).get('status'),'unavailable')
+diff --git "a/14\354\260\250/tests/test_dashboard_v3.py" "b/14\354\260\250/tests/test_dashboard_v3.py"
+new file mode 100644
+index 0000000..f3df3d0
+--- /dev/null
++++ "b/14\354\260\250/tests/test_dashboard_v3.py"
+@@ -0,0 +1,122 @@
++import copy
++import json
++import tempfile
++import unittest
++import http.client
++import threading
++from functools import partial
++from http.server import ThreadingHTTPServer
++from run_dashboard import Handler
++from pathlib import Path
++from run_dashboard import load_summary, load_status
++
++
++def fixture():
++    metrics = dict(n=2, mae=1., rmse=1., coverage=.9, width=2., interval_score=2.)
++    splits = dict(train=2, validation=2, calibration=2, test=2)
++    target = dict(selected_model='ridge', validation={'ridge':dict(mae=1., rmse=1.)}, metrics=metrics, groups=[dict(region='서울',n=2,mae=1.,coverage=.9)], split_counts=splits)
++    return dict(mode='SYNTHETIC',status='completed',rows=16,targets={k:copy.deepcopy(target) for k in ['jeonse','monthly']},split_counts={k:splits for k in ['jeonse','monthly']},artifacts=[],audit={},limitations=[])
++
++
++class DashboardTests(unittest.TestCase):
++    def read(self, data):
++        with tempfile.TemporaryDirectory() as folder:
++            root=Path(folder)
++            (root/'summary.json').write_text(json.dumps(data), encoding='utf-8')
++            return load_summary(root)
++
++    def test_valid_modes(self):
++        for mode in ['REAL','SYNTHETIC']:
++            data=fixture(); data['mode']=mode
++            self.assertEqual(self.read(data)['mode'],mode)
++
++    def test_nested_artifacts_rejected(self):
++        for item in ['x',None,{'id':'x','title':'x','csv':22}]:
++            data=fixture(); data['artifacts']=[item]
++            with self.assertRaises(ValueError): self.read(data)
++
++    def test_missing_required_rejected(self):
++        for key in ['rows','status','targets','split_counts','artifacts']:
++            data=fixture(); del data[key]
++            with self.assertRaises(ValueError): self.read(data)
++        data=fixture(); data['targets']={}
++        with self.assertRaises(ValueError): self.read(data)
++
++    def test_numbers_strict(self):
++        for value in [True,'2',float('inf'),float('nan'),-1]:
++            data=fixture(); data['rows']=value
++            with self.assertRaises(ValueError): self.read(data)
++        data=fixture(); data['targets']['jeonse']['metrics']['coverage']=2
++        with self.assertRaises(ValueError): self.read(data)
++
++    def test_nested_metrics_rejected(self):
++        for value in [None,[],{'n':2}]:
++            data=fixture(); data['targets']['jeonse']['metrics']=value
++            with self.assertRaises(ValueError): self.read(data)
++
++    def test_provenance_removed(self):
++        data=fixture();data['provenance']={'path':'E:/secret'}
++        self.assertNotIn('provenance',self.read(data))
++
++    def test_progress_allowlist(self):
++        with tempfile.TemporaryDirectory() as folder:
++            path=Path(folder)/'p.json'; path.write_text(json.dumps(dict(status='stopped_by_user',output='E:/secret',started_at='2026-11-26',stop_reason='E:/secret')),encoding='utf-8')
++            collection=Path(folder)/'c.json';collection.write_text(json.dumps(dict(stage='completed',processed=48,total=48,rows=4845086,months={'secret':'path'})),encoding='utf-8')
++            data=load_status(None,path,collection)
++            self.assertEqual(data['mode'],'UNCONNECTED')
++            self.assertEqual(data['execution']['status'],'stopped_by_user')
++            self.assertEqual(data['collection']['rows'],4845086)
++            self.assertNotIn('secret',json.dumps(data))
++
++    def test_execution_stage_and_finished_time_exposed(self):
++        with tempfile.TemporaryDirectory() as folder:
++            path=Path(folder)/'p.json'
++            value=dict(status='completed',stage='analysis',finished_at='2026-11-26T21:00:00+09:00',output='E:/secret')
++            path.write_text(json.dumps(value),encoding='utf-8')
++            data=load_status(None,path)['execution']
++            self.assertEqual(data['stage'],'analysis')
++            self.assertEqual(data['finished_at'],value['finished_at'])
++            self.assertNotIn('output',data)
++
++class HTTPTests(unittest.TestCase):
++    def request(self, result, path, headers=None):
++        server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,result=result))
++        worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
++        try:
++            conn=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=3)
++            conn.request('GET',path,headers=headers or {})
++            response=conn.getresponse();body=response.read();conn.close()
++            return response.status,body
++        finally:
++            server.shutdown();server.server_close();worker.join()
++
++    def test_formulas_stylesheet_is_served(self):
++        status,body=self.request(None,'/formulas.css')
++        self.assertEqual(status,200)
++        self.assertTrue(body)
++
++    def test_unconnected_status(self):
++        status,body=self.request(None,'/api/status')
++        self.assertEqual(status,200);self.assertEqual(json.loads(body)['api_version'],1)
++
++    def test_nested_bad_file_is_controlled(self):
++        with tempfile.TemporaryDirectory() as folder:
++            data=fixture();data['artifacts']=['x']
++            (Path(folder)/'summary.json').write_text(json.dumps(data),encoding='utf-8')
++            status,body=self.request(Path(folder),'/artifact/x.csv')
++            self.assertEqual(status,404);self.assertIn('error',json.loads(body))
++
++    def test_error_hides_absolute_path(self):
++        with tempfile.TemporaryDirectory() as folder:
++            status,body=self.request(Path(folder),'/api/status')
++            self.assertEqual(status,404);self.assertNotIn(folder.encode(),body)
++
++    def test_raw_progress_and_source_not_served(self):
++        for path in ['/학습진행.json','/run_dashboard.py','/../run_dashboard.py','/artifact/audit_rows.csv']:
++            self.assertEqual(self.request(None,path if path.isascii() else '/%ED%95%99%EC%8A%B5%EC%A7%84%ED%96%89.json')[0],404)
++
++    def test_cross_site_and_host_rejected(self):
++        self.assertEqual(self.request(None,'/api/status',{'Host':'attacker.invalid'})[0],403)
++        self.assertEqual(self.request(None,'/api/status',{'Sec-Fetch-Site':'cross-site'})[0],403)
++
++if __name__=='__main__': unittest.main()
+diff --git "a/14\354\260\250/tests/test_derived_sources_v14.py" "b/14\354\260\250/tests/test_derived_sources_v14.py"
+new file mode 100644
+index 0000000..fea3557
+--- /dev/null
++++ "b/14\354\260\250/tests/test_derived_sources_v14.py"
+@@ -0,0 +1,121 @@
++import copy,csv,hashlib,json,tempfile,unittest
++from pathlib import Path
++from rentlab.feature_store import validate_feature_manifest
++
++
++class DerivedSourceTests(unittest.TestCase):
++    def fixture(self,root,strict=False):
++        h=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
++        def put(name,value):
++            p=root/name;p.write_bytes(value if isinstance(value,bytes) else json.dumps(value).encode());return dict(path=name,sha256=h(p))
++        refs={};refs['original_zip']=put('raw.zip',b'preserved original bytes')
++        receipt=dict(source_id='SBIZ_STORES',raw_sha256=refs['original_zip']['sha256'],status='acquired_historical_candidate' if strict else 'failed_acquisition_or_validation',
++                     acquired_at='2026-12-02T00:00:00+00:00',selected_history=dict(snapshot_date='2021-12-31'))
++        refs['source_receipt']=put('receipt.json',receipt)
++        source_csv=root/'aggregate.csv';source_csv.write_text('snapshot,district_code,district_names,store_rows\n20211231,11110,서울특별시 종로구,3\n',encoding='utf8')
++        refs['transform_code']=put('transform.py',b'# frozen transformation')
++        entry=dict(snapshot='20211231',path='aggregate.csv',sha256=h(source_csv),district_rows=1,source_rows=3,
++                   source_kind='strict_csv_existing_aggregate' if strict else 'normalized_derivative_candidate',historical_availability_proven=False,feature_approved=False)
++        index=dict(status='candidate_vintage_aggregates_not_feature_manifest',created_at='2026-12-02T01:00:00+00:00',files=[entry],historical_availability_proven=False,feature_approved=False)
++        if strict:
++            refs['strict_quality_report']=put('quality.json',dict(complete=True,sources=[dict(snapshot='20211231',raw_sha256=refs['original_zip']['sha256'],manifest_sha256=refs['source_receipt']['sha256'],rows=3)]))
++            index['existing_strict_quality_report_sha256']=refs['strict_quality_report']['sha256']
++        else:
++            norm=dict(status='normalized_source_candidate',snapshot='20211231',source_manifest_sha256=refs['source_receipt']['sha256'],source_zip_sha256=refs['original_zip']['sha256'],rows=3,historical_availability_proven=False,feature_approved=False)
++            refs['normalization_manifest']=put('normalized.json',norm)
++            refs['original_value_audit']=put('audit.json',dict(complete=True,all_examined_passed=True,sources=[dict(snapshot='20211231',passed=True,manifest_sha256=refs['normalization_manifest']['sha256'],rows=3,feature_approved=False,historical_availability_proven=False)]))
++            refs['aggregation_report']=put('aggregation.json',dict(status='completed_count_candidates_only',script_sha256=refs['transform_code']['sha256'],audited_source_report_sha256=refs['original_value_audit']['sha256'],raw_quarantine_reversed=False,historical_availability_proven=False,feature_approved=False,snapshots=[dict(snapshot='20211231',source_rows=3,source_manifest_sha256=refs['normalization_manifest']['sha256'],output_sha256=h(source_csv),source_raw_csv_quarantine_retained=True)]))
++            index['normalization_aggregation_report_sha256']=refs['aggregation_report']['sha256']
++        refs['aggregate_index']=put('index.json',index)
++        refs['independent_review']=put('review.json',dict(verdict='PASS',open_actionable_findings=[],input_code_report_sha256={r['path']:r['sha256'] for k,r in refs.items() if k in ['aggregate_index','transform_code','original_value_audit','aggregation_report','strict_quality_report']}))
++        lineage=dict(schema_version=1,kind='sbiz_count_aggregate',snapshot='20211231',original_csv_status='strict_validated' if strict else 'quarantined',original_csv_approved=strict,
++                     historical_availability_proven=False,feature_approved=False,availability_time_semantics='derived_artifact_available_at_not_original_publication',validity_semantics='nominal_snapshot_analysis_window_not_verified_historical_validity',references=refs)
++        obs=root/'observations.csv'
++        with obs.open('w',encoding='utf8',newline='') as f:
++            w=csv.writer(f);w.writerow(['entity_key','feature','value','valid_from','valid_to','published_at','source_id','record_id']);w.writerow(['서울특별시 종로구','regional_store_count',3,'2022-01-01','2022-04-01','2026-12-02T02:00:00+00:00','s','one'])
++        return dict(status='verified_feature_snapshot',path=obs.name,sha256=h(obs),rows=1,features=['regional_store_count'],key_column='region',historical_availability_proven=False,allowed_modes=['retrospective_snapshot'],
++                    sources=[dict(source_id='s',path=source_csv.name,sha256=h(source_csv),rows=1,source_url='https://www.data.go.kr/data/15083033/fileData.do',status='verified_derived_snapshot',acquired_at='2026-12-02T02:00:00+00:00',derived_lineage=lineage)])
++
++    def test_valid_derived_branches_do_not_approve_original_or_history(self):
++        for strict in [False,True]:
++            with self.subTest(strict=strict),tempfile.TemporaryDirectory() as tmp:
++                root=Path(tmp);d=self.fixture(root,strict);before=copy.deepcopy(d)
++                self.assertEqual(len(validate_feature_manifest(d,root)),1);self.assertEqual(d,before)
++                self.assertFalse(d['historical_availability_proven'])
++
++    def test_missing_refs_and_source_status_laundering_rejected(self):
++        for mutation in ['reference','lineage','current','quarantine']:
++            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as tmp:
++                root=Path(tmp);d=self.fixture(root);s=d['sources'][0]
++                if mutation=='reference':del s['derived_lineage']['references']['original_zip']
++                elif mutation=='lineage':del s['derived_lineage']
++                elif mutation=='current':s['status']='acquired_current_snapshot'
++                else:s['status']='failed_acquisition_or_validation'
++                with self.assertRaises(ValueError):validate_feature_manifest(d,root)
++
++    def test_false_approval_and_wrong_output_metadata_rejected(self):
++        for mutation in ['history','source_history','original','feature','descriptor_feature','snapshot','rows']:
++            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as tmp:
++                root=Path(tmp);d=self.fixture(root);s=d['sources'][0];lineage=s['derived_lineage']
++                if mutation=='history':d['historical_availability_proven']=True
++                elif mutation=='source_history':lineage['historical_availability_proven']=True
++                elif mutation=='original':lineage['original_csv_approved']=True
++                elif mutation=='feature':lineage['feature_approved']=True
++                elif mutation=='descriptor_feature':d['feature_approved']=True
++                elif mutation=='snapshot':lineage['snapshot']='20241231'
++                else:s['rows']=2
++                with self.assertRaises(ValueError):validate_feature_manifest(d,root)
++
++    def test_actual_aggregate_semantics_even_when_all_declared_hashes_agree(self):
++        edits=[('20211231,11110','20241231,11110'),('snapshot,','removed_snapshot,'),
++               ('11110','abcde'),('서울특별시 종로구',''),('서울특별시 종로구','종로구'),
++               (',3\n',',-1\n'),(',3\n',',1.5\n'),(',3\n',',999\n')]
++        for strict in [False,True]:
++            for old,new in edits:
++                with self.subTest(strict=strict,new=new),tempfile.TemporaryDirectory() as tmp:
++                    root=Path(tmp);d=self.fixture(root,strict);source=d['sources'][0]
++                    p=root/source['path'];p.write_text(p.read_text().replace(old,new))
++                    source['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
++                    refs=source['derived_lineage']['references']
++                    if not strict:
++                        p=root/refs['aggregation_report']['path'];agg=json.loads(p.read_text());agg['snapshots'][0]['output_sha256']=source['sha256']
++                        p.write_text(json.dumps(agg));refs['aggregation_report']['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
++                    p=root/refs['aggregate_index']['path'];index=json.loads(p.read_text());index['files'][0]['sha256']=source['sha256']
++                    if not strict:index['normalization_aggregation_report_sha256']=refs['aggregation_report']['sha256']
++                    p.write_text(json.dumps(index));refs['aggregate_index']['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
++                    p=root/refs['independent_review']['path'];review=json.loads(p.read_text())
++                    for key in review['input_code_report_sha256']:
++                        review['input_code_report_sha256'][key]=hashlib.sha256((root/key).read_bytes()).hexdigest()
++                    p.write_text(json.dumps(review));refs['independent_review']['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
++                    with self.assertRaises(ValueError):validate_feature_manifest(d,root)
++
++    def test_corrupt_evidence_and_out_of_root_rejected(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root=Path(tmp);d=self.fixture(root);(root/'audit.json').write_text('{}')
++            with self.assertRaises(ValueError):validate_feature_manifest(d,root)
++        with tempfile.TemporaryDirectory() as tmp:
++            root=Path(tmp);d=self.fixture(root);d['sources'][0]['derived_lineage']['references']['original_zip']['path']='../raw.zip'
++            with self.assertRaises((ValueError,OSError)):validate_feature_manifest(d,root)
++
++    def test_earlier_availability_and_other_feature_rejected(self):
++        for mutation in ['earlier_source','earlier_observation','other_feature','allowed_mode']:
++            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as tmp:
++                root=Path(tmp);d=self.fixture(root)
++                if mutation=='earlier_source':d['sources'][0]['acquired_at']='2025-01-01T00:00:00+00:00'
++                elif mutation=='allowed_mode':d['allowed_modes']=['strict_asof']
++                else:
++                    p=root/'observations.csv';text=p.read_text()
++                    if mutation=='earlier_observation':text=text.replace('2026-12-02T02:00:00+00:00','2022-01-01T00:00:00+00:00')
++                    else:text=text.replace('regional_store_count','population');d['features']=['population']
++                    p.write_text(text);d['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
++                with self.assertRaises(ValueError):validate_feature_manifest(d,root)
++
++    def test_review_fail_and_unbound_hash_rejected(self):
++        for mutation in ['fail','finding','unbound']:
++            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as tmp:
++                root=Path(tmp);d=self.fixture(root);ref=d['sources'][0]['derived_lineage']['references']['independent_review'];p=root/ref['path'];review=json.loads(p.read_text())
++                if mutation=='fail':review['verdict']='FAIL'
++                elif mutation=='finding':review['open_actionable_findings']=['unresolved']
++                else:review['input_code_report_sha256']['index.json']='0'*64
++                p.write_text(json.dumps(review));ref['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
++                with self.assertRaises(ValueError):validate_feature_manifest(d,root)
+diff --git "a/14\354\260\250/tests/test_engine.py" "b/14\354\260\250/tests/test_engine.py"
+new file mode 100644
+index 0000000..0996ce3
+--- /dev/null
++++ "b/14\354\260\250/tests/test_engine.py"
+@@ -0,0 +1,207 @@
++"""금액·자료 보존·분할 누수·유한표본 구간의 경계 검증."""
++import hashlib
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++import pandas as pd
++
++from rentlab.engine import (COLUMNS, PURPOSES, conformal_radius, fit_target, main, metrics,
++                            normalize_money, prepare, preprocessor, read_manifest, run, split_data, synthetic_data)
++
++
++class EngineTests(unittest.TestCase):
++    def setUp(self):
++        self.temp = tempfile.TemporaryDirectory()
++        self.folder = Path(self.temp.name)
++
++    def tearDown(self):
++        self.temp.cleanup()
++
++    def manifest(self, frame=None):
++        source = self.folder / "source.csv"
++        (synthetic_data() if frame is None else frame).to_csv(source, index=False, encoding="utf-8-sig")
++        document = {"files": [{"path": source.name, "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
++                               "rows": len(synthetic_data() if frame is None else frame), "source_url": "https://rt.molit.go.kr/pt/xls/xls.do",
++                               "acquired_at": "2026-11-26T10:00:00+09:00", "snapshot_id": "test-snapshot"}]}
++        path = self.folder / "manifest.json"
++        path.write_text(json.dumps(document), encoding="utf-8")
++        return path, document, source
++
++    def test_rust_exact_won(self):
++        self.assertEqual(normalize_money(["12,345.6789", "0", "001.5"]), [123456789, 0, 15000])
++
++    def test_rust_rejects_malformed(self):
++        with self.assertRaisesRegex(ValueError, "Rust 금액 검증 실패"):
++            normalize_money(["1,23"])
++
++    def test_rust_rejects_embedded_newline(self):
++        with self.assertRaises(ValueError):
++            normalize_money(["1\n2"])
++
++    def test_manifest_source_unchanged(self):
++        path, _, source = self.manifest()
++        before = source.read_bytes()
++        raw, provenance = read_manifest(path)
++        self.assertEqual(len(raw), 288)
++        self.assertEqual(source.read_bytes(), before)
++        self.assertEqual(len(provenance["sources"]), 1)
++
++    def test_manifest_utf8_strict_priority(self):
++        path, _, _ = self.manifest()
++        _, provenance = read_manifest(path)
++        self.assertEqual(provenance["sources"][0]["encoding"], "utf-8-sig")
++
++    def test_manifest_cp949_preserves_original_bytes(self):
++        path, document, source = self.manifest()
++        original = synthetic_data().to_csv(index=False).encode("cp949", errors="strict")
++        source.write_bytes(original)
++        document["files"][0]["sha256"] = hashlib.sha256(original).hexdigest()
++        path.write_text(json.dumps(document), encoding="utf-8")
++        frame, provenance = read_manifest(path)
++        self.assertEqual(frame.iloc[0]["시군구"], "합성시 지역0")
++        self.assertEqual(provenance["sources"][0]["encoding"], "cp949")
++        self.assertEqual(provenance["sources"][0]["verified_sha256"], hashlib.sha256(original).hexdigest())
++        self.assertEqual(source.read_bytes(), original)
++
++    def test_manifest_invalid_encoding_cli_exit2(self):
++        path, document, source = self.manifest()
++        source.write_bytes(b"\xff\xff")
++        document["files"][0]["sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
++        path.write_text(json.dumps(document), encoding="utf-8")
++        with self.assertRaisesRegex(ValueError, "UTF-8 또는 CP949"):
++            read_manifest(path)
++        self.assertEqual(main(["validate", "--manifest", str(path)]), 2)
++
++    def test_manifest_hash_failure(self):
++        path, document, _ = self.manifest()
++        document["files"][0]["sha256"] = "0" * 64
++        path.write_text(json.dumps(document), encoding="utf-8")
++        with self.assertRaisesRegex(ValueError, "SHA-256"):
++            read_manifest(path)
++
++    def test_duplicate_source_rejected(self):
++        path, document, _ = self.manifest()
++        document["files"].append(dict(document["files"][0]))
++        path.write_text(json.dumps(document), encoding="utf-8")
++        with self.assertRaisesRegex(ValueError, "중복"):
++            read_manifest(path)
++
++    def test_overlapping_scope_rejected(self):
++        path, document, _ = self.manifest()
++        other = synthetic_data().iloc[:1].copy()
++        other["층"] = "99"
++        file = self.folder / "other.csv"
++        other.to_csv(file, index=False, encoding="utf-8-sig")
++        document["files"].append({**document["files"][0], "path": file.name, "rows": 1,
++                                   "sha256": hashlib.sha256(file.read_bytes()).hexdigest()})
++        path.write_text(json.dumps(document), encoding="utf-8")
++        with self.assertRaisesRegex(ValueError, "범위 중복"):
++            read_manifest(path)
++
++    def test_empty_manifest_is_not_real_success(self):
++        path = self.folder / "empty.json"
++        path.write_text('{"files": []}', encoding="utf-8")
++        with self.assertRaisesRegex(ValueError, "실측 자료가 없습니다"):
++            read_manifest(path)
++
++    def test_contract_audit(self):
++        raw = synthetic_data().iloc[:4].copy()
++        raw.loc[0, "계약구분"] = "갱신"
++        raw.loc[1, "전용면적(㎡)"] = "-1"
++        raw.loc[2, "계약일"] = "99"
++        data, audit = prepare(raw)
++        self.assertEqual(audit["included_rows"], 1)
++        self.assertEqual(set(audit["excluded_by_reason"]), {"not_new_contract", "invalid_area", "invalid_date"})
++        self.assertEqual(data.deposit.dtype.kind, "i")
++
++    def test_fixed_time_boundaries(self):
++        data, _ = prepare(synthetic_data())
++        splits = split_data(data)
++        self.assertTrue(splits["train"].date.dt.year.isin([2022, 2023]).all())
++        self.assertTrue(splits["validation"].date.dt.month.le(6).all())
++        self.assertTrue(splits["calibration"].date.dt.month.ge(7).all())
++        self.assertTrue(splits["test"].date.dt.year.eq(2025).all())
++        self.assertEqual(sum(len(v) for v in splits.values()), len(data))
++
++    def test_region_holdout_all_prior_splits(self):
++        data, _ = prepare(synthetic_data())
++        splits = split_data(data, "합성시 지역1")
++        for name in ["train", "validation", "calibration"]:
++            self.assertFalse(splits[name].region.eq("합성시 지역1").any())
++        self.assertTrue(splits["test"].region.eq("합성시 지역1").all())
++
++    def test_unknown_holdout_rejected(self):
++        data, _ = prepare(synthetic_data())
++        with self.assertRaises(ValueError):
++            split_data(data, "없는지역")
++
++    def test_empty_split_rejected(self):
++        data, _ = prepare(synthetic_data().iloc[:36])
++        with self.assertRaisesRegex(ValueError, "빈 자료"):
++            split_data(data)
++
++    def test_finite_sample_rank(self):
++        self.assertEqual(conformal_radius(np.arange(1, 10)), 9)
++        self.assertEqual(conformal_radius(np.arange(1, 20)), 18)
++
++    def test_insufficient_calibration_is_json_null(self):
++        self.assertIsNone(conformal_radius([1, 2]))
++        self.assertEqual(json.dumps({"radius": conformal_radius([])}, allow_nan=False), '{"radius": null}')
++
++    def test_invalid_residual_rejected(self):
++        for residual in [[float("nan")], [-1], [float("inf")]]:
++            with self.assertRaises(ValueError):
++                conformal_radius(residual)
++
++    def test_interval_score(self):
++        result = metrics([0, 4], [1, 1], radius=1)
++        self.assertEqual(result["coverage"], 0.5)
++        self.assertEqual(result["width"], 2)
++        self.assertEqual(result["interval_score"], 22)
++
++    def test_existing_output_preserved(self):
++        output = self.folder / "existing"
++        output.mkdir()
++        marker = output / "keep.txt"
++        marker.write_text("보존", encoding="utf-8")
++        with self.assertRaisesRegex(ValueError, "덮어쓰지"):
++            run(output, synthetic=True)
++        self.assertEqual(marker.read_text(encoding="utf-8"), "보존")
++
++    def test_output_failure_atomic(self):
++        output = self.folder / "failed"
++        with patch("rentlab.engine.fit_target", return_value=({"split_counts": {}}, pd.DataFrame(), {})), patch("rentlab.engine.write_artifacts", side_effect=ValueError("의도한 출력 실패")):
++            with self.assertRaisesRegex(ValueError, "의도한 출력 실패"):
++                run(output, synthetic=True)
++        self.assertFalse(output.exists())
++        self.assertEqual(list(self.folder.iterdir()), [])
++
++    def test_registry_distinct_purposes(self):
++        self.assertGreaterEqual(len(PURPOSES), 30)
++        self.assertEqual(len(PURPOSES), len({name for name, _ in PURPOSES}))
++
++    def test_model_selection_never_test(self):
++        data, _ = prepare(synthetic_data())
++        jeonse = data.loc[dat

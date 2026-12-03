@@ -1,0 +1,590 @@
+:
++        from unittest.mock import patch
++        fixture=AcquisitionTests()
++        with tempfile.TemporaryDirectory() as d:
++            c,src,r=fixture.fixture(d);src.rename(Path(d)/r["raw_path"]);c.files["202202"]=r
++            with patch("rentlab.acquire.os.link",side_effect=OSError("controlled crash before publish")):
++                with self.assertRaises(OSError):c.normalize("202202")
++            c.recover("202202")
++            self.assertTrue((Path(d)/c.files["202202"]["normalized"]["path"]).exists())
++    def test_recovery_rejects_request_and_official_count(self):
++        from rentlab.runtime import atomic_json
++        fixture=AcquisitionTests()
++        for field,value in (("request",{}),("official_precheck_count",2)):
++            with self.subTest(field=field), tempfile.TemporaryDirectory() as d:
++                c,src,r=fixture.fixture(d);r[field]=value
++                atomic_json(c.journal_path,{"month":"202202","kind":"raw","temporary":src.relative_to(Path(d)).as_posix(),"target":r["raw_path"],"record":r})
++                with self.assertRaises(ValueError):c.recover("202202")
++                self.assertFalse((Path(d)/r["raw_path"]).exists())
++
++class HoldoutRunnerTests(unittest.TestCase):
++    def test_holdout_plan_is_read_only(self):
++        import contextlib,io
++        from unittest.mock import patch
++        with tempfile.TemporaryDirectory() as d:
++            stdout=io.StringIO()
++            with patch("rentlab.experiment_runner.execute") as execute,contextlib.redirect_stdout(stdout):
++                self.assertEqual(main(["--root",d,"--run-dir",str(Path(d)/"new"),"--with-holdout","서울특별시"]),0)
++            plan=json.loads(stdout.getvalue())
++            self.assertEqual(len(plan["runs"]),2)
++            self.assertIn("가설통합결과",plan["analysis"])
++            execute.assert_not_called()
++            self.assertEqual(list(Path(d).iterdir()),[])
++
++class HoldoutExecutionTests(unittest.TestCase):
++    def controlled(self, root, changes=None, stop=False):
++        import csv
++        calls=[]
++        def run(output,manifest,holdout_region=None):
++            calls.append(holdout_region);output.mkdir()
++            summary={"mode":"REAL","rows":2,"holdout_region":holdout_region,"targets":{target:{"versions":{"python":"controlled"},"estimator_details":{"ridge":{"parameters":{"alpha":1},"actual_n_iter":1}}} for target in ("jeonse","monthly")},
++                     "provenance":{"manifest":str(manifest.resolve()),"sources":[{"sha256":"a"*64,"snapshot_id":"controlled","rows":2}]}}
++            rows=[{"source_row_id":"a","actual_won":"10","region":"서울특별시 강남구","date":"2025-01-01","cluster_id":"c","prediction_won":"9"}]
++            if not holdout_region:rows.append({**rows[0],"source_row_id":"b","region":"부산광역시 중구","cluster_id":"d"})
++            if holdout_region and changes:changes(rows,summary)
++            for target in ("jeonse","monthly"):
++                calibration=[{**rows[0],"region":"부산광역시 중구","date":"2024-07-01","source_row_id":target+":cal:a"}] if rows else []
++                counts={"train":2,"validation":1,"calibration":len(calibration),"test":len(rows)}
++                summary["targets"][target]["split_counts"]=counts
++                summary.setdefault("split_counts",{})[target]=counts
++                for suffix in ("predictions.csv","calibration_predictions.csv"):
++                    with (output/f"{target}_{suffix}").open("w",encoding="utf-8-sig",newline="") as stream:
++                        writer=csv.DictWriter(stream,fieldnames=["source_row_id","actual_won","region","date","cluster_id","prediction_won"])
++                        writer.writeheader();writer.writerows(calibration if suffix == "calibration_predictions.csv" else [{**row,"source_row_id":target+":"+row["source_row_id"]} for row in rows])
++            atomic_json(output/"summary.json",summary)
++            if stop and not holdout_region:
++                atomic_json(output.parent/"학습진행.json",{"status":"stopped_by_user","stopped_at":"controlled"})
++            return summary
++        return run,calls
++    def root(self,d):
++        root=Path(d)
++        atomic_json(root/"수집진행.json",{"stage":"completed","processed":48,"normalized":48})
++        (root/"자료_manifest.json").write_text("{}")
++        return root
++    def test_two_mock_runs_and_analysis_copies(self):
++        from rentlab.experiment_runner import execute
++        with tempfile.TemporaryDirectory() as d:
++            root=self.root(d);run,calls=self.controlled(root);new=root/"new"
++            def writer(output,summary,holdout_result):
++                self.assertFalse((output/"jeonse_predictions.csv").samefile(new/"결과"/"jeonse_predictions.csv"))
++                self.assertFalse((holdout_result/"jeonse_predictions.csv").samefile(new/"홀드아웃결과"/"jeonse_predictions.csv"))
++                self.assertEqual(summary["holdout_region"],None)
++                return {"hypotheses":[]}
++            self.assertEqual(execute(root,new,run=run,with_holdout="서울특별시",analysis_writer=writer),0)
++            self.assertEqual(calls,[None,"서울특별시"])
++            self.assertEqual(json.loads((new/"결과"/"summary.json").read_text(encoding="utf-8"))["holdout_region"],None)
++            self.assertTrue((new/"가설통합결과"/"입력검증.json").exists())
++    def test_real_analysis_writer_consumes_copied_holdout_summary(self):
++        from rentlab.experiment_runner import execute
++        with tempfile.TemporaryDirectory() as d:
++            root=self.root(d);run,calls=self.controlled(root);new=root/"new"
++            code=execute(root,new,run=run,with_holdout="서울특별시")
++            self.assertEqual(code,0,(new/"실제학습_실행로그.txt").read_text(encoding="utf-8"))
++            copied=new/"가설통합결과"/"홀드아웃"/"summary.json"
++            self.assertEqual(copied.read_bytes(),(new/"홀드아웃결과"/"summary.json").read_bytes())
++            result=json.loads((new/"가설통합결과"/"hypothesis_results.json").read_text(encoding="utf-8"))
++            h5=[row for row in result["hypotheses"] if row["id"] == "H5"]
++            self.assertEqual(len(h5),2)
++            self.assertTrue(all(row["n"] == 1 and row["effect"] == 0 for row in h5))
++
++    def test_mismatches_fail_before_analysis(self):
++        from rentlab.experiment_runner import execute
++        mutations=[lambda rows,s:rows[0].update(date="2025-02-01"),
++                   lambda rows,s:rows[0].update(cluster_id="other"),
++                   lambda rows,s:rows.append(rows[0].copy()),
++                   lambda rows,s:rows.clear(),
++                   lambda rows,s:s["provenance"].update(sources=[{"sha256":"changed"}]),
++                   lambda rows,s:s["targets"]["monthly"]["versions"].update(python="different"),
++                   lambda rows,s:s["targets"]["jeonse"]["estimator_details"]["ridge"]["parameters"].update(alpha=2)]
++        for mutation in mutations:
++            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as d:
++                root=self.root(d);run,_=self.controlled(root,changes=mutation);new=root/"new"
++                self.assertEqual(execute(root,new,run=run,with_holdout="서울특별시",analysis_writer=lambda *a,**k:self.fail("analysis called")),2)
++                self.assertFalse((new/"가설통합결과").exists())
++    def test_external_stop_prevents_second_run(self):
++        from rentlab.experiment_runner import execute
++        with tempfile.TemporaryDirectory() as d:
++            root=self.root(d);run,calls=self.controlled(root,stop=True);new=root/"new"
++            self.assertEqual(execute(root,new,run=run,with_holdout="서울특별시"),130)
++            self.assertEqual(calls,[None]);self.assertFalse((new/"홀드아웃결과").exists())
++            self.assertEqual(json.loads((new/"학습진행.json").read_text(encoding="utf-8"))["stopped_at"],"controlled")
++
++if __name__ == "__main__": unittest.main()
+diff --git "a/14\354\260\250/tests/test_sbiz_recovery_v14.py" "b/14\354\260\250/tests/test_sbiz_recovery_v14.py"
+new file mode 100644
+index 0000000..7ed884a
+--- /dev/null
++++ "b/14\354\260\250/tests/test_sbiz_recovery_v14.py"
+@@ -0,0 +1,31 @@
++import csv,io,unittest
++from rentlab.sbiz_recovery import parse_record, detect_encoding
++
++class SbizRecoveryTests(unittest.TestCase):
++    def header(self):
++        return '상가업소번호 상호명 지점명 상권업종대분류코드 상권업종대분류명 상권업종중분류코드 상권업종중분류명 상권업종소분류코드 상권업종소분류명 표준산업분류코드 표준산업분류명 시도코드 시도명 시군구코드 시군구명 행정동코드 행정동명 법정동코드 법정동명 지번코드 대지구분코드 대지구분명 지번본번지 지번부번지 지번주소 도로명코드 도로명 건물본번지 건물부번지 건물관리번호 건물명 도로명주소 구우편번호 신우편번호 동정보 층정보 호정보 경도 위도'.split()
++    def line(self,building='ABC',broken=False):
++        cells=['value']*39;cells[30]=building;f=io.StringIO(newline='');csv.writer(f,quoting=csv.QUOTE_ALL).writerow(cells);s=f.getvalue()
++        return s.replace('"ABC"','"AB"C"') if broken else s
++    def test_valid_quoted_commas_and_escaped_quotes_preserved(self):
++        row,n=parse_record(self.line('A,"B"'),self.header());self.assertEqual(row[30],'A,"B"');self.assertEqual(n,0)
++    def test_only_unescaped_inner_building_quote_repaired(self):
++        row,n=parse_record(self.line(broken=True),self.header());self.assertEqual(row[30],'AB"C');self.assertEqual(n,1)
++        self.assertEqual(row[:30]+row[31:],['value']*38)
++    def test_broken_other_fields_rejected(self):
++        for index in [0,29,31,38]:
++            cells=['value']*39;cells[30]='ABC';cells[index]='ERR';f=io.StringIO(newline='');csv.writer(f,quoting=csv.QUOTE_ALL).writerow(cells)
++            with self.subTest(index=index),self.assertRaises(ValueError):parse_record(f.getvalue().replace('"ERR"','"ER"R"'),self.header())
++    def test_ambiguous_field_boundary_and_multiline_rejected(self):
++        for middle in ['"AB","C"','"AB" C"','AB"C','"AB\nC"']:
++            with self.subTest(middle=middle),self.assertRaises(ValueError):parse_record(self.line().replace('"ABC"',middle),self.header())
++    def test_missing_field_and_unsupported_header_rejected(self):
++        for line,h in [(self.line().split(',',1)[1],self.header()),(self.line(),['x']*39),(self.line(),self.header()[:30])]:
++            with self.assertRaises(ValueError):parse_record(line,h)
++
++    def test_encoding_probe_accepts_incomplete_terminal_character(self):
++        payload='건물명,경도,위도\n한글'.encode('utf-8-sig')
++        for cut in [0,1,2]:
++            self.assertEqual(detect_encoding(payload if cut==0 else payload[:-cut]),'utf-8-sig')
++        self.assertEqual(detect_encoding('건물명,경도,위도'.encode('cp949')),'cp949')
++        with self.assertRaises(UnicodeError):detect_encoding(b'\xff\xff')
+diff --git "a/14\354\260\250/tests/test_source_history_v14.py" "b/14\354\260\250/tests/test_source_history_v14.py"
+new file mode 100644
+index 0000000..9ba90bf
+--- /dev/null
++++ "b/14\354\260\250/tests/test_source_history_v14.py"
+@@ -0,0 +1,21 @@
++import unittest
++from rentlab.source_history import parse_history, select_snapshot
++
++class HistoryTests(unittest.TestCase):
++    def html(self,date='2024-01-28',name='자료_20231231'):
++        return '<tr><td><a data-public-pk="uddi:abc" data-public-detail-sn="1">'+name+'</a></td><td>'+date+'</td></tr>'
++    def test_dates_and_source_identity(self):
++        row=select_snapshot(parse_history(self.html()),'20231231')
++        self.assertEqual(row['registered_date'],'2024-01-28')
++        self.assertEqual(row['snapshot_date'],'2023-12-31')
++        self.assertFalse(row['historical_availability_proven'])
++    def test_inconsistent_date_rejected(self):
++        with self.assertRaises(ValueError):select_snapshot(parse_history(self.html('2023-01-28')),'20231231')
++    def test_ambiguous_or_missing_rejected(self):
++        for rows in [[],parse_history(self.html()*2)]:
++            with self.assertRaises(ValueError):select_snapshot(rows,'20231231')
++    def test_invalid_dates_and_non_snapshot_names(self):
++        for html in [self.html('2024-99-28'),self.html(name='자료_20230230'),self.html(name='연도별 카페 수')]:
++            with self.assertRaises(ValueError):select_snapshot(parse_history(html),'20231231')
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_source_numeric_limits_v12.py" "b/14\354\260\250/tests/test_source_numeric_limits_v12.py"
+new file mode 100644
+index 0000000..2bab486
+--- /dev/null
++++ "b/14\354\260\250/tests/test_source_numeric_limits_v12.py"
+@@ -0,0 +1,11 @@
++import math,unittest
++from rentlab.national_sources import number
++
++class SourceNumericLimitsV12(unittest.TestCase):
++    def test_source_float_overflow_rejected(self):
++        with self.assertRaises(ValueError):number('9'*400)
++    def test_normal_and_large_finite_source_numbers_preserved(self):
++        self.assertEqual(number('1,234.5'),1234.5)
++        self.assertEqual(number('1,234',integer=True),1234)
++        self.assertTrue(math.isfinite(number('1'+'0'*308)))
++        self.assertEqual(number(''),None)
+diff --git "a/14\354\260\250/tests/test_state_read_retry_v14.py" "b/14\354\260\250/tests/test_state_read_retry_v14.py"
+new file mode 100644
+index 0000000..c1d579b
+--- /dev/null
++++ "b/14\354\260\250/tests/test_state_read_retry_v14.py"
+@@ -0,0 +1,41 @@
++"""State access failures must be bounded, fresh, and fail closed; no training."""
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++from rentlab.frozen_runner import _read_state
++from rentlab.runtime import save_owned_state
++
++class StateReadRetryTests(unittest.TestCase):
++    def test_transient_denial_reads_fresh_stop(self):
++        with patch.object(Path, 'read_text', side_effect=[PermissionError(13,'busy'), '{"run_id":"x","status":"stopped_by_user"}']) as read:
++            state=_read_state('unused')
++        self.assertEqual(state['status'],'stopped_by_user')
++        self.assertEqual(read.call_count,2)
++
++    def test_persistent_denial_is_bounded_and_propagated(self):
++        error=PermissionError(13,'persistent')
++        with patch.object(Path,'read_text',side_effect=error) as read:
++            with self.assertRaises(PermissionError) as got:_read_state('unused')
++        self.assertIs(got.exception,error)
++        self.assertEqual(read.call_count,6)
++
++    def test_invalid_or_missing_state_not_retried(self):
++        for error in (FileNotFoundError('absent'), json.JSONDecodeError('broken','x',0)):
++            with self.subTest(error=type(error).__name__), patch.object(Path,'read_text',side_effect=error) as read:
++                with self.assertRaises(type(error)):_read_state('unused')
++                self.assertEqual(read.call_count,1)
++        with patch.object(Path,'read_text',return_value='[]'):
++            with self.assertRaises(ValueError):_read_state('unused')
++
++    def test_owned_writer_preserves_stop_and_other_owner_after_denial(self):
++        for previous in ({'run_id':'x','status':'stopped_by_user'},{'run_id':'other','status':'running'}):
++            with self.subTest(previous=previous), tempfile.TemporaryDirectory() as folder:
++                p=Path(folder)/'state.json';p.write_text(json.dumps(previous),encoding='utf8')
++                before=p.read_bytes()
++                with patch.object(Path,'read_text',side_effect=[PermissionError(13,'busy'),json.dumps(previous)]):
++                    self.assertFalse(save_owned_state(p,{'run_id':'x','status':'running'}))
++                self.assertEqual(p.read_bytes(),before)
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_store_count_feature_v14.py" "b/14\354\260\250/tests/test_store_count_feature_v14.py"
+new file mode 100644
+index 0000000..f6fa52a
+--- /dev/null
++++ "b/14\354\260\250/tests/test_store_count_feature_v14.py"
+@@ -0,0 +1,40 @@
++import unittest
++import pandas as pd
++from rentlab.feature_store import FEATURES,validate_observations,join_features
++
++
++class StoreCountFeatureTests(unittest.TestCase):
++    def observation(self,value):
++        return pd.DataFrame([dict(entity_key='서울특별시 종로구',feature='regional_store_count',value=value,
++            valid_from='2022-01-01',valid_to='2023-01-01',published_at='2026-12-02T00:00:00+00:00',
++            source_id='SBIZ_CANDIDATE',record_id='row-1')])
++
++    def test_registered_separately_and_nonnegative_integer_domain(self):
++        self.assertEqual(FEATURES.get('local_context'),['regional_store_count'])
++        for value in [0,123]:
++            with self.subTest(value=value):
++                self.assertEqual(validate_observations(self.observation(value)).value.iloc[0],value)
++        for value in [-1,1.5]:
++            with self.subTest(value=value),self.assertRaises(ValueError):
++                validate_observations(self.observation(value))
++
++    def contracts(self):
++        return pd.DataFrame(dict(source_row_id=['a','b','c'],date=['2022-01-02','2022-01-02','2023-01-01'],
++            region=['서울특별시 종로구','서울특별시 중구','서울특별시 종로구']))
++
++    def test_retrospective_preserves_actual_zero_missing_and_row_order(self):
++        contracts=self.contracts();before=contracts.copy(deep=True)
++        joined,audit=join_features(contracts,self.observation(0),'retrospective_snapshot','region')
++        self.assertEqual(joined.source_row_id.tolist(),['a','b','c'])
++        self.assertEqual(joined.regional_store_count.iloc[0],0)
++        self.assertTrue(joined.regional_store_count.iloc[1:].isna().all())
++        self.assertEqual(joined.regional_store_count__missing.tolist(),[0,1,1])
++        self.assertEqual(audit['features']['regional_store_count']['matched_rows'],1)
++        self.assertFalse(audit['historical_availability_proven'])
++        pd.testing.assert_frame_equal(contracts,before)
++
++    def test_strict_asof_never_uses_later_acquisition_proxy(self):
++        joined,audit=join_features(self.contracts(),self.observation(123),'strict_asof','region')
++        self.assertTrue(joined.regional_store_count.isna().all())
++        self.assertEqual(audit['features']['regional_store_count']['matched_rows'],0)
++        self.assertFalse(audit['historical_availability_proven'])
+diff --git "a/14\354\260\250/tests/test_telemetry_read_retry_v14.py" "b/14\354\260\250/tests/test_telemetry_read_retry_v14.py"
+new file mode 100644
+index 0000000..b40466c
+--- /dev/null
++++ "b/14\354\260\250/tests/test_telemetry_read_retry_v14.py"
+@@ -0,0 +1,48 @@
++"""Exercise actual supervisor poll/final telemetry readers without real models."""
++import importlib,json,tempfile,unittest
++from pathlib import Path
++from unittest.mock import patch
++from rentlab.runtime import atomic_json
++from rentlab.frozen_runner import _launch_step
++
++class TelemetryReadRetryTests(unittest.TestCase):
++ def test_poll_transient_denial_recovers_and_persistent_denial_fails_closed(self):
++  fixture=importlib.import_module('test_frozen_runner_v14').SupervisorTests()
++  original=Path.read_text
++  for persistent in (False,True):
++   with self.subTest(persistent=persistent),tempfile.TemporaryDirectory() as folder:
++    p=Path(folder);attempts=[]
++    def child(root,plan,step,output,state,should_stop,poll):
++     path=output/'감독기록'/(step['name']+'_fits.json')
++     atomic_json(path,{'token':state['run_id'],'completed':step['fits']})
++     def read(pathself,*args,**kwargs):
++      if pathself==path:
++       attempts.append(1)
++       if persistent or len(attempts)==1:raise PermissionError(13,'controlled telemetry denial')
++      return original(pathself,*args,**kwargs)
++     with patch.object(Path,'read_text',read):poll(123)
++     return dict(returncode=0,stopped=False,pid=123,completed_fits=step['fits'])
++    code=fixture.exercise(p,child)
++    self.assertEqual(code,2 if persistent else 0)
++    if persistent:self.assertEqual(len(attempts),6)
++
++ def test_final_transient_denial_recovers_and_persistent_denial_propagates(self):
++  original=Path.read_text
++  for persistent in (False,True):
++   with self.subTest(persistent=persistent),tempfile.TemporaryDirectory() as folder:
++    root=Path(folder);(root/'감독기록').mkdir();path=root/'감독기록/primary_general_fits.json';attempts=[]
++    atomic_json(path,{'token':'owned','completed':8,'expected':8,'status':'completed'})
++    state={'run_id':'owned','freeze_manifest':'unused','freeze_sha256':'a'*64}
++    step={'name':'primary_general','fits':8}
++    def read(pathself,*args,**kwargs):
++     if pathself==path:
++      attempts.append(1)
++      if persistent or len(attempts)==1:raise PermissionError(13,'controlled telemetry denial')
++     return original(pathself,*args,**kwargs)
++    with patch('rentlab.frozen_runner.run_owned_child',return_value={'returncode':0,'stopped':False,'pid':123}),patch.object(Path,'read_text',read):
++     if persistent:
++      with self.assertRaises(PermissionError):_launch_step(root,{'research_root':'.'},step,root,state,lambda:False,lambda pid:None)
++     else:self.assertEqual(_launch_step(root,{'research_root':'.'},step,root,state,lambda:False,lambda pid:None)['completed_fits'],8)
++    self.assertEqual(len(attempts),6 if persistent else 2)
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/tests/test_user_memory_override_v14.py" "b/14\354\260\250/tests/test_user_memory_override_v14.py"
+new file mode 100644
+index 0000000..23580f4
+--- /dev/null
++++ "b/14\354\260\250/tests/test_user_memory_override_v14.py"
+@@ -0,0 +1,17 @@
++import unittest
++from rentlab.frozen_execution import check_resources
++
++class UserMemoryOverrideTests(unittest.TestCase):
++    def policy(self,**extra):
++        return dict(cpu_threads=2,project_model_concurrency=1,min_available_memory_bytes=16*1024**3,min_free_disk_bytes=20*1024**3,**extra)
++    def test_explicit_user_memory_waiver_allows_low_memory(self):
++        check_resources(self.policy(memory_start_threshold_waived_by_user=True),available_memory_bytes=1,free_disk_bytes=20*1024**3)
++    def test_default_low_memory_still_refused(self):
++        with self.assertRaises(ValueError):check_resources(self.policy(),available_memory_bytes=1,free_disk_bytes=20*1024**3)
++    def test_waiver_does_not_waive_disk_or_invalid_observation(self):
++        p=self.policy(memory_start_threshold_waived_by_user=True)
++        for memory,disk in [(1,1),(-1,20*1024**3),(True,20*1024**3)]:
++            with self.subTest(memory=memory,disk=disk),self.assertRaises(ValueError):check_resources(p,available_memory_bytes=memory,free_disk_bytes=disk)
++    def test_waiver_requires_real_boolean(self):
++        for value in ['yes',1,None]:
++            with self.subTest(value=value),self.assertRaises(ValueError):check_resources(self.policy(memory_start_threshold_waived_by_user=value),available_memory_bytes=32*1024**3,free_disk_bytes=20*1024**3)
+diff --git "a/14\354\260\250/tests/test_vintage_counts_v14.py" "b/14\354\260\250/tests/test_vintage_counts_v14.py"
+new file mode 100644
+index 0000000..cb51e4e
+--- /dev/null
++++ "b/14\354\260\250/tests/test_vintage_counts_v14.py"
+@@ -0,0 +1,70 @@
++import unittest
++from rentlab.vintage_counts import select_nominal_snapshot, count_candidate
++
++
++class VintageCountTests(unittest.TestCase):
++    def test_strictly_prior_unsorted_and_no_backfill(self):
++        dates=['20241231','20211231','20240331']
++        self.assertEqual(select_nominal_snapshot(dates,'2024-03-31'),'20211231')
++        self.assertEqual(select_nominal_snapshot(dates,'2024-04-01'),'20240331')
++        self.assertIsNone(select_nominal_snapshot(dates,'2021-12-31'))
++        self.assertIsNone(select_nominal_snapshot([],'2024-01-01'))
++
++    def test_invalid_dates_duplicates_and_types(self):
++        for dates,day in [(['20240230'],'2024-03-01'),(['20240101','20240101'],'2025-01-01'),
++                          (['２０２４０１０１'],'2025-01-01'),(['20240101'],'2024-1-02'),
++                          (['20240101'],'2024-01-02T00:00:00'),('20240101','2024-02-01'),
++                          ([20240101],'2024-02-01')]:
++            with self.subTest(dates=dates,day=day),self.assertRaises(ValueError):
++                select_nominal_snapshot(dates,day)
++
++    def reference(self):
++        return {'01110':{'서울특별시 종로구'},'28110':{'인천광역시 중구'},'28140':{'인천광역시 동구'}}
++
++    def rows(self):
++        return [dict(snapshot='20211231',district_code='28110',district_names='인천광역시 중구',store_rows=20),
++                dict(snapshot='20211231',district_code='28140',district_names='인천광역시 동구',store_rows=30)]
++
++    def test_complete_group_sums_and_keeps_reference_separate(self):
++        result=count_candidate(['28110','28140'],self.reference(),self.rows(),snapshot='20211231')
++        self.assertEqual(result['value'],50)
++        self.assertEqual(result['reference_snapshot'],'20241231')
++        self.assertEqual(result['nominal_snapshot'],'20211231')
++        self.assertFalse(result['feature_approved'])
++        self.assertFalse(result['historical_availability_proven'])
++
++    def test_missing_component_and_name_mismatch_never_partial(self):
++        result=count_candidate(['28110','28140'],self.reference(),self.rows()[:1],snapshot='20211231')
++        self.assertEqual(result['status'],'missing_components');self.assertIsNone(result['value'])
++        rows=self.rows();rows[1]['district_names']='인천광역시 다른구'
++        self.assertEqual(count_candidate(['28110','28140'],self.reference(),rows,snapshot='20211231')['status'],'name_mismatch')
++
++    def test_empty_reference_selection_and_unknown_code(self):
++        self.assertIsNone(count_candidate([],self.reference(),self.rows(),snapshot='20211231')['value'])
++        self.assertEqual(count_candidate(['99999'],self.reference(),self.rows(),snapshot='20211231')['status'],'reference_code_missing')
++
++    def test_zero_and_leading_zero_preserved(self):
++        result=count_candidate(['01110'],self.reference(),[dict(snapshot='20211231',district_code='01110',district_names='서울특별시 종로구',store_rows=0)],snapshot='20211231')
++        self.assertEqual(result['value'],0);self.assertEqual(result['source_codes'],['01110'])
++
++    def test_bad_counts_codes_duplicate_rows_and_ambiguous_names(self):
++        for bad in [True,-1,1.5,'20',float('nan')]:
++            rows=self.rows();rows[0]['store_rows']=bad
++            with self.subTest(bad=bad),self.assertRaises(ValueError):
++                count_candidate(['28110'],self.reference(),rows,snapshot='20211231')
++        for rows in [self.rows()+self.rows()[:1], [dict(snapshot='20211231',district_code='2811',district_names='인천광역시 중구',store_rows=20)]]:
++            with self.assertRaises(ValueError):count_candidate(['28110'],self.reference(),rows,snapshot='20211231')
++        with self.assertRaises(ValueError):count_candidate(['28110','28110'],self.reference(),self.rows(),snapshot='20211231')
++        rows=self.rows();rows[0]['district_names']='인천광역시 중구 | 인천광역시 다른구'
++        self.assertEqual(count_candidate(['28110'],self.reference(),rows,snapshot='20211231')['status'],'name_mismatch')
++
++    def test_every_row_must_belong_to_selected_snapshot(self):
++        for label in ['20241231',None,'2021-12-31']:
++            rows=self.rows()
++            if label is None:rows[1].pop('snapshot')
++            else:rows[1]['snapshot']=label
++            with self.subTest(label=label),self.assertRaises(ValueError):
++                count_candidate(['28110','28140'],self.reference(),rows,snapshot='20211231')
++
++
++if __name__=='__main__':unittest.main()
+diff --git "a/14\354\260\250/web/app.js" "b/14\354\260\250/web/app.js"
+new file mode 100644
+index 0000000..63dd6a5
+--- /dev/null
++++ "b/14\354\260\250/web/app.js"
+@@ -0,0 +1,81 @@
++'use strict';
++const $ = (id) => document.getElementById(id);
++const titles = {overview:['연구 현황','자료 확보부터 모델 평가까지, 현재 상태를 확인합니다.'],data:['데이터 점검','원본 검사와 시간 분할에 사용된 표본을 확인합니다.'],evaluation:['AI 평가','검증에서 선택한 모델의 최종 오차와 예측구간을 봅니다.'],artifacts:['표와 그림','실제 생성된 산출물과 아직 측정하지 않은 분석을 구분합니다.'],guide:['실행 안내','원본을 보존하며 새 실행을 준비하는 방법입니다.']};
++const models = {global_median:'전체 중앙값',region_median:'지역 중앙값',ridge:'Ridge 회귀',hist_gradient_boosting:'트리 부스팅'};
++const executionStages={dashboard_review:'대시보드 수정·검증',resource_wait:'자원 기준 충족 대기',freeze_recheck:'수정 후 실행 조건 재검증',preflight:'실행 전 입력·자원 검사',supervisor_validation:'감독 실행기 검증',primary_general:'주분석 · 일반 시간분할',primary_seoul:'주분석 · 서울 홀드아웃',primary_combined:'주가설 통합',exploratory_general:'추가 상권 특징 · 회고 탐색',exploratory_seoul:'추가 상권 특징 · 서울 탐색',saved_output_identity_check:'저장 결과의 동일 계약 대조',review_pending:'학습 산출물 검토 대기'};
++const metricNames = {n:'평가 표본',mae:'MAE · 평균 절대오차',rmse:'RMSE',coverage:'구간 포함률',width:'평균 구간 폭',interval_score:'구간 점수'};
++let summary = null, current = 'overview', lastPayload = '', lastSuccess = null, stale = false;
++let refreshing=false;
++const REFRESH_MS=1000;
++function fraction(done,total){return typeof done==='number'&&typeof total==='number'&&Number.isFinite(done)&&Number.isFinite(total)&&done>=0&&total>0&&done<=total?done/total:null;}
++function progressPercent(ratio){if(ratio===null)return '전체량 미확정';if(ratio===1)return '100.00%';return `${(Math.floor(ratio*10000)/100).toFixed(2)}%`;}
++function paintBar(fill,index){const hue=(218+index*47)%360;fill.style.background=`linear-gradient(90deg,hsl(${hue} 58% 43%),hsl(${(hue+28)%360} 74% 68%))`;}
++function visualBar(label,done,total,index,unit='건'){
++ const ratio=fraction(done,total),row=node('div',undefined,'progress-row'),head=node('div',undefined,'progress-heading'),track=node('div',undefined,'bar-track'),fill=node('div',undefined,'bar-fill');
++ head.append(node('span',label),node('strong',progressPercent(ratio)));track.setAttribute('role','progressbar');track.setAttribute('aria-label',label);track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');
++ if(ratio!==null){track.setAttribute('aria-valuenow',String(ratio*100));fill.style.width=`${ratio*100}%`;}else{track.setAttribute('aria-valuetext','전체량 미확정');fill.style.width='0%';}
++ paintBar(fill,index);track.append(fill);row.append(head,track,node('small',ratio===null?'완료량과 전체량이 확인되면 계산합니다.':`${number(done)} / ${number(total)} ${unit} · 완료량 ÷ 전체량`));return row;
++}
++function renderVisualProgress(){
++ const c=summary.collection,e=summary.execution,p=summary.preparation;
++ $('progress-bars').replaceChildren(visualBar('모델 호출 완료 · 연구 완료율 아님',e?.completed_model_fits,e?.expected_model_fits,8,'회'),visualBar(c?.source_label||'원본 ZIP 확보',c?.processed,c?.total,0,c?.unit||'개'),visualBar(c?.normalization_label||'엄격 원본 CSV 검사',c?.normalized,c?.total,1,c?.unit||'개'),visualBar('회고 상권 후보 연결 · 역사성 승인 아님',p?.matched_rows,p?.eligible_rows,2,'행'));
++ const sources=c?.sources||[];
++ const sourcePayload=JSON.stringify(sources);
++ if($('source-bars').dataset.payload!==sourcePayload){$('source-bars').replaceChildren(...sources.map((source,i)=>visualBar(source.name+' 원본 전송',source.downloaded_bytes,source.total_bytes,16+i,'바이트')));$('source-bars').dataset.payload=sourcePayload;}
++ $('source-summary').textContent=`원본별 전송 내역 · ${sources.length}개 파일`;
++ renderResources();
++ $('progress-note').textContent=(c?.scope_note?c.scope_note+' · ':'')+'모델 바는 완료된 외부 fit 호출 수입니다. 개별 모델 내부의 반복 진행률이나 전체 연구 완료율을 뜻하지 않습니다. 각 바의 분모는 따로 계산하며, 완료 전 비율은 소수 둘째 자리에서 내림 표시합니다.';
++ const splitRows=[];for(const [target,counts]of Object.entries(summary.split_counts||{})){const total=Object.values(counts).reduce((a,b)=>a+b,0);for(const [name,n]of Object.entries(counts))splitRows.push(visualBar(`${target==='jeonse'?'전세':'월세'} · ${({train:'학습',validation:'모델 선택',calibration:'구간 보정',test:'최종 테스트'})[name]||name} 표본 비중`,n,total,splitRows.length+4));}
++ $('split-chart').replaceChildren(...splitRows);if(!splitRows.length)empty($('split-chart'),'평가 결과 연결 후 분할별 표본 비중을 표시합니다.');
++}
++function node(tag, text, cls) {const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
++function number(value, percent=false) {if(typeof value!=='number'||!Number.isFinite(value))return '미산출';return percent ? `${(value*100).toFixed(1)}%` : value.toLocaleString('ko-KR',{maximumFractionDigits:1});}
++function empty(container, text='연결된 평가 결과가 없습니다.') {container.replaceChildren(node('p',text,'empty'));}
++function table(container, headings, rows) {if(!rows.length){empty(container);return;}const t=node('table'),head=node('thead'),tr=node('tr');for(const h of headings)tr.append(node('th',h));head.append(tr);t.append(head);const b=node('tbody');for(const row of rows){const r=node('tr');for(const cell of row){const d=node('td');if(cell instanceof Node)d.append(cell);else d.textContent=String(cell??'—');r.append(d);}b.append(r);}t.append(b);const buttons=Array.from(container.querySelectorAll('button,a,summary')),focusIndex=buttons.indexOf(document.activeElement);container.replaceChildren(t);if(focusIndex>=0)container.querySelectorAll('button,a,summary')[focusIndex]?.focus({preventScroll:true});}
++function hideTip(){$('tooltip').hidden=true;}
++function tip(anchor, heading, value, detail){const el=$('tooltip');el.replaceChildren(node('span',heading),node('strong',value),node('div',detail));el.hidden=false;const r=anchor.getBoundingClientRect(),t=el.getBoundingClientRect();el.style.left=`${Math.max(10,Math.min(innerWidth-t.width-10,r.left))}px`;el.style.top=`${Math.max(10,Math.min(innerHeight-t.height-10,r.bottom+8))}px`;}
++function metricButton(value,key,label=metricNames[key]) {const percent=key==='coverage',formatted=number(value,percent)+(percent||key==='n'||typeof value!=='number'?'':' 원');const b=node('button',formatted,'metric-info');const show=()=>tip(b,label,formatted,`저장 원값: ${value===null?'미산출':String(value)}${percent?' · 표시는 소수 첫째 자리 반올림입니다.':''}`);b.addEventListener('pointerenter',show);b.addEventListener('focus',show);b.addEventListener('click',show);b.addEventListener('pointerleave',hideTip);b.addEventListener('blur',hideTip);return b;}
++function activate(page){current=page;hideTip();for(const [id, copy] of Object.entries(titles)){$(id).hidden=id!==page;const b=document.querySelector(`[data-page="${id}"]`);if(id===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} $('hypotheses').hidden=page!=='overview';$('heading').textContent=titles[page][0];$('subtitle').textContent=titles[page][1];$('section-number').textContent=`연구 / ${String(Object.keys(titles).indexOf(page)+1).padStart(2,'0')}`;}
++function setTheme(theme){document.documentElement.dataset.theme=theme;const text=theme==='dark'?'라이트 모드':'다크 모드';$('theme').textContent=text;$('theme').setAttribute('aria-label',`${text}로 전환`);try{localStorage.setItem('balance-compass-theme',theme);}catch{}}
++function render(){const d=summary,connected=d.mode!=='UNCONNECTED',synthetic=d.mode==='SYNTHETIC';$('mode').textContent=synthetic?'합성 기능 검증':connected?'실제 자료 연결':d.preparation?.status==='validated_snapshot_inputs_not_model_results'?'입력 검사 완료 · 학습 전':'평가 결과 미연결';$('notice').textContent=synthetic?'합성 자료로 처리 기능을 확인한 결과입니다. 전국 실측 연구결과나 실제 예측 성능이 아닙니다.':connected?'실제 입력 자료의 결과를 표시합니다. 전국 수집 범위는 별도 확인이 필요하며, 전국 본실험 완료로 표시하지 않습니다.':'완료된 평가 결과가 연결되지 않았습니다. 아래 수집·실행 기록과 구분해 확인합니다.';const p=d.preparation,valid=p?.status==='validated_snapshot_inputs_not_model_results';$('rows').textContent=valid?number(p.raw_rows):d.rows==null?'—':number(d.rows);$('target-count').textContent=valid?number(p.eligible_rows):'미확정';$('artifact-count').textContent=d.execution?.expected_model_fits?`${number(d.execution.completed_model_fits)} / ${number(d.execution.expected_model_fits)} 회`:'미확정';for(const id of ['step-data','step-model','step-test'])$(id).textContent=connected?(synthetic?'합성 검증':'결과 연결'):'대기';$('updated').textContent=d.completed_at?`평가 완료 ${date(d.completed_at)}`:d.started_at?`평가 시작 ${date(d.started_at)} · 완료 시각 미기록`:d.created_at?`기록 생성 ${date(d.created_at)} · 완료 시각 미기록`:'결과 미연결';renderProgress();renderExecutionBadge();renderVisualProgress();renderHypotheses();
++const splitRows=[];for(const [target,counts] of Object.entries(d.split_counts||{}))for(const [name,count]of Object.entries(counts))splitRows.push([target==='jeonse'?'전세':'월세',({train:'학습',validation:'모델 선택',calibration:'구간 보정',test:'최종 테스트'})[name]||name,number(count)]);table($('splits'),['유형','분할','행 수'],splitRows);
++renderPreparation();renderAudit(d.audit||{});$('limitations').replaceChildren(...(d.limitations||[]).map(x=>node('li',x)));renderEvaluation();renderArtifacts();$('hypotheses').hidden=current!=='overview';}
++function renderEvaluation(){hideTip();const t=summary?.targets?.[$('target').value];if(!t){for(const id of ['model-chart','validation','metrics','groups'])empty($(id));$('selection').textContent='평가 결과를 연결하면 선택 모델과 지표가 표시됩니다.';return;}$('selection').textContent=`선택 모델: ${models[t.selected_model]||t.selected_model} · ${t.interpretation||''}`;const entries=Object.entries(t.validation||{});table($('validation'),['모델','검증 MAE','검증 RMSE'],entries.map(([name,s])=>[models[name]||name,metricButton(s.mae,'mae'),metricButton(s.rmse,'rmse')]));const max=Math.max(1,...entries.map(([,s])=>s.mae));$('model-chart').replaceChildren(...entries.map(([name,s],index)=>{const row=node('div',undefined,'bar-row'),b=node('button',models[name]||name),track=node('div',undefined,'bar-track'),fill=node('div',undefined,'bar-fill');fill.style.width=`${Math.max(0,Math.min(100,s.mae/max*100))}%`;paintBar(fill,index+12);track.append(fill);b.addEventListener('focus',()=>tip(b,'검증 MAE',`${number(s.mae)} 원`,`${models[name]||name} · 저장 원값 ${s.mae}`));b.addEventListener('pointerenter',()=>tip(b,'검증 MAE',`${number(s.mae)} 원`,`${models[name]||name} · 저장 원값 ${s.mae}`));b.addEventListener('click',()=>tip(b,'검증 MAE',`${number(s.mae)} 원`,`저장 원값 ${s.mae}`));b.addEventListener('pointerleave',hideTip);b.addEventListener('blur',hideTip);row.append(b,track,node('span',`${number(s.mae)} 원`));return row;}));table($('metrics'),['지표','실제 저장값'],Object.entries(t.metrics||{}).map(([key,value])=>[metricNames[key]||key,metricButton(value,key,key==='n'?'평가 표본 수':undefined)]));table($('groups'),['지역','표본 수','MAE','구간 포함률'],(t.groups||[]).map(g=>[g.region,number(g.n),metricButton(g.mae,'mae'),metricButton(g.coverage,'coverage')]));}
++function date(value){const d=new Date(value);return Number.isNaN(d.getTime())?'시각 미기록':d.toLocaleString('ko-KR');}
++function renderAudit(audit){const root=$('audit');root.replaceChildren();const names={input_rows:'원본 행',included_rows:'분석 포함',excluded_rows:'분석 제외',retained_rows:'분석 포함',projected_duplicate_rows_retained:'학습 9열이 같은 보존 행',missing_floor_rows:'층수 미관측 행',not_new_contract:'신규계약 아님',cancelled:'해제 계약',invalid_date:'날짜 오류',invalid_area:'면적 오류',invalid_build_year:'건축연도 오류',invalid_floor:'층수 오류',invalid_amount:'금액 오류',outside_protocol:'평가 기간 밖',missing_region:'지역 누락',observed_rows:'관측 행',unobserved_rows:'미관측 행',available_rows:'단지키 확보 행',unavailable_rows:'단지키 미확보 행'};const states={observed:'관측됨',partial:'일부 관측',unavailable:'미관측'};function section(title,headings,rows){if(!rows.length)return;const block=node('div');block.append(node('h3',title));const content=node('div',undefined,'table-wrap');table(content,headings,rows);block.append(content);root.append(block);}const scalar=[];for(const [key,value] of Object.entries(audit)){if(['duplicate_definition','excluded_by_reason','cancellation_observability','cluster_observability','contract_categories_by_year','contract_categories'].includes(key))continue;scalar.push([names[key]||`기타 감사 항목 (${key})`,typeof value==='number'?number(value):displayValue(value)]);}section('표본 검사',['검사 항목','값'],scalar);if(audit.duplicate_definition)root.append(node('p',`중복 집계 정의: ${audit.duplicate_definition}`,'muted'));section('분석 제외 사유',['사유','행 수'],Object.entries(audit.excluded_by_reason||{}).map(([key,value])=>[names[key]||`기타 사유 (${key})`,number(value)]));for(const [key,title] of [['cancellation_observability','해제 정보 관측 범위'],['cluster_observability','단지키 확보 범위']]){const values=audit[key];if(values&&typeof values==='object')section(title,['항목','값'],Object.entries(values).map(([name,value])=>[name==='status'?'관측 상태':names[name]||`기타 항목 (${name})`,name==='status'?(states[value]||String(value)):number(value)]));}section('계약구분별 표본',['계약구분','원본 행 수'],Object.entries(audit.contract_categories||{}).map(([category,n])=>[category,number(n)]));section('연도별 계약구분',['계약 연도','계약구분','원본 행 수','분석 포함 행 수'],(audit.contract_categories_by_year||[]).map(row=>[row.year,row.category,number(row.n),number(row.included_n)]));if(!root.children.length)empty(root,'연결된 입력 검사 기록이 없습니다.');}
++function renderProgress(){const d=summary,c=d.collection,e=d.execution;const statuses={completed_with_quarantine:'원본 확보 완료 · CSV 격리 있음',data_preparation:'자료 확장·특징 검사',preparing:'학습 전 자료 준비',training_outputs_ready_for_review:'학습 산출물 검토 대기',stopped_by_user:'사용자 요청으로 중단',stopped:'중단',running:'실행 중',completed:'완료',failed:'실패',unavailable:'기록 읽기 실패',starting:'시작 준비',collecting:'수집 중',downloading:'다운로드 중',normalizing:'정규화 중',validating:'입력 검증',engine:'일반 시간분할 평가',holdout:'지역 홀드아웃 평가',analysis:'가설 통합 분석'};$('collection-status').textContent=c?`자료 수집: ${statuses[c.stage]||statuses[c.status]||'상태 미확인'} · ${number(c.processed)}/${number(c.total)} ${c.unit||'개월'} · ${number(c.rows)}행${c.updated_at?` · 확인 기록 ${date(c.updated_at)}`:''}`:'수집 기록 미연결';$('execution-status').textContent=e?`학습: ${statuses[e.status]||'상태 미확인'}${e.stage?` · 단계: ${statuses[e.stage]||executionStages[e.stage]||'단계 미확인'}`:''}${e.stopped_at?` · 중단 ${date(e.stopped_at)}`:''}${e.finished_at?` · 종료 ${date(e.finished_at)}`:e.completed_at?` · 완료 ${date(e.completed_at)}`:''}${e.started_at?` · 시작 ${date(e.started_at)}`:''}`:'학습 기록 미연결';const scope=d.mode==='UNCONNECTED'?'완료 결과 미연결':d.holdout_region?`지역 이동 평가 · 홀드아웃: ${d.holdout_region} · 앞의 세 분할에서 제외한 지역의 2025 계약`:'시간 이동 평가 · 2022–2024 학습·선택·보정 → 2025 최종 평가';$('evaluation-scope').textContent=scope;$('evaluation-condition').textContent=scope;if(e?.status==='stopped_by_user'||e?.status==='stopped'){for(const id of ['step-model','step-test'])$(id).textContent=d.mode==='UNCONNECTED'?'중단 · 완료 결과 없음':'저장 결과 연결';}if(d.preparation?.status==='validated_snapshot_inputs_not_model_results')$('step-data').textContent='입력 검사 완료 · 보류 있음';if(c?.stage==='completed')$('step-data').textContent=c.unit?'선택 자료 취득 완료':'수집 완료';}
++
++function renderResources(){
++ const r=summary.resources,box=$('resource-status');
++ if(r?.status!=='observed'){box.textContent='자원 상태 미확정 · 실행 가능 여부를 확인할 수 없습니다.';$('resource-bars').replaceChildren();return;}
++ const gib=n=>(n/1024**3).toFixed(2);
++ const waived=r.memory_start_threshold_waived_by_user===true;
++ const needs=[];if(!waived&&r.available_memory_bytes<r.min_available_memory_bytes)needs.push('가용 메모리 부족');if(r.free_disk_bytes<r.min_free_disk_bytes)needs.push('저장 공간 부족');
++ const running=summary.execution?.status==='running';
++ box.textContent=`${waived?'사용자 요청 · 메모리 대기 해제 · ':''}${running?'실행 중 자원 관측':r.ready?'자원 확인 · 실행은 입력 검증 뒤 진행':'실행 전 자원 기준 미달 · '+needs.join(' · ')} | 메모리 ${gib(r.available_memory_bytes)} / ${waived?'참고':'최소'} ${gib(r.min_available_memory_bytes)} GiB · 여유 공간 ${gib(r.free_disk_bytes)} / 최소 ${gib(r.min_free_disk_bytes)} GiB · 측정 ${date(r.observed_at)}`;
++ $('resource-bars').replaceChildren(visualBar('가용 메모리 · 시작 기준 대비',Math.min(r.available_memory_bytes,r.min_available_memory_bytes),r.min_available_memory_bytes,6,'바이트'),visualBar('여유 공간 · 시작 기준 대비',Math.min(r.free_disk_bytes,r.min_free_disk_bytes),r.min_free_disk_bytes,7,'바이트'));
++ const sizes=[[r.available_memory_bytes,r.min_available_memory_bytes],[r.free_disk_bytes,r.min_free_disk_bytes]];
++ for(const [i,el] of Array.from($('resource-bars').querySelectorAll('small')).entries())el.textContent=number(sizes[i][0])+' / 최소 '+number(sizes[i][1])+' 바이트 · 시작 기준 충족도는 100%까지 표시';
++}
++function renderExecutionBadge(){
++ if(summary.mode!=='UNCONNECTED')return;
++ const e=summary.execution,p=summary.preparation;
++ const labels={running:'학습 실행 중',failed:'실행 실패 · 기록 확인',stopped:'실행 중단',stopped_by_user:'사용자 요청으로 중단',training_outputs_ready_for_review:'학습 산출물 검토 대기',completed:'실행 기록 완료 · 결과 연결 대기'};
++ $('mode').textContent=labels[e?.status]||(e?.status==='preparing'&&e?.completed_model_fits===0&&p?.status==='validated_snapshot_inputs_not_model_results'?'입력 검사 완료 · 학습 전':'평가 결과 미연결');
++ const steps={running:['실행 중','평가·검토 대기'],failed:['실패 · 기록 확인','완료 결과 없음'],stopped:['중단','완료 결과 없음'],stopped_by_user:['사용자 중단','완료 결과 없음'],training_outputs_ready_for_review:['산출물 생성 · 검토 대기','저장 결과 검토 대기'],completed:['실행 기록 완료','결과 연결 대기'],preparing:['대기','대기'],starting:['시작 준비','대기']};
++ const pair=steps[e?.status]||['상태 미확정','결과 미연결'];
++ $('step-model').textContent=pair[0];$('step-test').textContent=pair[1];
++}
++function renderPreparation(){const p=summary.preparation;if(p?.status!=='validated_snapshot_inputs_not_model_results'){empty($('preparation-table'),'검증된 입력 준비 기록이 없습니다.');return;}table($('preparation-table'),['검사 항목','행 수·상태'],[['원본 계약',number(p.raw_rows)],['분석 적격',number(p.eligible_rows)],['조건에 따른 제외',number(p.excluded_rows)],['회고 상권 후보 연결',number(p.matched_rows)],['상권 구성 코드 결측 · 0 대체 없음',number(p.missing_rows)],['군집 미상 · 원행 보존',number(p.unknown_cluster_rows)],['과거 이용 가능성 승인 특징',number(p.strict_asof_approved_features)],['검사 기록 시각',date(p.updated_at)]]);}
++
++function artifactLink(path,label){const a=node('a',label);if(!stale){a.href=`/artifact/${path.split('/').map(encodeURIComponent).join('/')}`;if(path.endsWith('.csv'))a.download='';}else{a.setAttribute('aria-disabled','true');a.title='최신 자료 확인 후 사용할 수 있습니다.';}return a;}
++function plotMeta(a){const rows=Array.isArray(a.panels)?a.panels:Array.isArray(a.panel_metadata)?a.panel_metadata:[];const total=typeof a.displayed_rows==='number'?`그림 ${number(a.displayed_rows)} / 전체 ${number(a.total_rows)}행`:'그림 표시 범위 미기록';return total+(rows.length?' · '+rows.map(p=>`${({jeonse:'전세',monthly:'월세'})[p.target]||p.target||'전체'} ${number(p.displayed_rows)}/${number(p.total_rows)}행`).join(' · '):'')+' · 각 패널에서 결측값을 제외한 순서대로 최대 50행 표시 · 전체 행은 CSV 확인';}
++function renderArtifacts(){const term=$('search').value.trim().toLocaleLowerCase(),state=$('artifact-state').value;const items=(summary?.artifacts||[]).filter(a=>`${a.id} ${a.title}`.toLocaleLowerCase().includes(term)&&(state==='all'||state==='ready'&&a.csv||state==='missing'&&!a.csv));const rows=items.map(a=>{const links=node('div');if(a.csv)links.append(artifactLink(a.csv,'CSV'));if(a.png){const b=node('button','그림 보기');b.disabled=stale;b.addEventListener('click',()=>{$('preview-title').textContent=a.title;$('preview-status').textContent='그림을 불러오는 중입니다.';$('preview-image').hidden=true;$('preview-meta').textContent=plotMeta(a);$('preview-csv').replaceChildren(...(a.csv?[artifactLink(a.csv,'전체 CSV 다운로드')]:[]));$('preview-image').src=artifactLink(a.png,'').href;$('preview-image').alt=a.title;$('preview').showModal();});links.append(b);}return [node('span',a.title),a.csv?`생성됨 · ${plotMeta(a)}`:`미산출${a.reason?` · ${a.reason}`:''}`,links];});table($('artifact-list'),['분석 목적','상태·그림 범위','파일'],rows);if(!rows.length)empty($('artifact-list'),summary?.artifacts?.length?'검색 조건에 맞는 분석이 없습니다.':'연결된 분석 산출물이 없습니다.');}
++const hypothesisTitles=['미래 계약에서 AI의 중앙값 대비 오차 감소','관측 보증금의 월세 예측 정보','명목 90% 포함률의 동등성','지역 동일 가중 포함률 편차','미학습 지역으로 이동할 때의 오차 증가','학습기 가격 구간의 정규화 오차 차이','지역별 보정의 포함률 편차 감소','지역 구성을 맞춘 하반기 포함률 감소'];
++function displayValue(v){if(v===null||v===undefined)return '미산출';if(typeof v==='number')return number(v);if(Array.isArray(v))return v.map(displayValue).join(' ~ ');if(typeof v==='object')return Object.entries(v).map(([k,x])=>`${({jeonse:'전세',monthly:'월세',lower:'하한',upper:'상한'})[k]||k}: ${displayValue(x)}`).join(' · ');return String(v);}
++function renderHypotheses(){const opened=Array.from($('hypothesis-list').querySelectorAll('details')).map(x=>x.open);const records=Array.isArray(summary?.research_hypotheses)?summary.research_hypotheses:[];const statuses={unmeasured:'미산출',measured:'산출됨',partial:'일부 산출'},decisions={support:'지지',not_support:'지지되지 않음',inconclusive:'판정 유보',unmeasured:'미산출'};const rows=hypothesisTitles.map((title,i)=>{const matches=records.filter(x=>x.id===`H${i+1}`),detail=node('details'),label=node('summary','목표별 상세 근거');detail.open=opened[i]||false;detail.append(label);const effects=[],intervals=[],states=[];for(const h of matches){const target=h.target==='jeonse'?'전세':'월세';effects.push(`${target}: ${displayValue(h.effect)}${h.effect===null?'':` ${h.unit||''}`}`);intervals.push(`${target}: ${displayValue(h.ci)}`);states.push(`${target}: ${statuses[h.status]||'미산출'}`);detail.append(node('h3',target),node('p',h.reason||'추가 근거 미기록'),node('p',`판정: ${h.ci?decisions[h.decision]||'판정 유보':'판정 유보 · 불확실성 구간 미산출'}`),node('p',`표본 ${number(h.n)}건 · 군집 ${number(h.clusters)}개`));if(h.formula)detail.append(node('p',h.formula));}if(!matches.length)detail.append(node('p','필요한 입력 또는 비교 결과가 연결되지 않았습니다.'));return [`H${i+1} · ${matches[0]?.title||title}`,states.join(' / ')||'미산출',effects.join(' / ')||'미산출',intervals.join(' / ')||'미산출',detail];});table($('hypothesis-list'),['가설','상태','효과','불확실성 구간','근거'],rows);}
++
++function markFresh(){stale=false;$('freshness').hidden=true;document.querySelector('main').removeAttribute('data-stale');}
++async function refresh(){if(refreshing)return;refreshing=true;const b=$('refresh'),controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);b.disabled=true;try{const response=await fetch('/api/status',{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('저장 결과를 읽을 수 없습니다. 연결 설정과 결과 형식을 확인해 주세요.');const data=await response.json();const {execution,collection,resources,...details}=data;const payload=JSON.stringify(details),wasStale=stale;lastSuccess=new Date();markFresh();$('poll-status').textContent=`1초마다 확인 · 최근 성공 ${lastSuccess.toLocaleTimeString('ko-KR')}`;if(payload!==lastPayload||wasStale){const chartFocus=Array.from($('model-chart').querySelectorAll('button')).indexOf(document.activeElement);summary=data;lastPayload=payload;render();if(chartFocus>=0)$('model-chart').querySelectorAll('button')[chartFocus]?.focus({preventScroll:true});}else{summary=data;renderProgress();renderExecutionBadge();renderVisualProgress();$('artifact-count').textContent=data.execution?.expected_model_fits?`${number(data.execution.completed_model_fits)} / ${number(data.execution.expected_model_fits)} 회`:'미확정';}}catch(error){stale=true;$('poll-status').textContent='연결 실패 · 재시도 중';$('notice').textContent='최신 결과 확인에 실패했습니다.';$('mode').textContent='결과 읽기 실패';$('freshness').hidden=false;$('freshness').textContent=lastSuccess?`아래 값은 이전 자료입니다. 마지막 성공 확인: ${lastSuccess.toLocaleString('ko-KR')} · 산출물은 최신 확인 후 열 수 있습니다.`:'성공적으로 확인한 결과가 없습니다.';document.querySelector('main').setAttribute('data-stale','true');if(summary)renderArtifacts();$('preview').close();}finally{clearTimeout(timeout);refreshing=false;b.disabled=false;}}
++$('preview-image').addEventListener('load',()=>{$('preview-image').hidden=false;$('preview-status').textContent='현재 연결한 실행에서 생성된 그림입니다.';});$('preview-image').addEventListener('error',()=>{$('preview-image').hidden=true;$('preview-status').textContent='그림을 읽을 수 없습니다. 파일 상태를 확인해 주세요.';});
++for(const button of document.querySelectorAll('[data-page]'))button.addEventListener('click',()=>activate(button.dataset.page));$('refresh').addEventListener('click',()=>{hideTip();refresh();});$('target').addEventListener('change',renderEvaluation);$('search').addEventListener('input',renderArtifacts);$('artifact-state').addEventListener('change',renderArtifacts);$('theme').addEventListener('click',()=>{hideTip();setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');});$('close-preview').addEventListener('click',()=>$('preview').close());document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});addEventListener('scroll',hideTip,true);addEventListener('resize',hideTip);let theme='light';try{theme=localStorage.getItem('balance-compass-theme')==='dark'?'dark':'light';}catch{}setTheme(theme);refresh();setInterval(()=>{if(!document.hidden)refresh();},REFRESH_MS);
+diff --git "a/14\354\260\250/web/formulas.css" "b/14\354\260\250/web/formulas.css"
+new file mode 100644
+index 0000000..8f02405
+--- /dev/null
++++ "b/14\354\260\250/web/formulas.css"
+@@ -0,0 +1 @@
++@font-face{font-family:Nanum;src:url('/NanumGothic-Bold.ttf')}*{box-sizing:border-box}body{font-family:Nanum,system-ui,sans-serif;line-height:1.8;margin:0;background:#f6f7fb;color:#20283a}main{max-width:980px;margin:auto;padding:40px 24px}a{color:#345bc7}h1{font-size:30px;line-height:1.4}h2{margin-top:36px;font-size:21px}table{border-collapse:collapse;width:100%;background:white}td,th{padding:13px;text-align:left;border-bottom:1px solid #dce1eb;vertical-align:top}code,.formula{font-family:system-ui,sans-serif;background:#e9edf6;padding:12px;display:block;overflow-wrap:anywhere}.notice{border-left:3px solid #5376db;padding-left:18px}small{color:#536078}@media(max-width:640px){main{padding:24px 15px}td,th{padding:9px;font-size:14px}}
+\ No newline at end of file
+diff --git "a/14\354\260\250/web/formulas.html" "b/14\354\260\250/web/formulas.html"
+new file mode 100644
+index 0000000..5ece6d3
+--- /dev/null
++++ "b/14\354\260\250/web/formulas.html"
+@@ -0,0 +1,21 @@
++<!doctype html>
++<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Balance Compass · 가설과 수식</title>
++<link rel="stylesheet" href="/formulas.css">
++<main><a href="/">← 대시보드</a><h1>학습 결과에 적용할 8개 가설</h1><p class="notice">실제 실험은 사용자 요청으로 중지되어 있습니다. 이 페이지는 미리 고정한 계산 방법입니다. 실측 학습 성능·가설 지지 결과는 아직 없습니다.</p>
++<p>학습 2022–2023 → 검증 2024 상반기 → 보정 2024 하반기 → 테스트 2025. 전세·월세를 별도 평가합니다. H2는 월세에만 적용하여 총 15개 평가입니다. A는 검증 선택 AI, B는 검증 선택 중앙값 기준, S는 전체 후보의 검증 선택 모델입니다.</p>
++<table><thead><tr><th>가설</th><th>자동 계산하는 효과량</th></tr></thead><tbody>
++<tr><td>H1 · 미래 오차 개선</td><td>MAE(B) − MAE(A) &gt; 0</td></tr>
++<tr><td>H2 · 보증금 정보 기여</td><td>MAE(보증금 제외 AI) − MAE(포함 AI) &gt; 0<br><small>월세만. 특징 집합별 검증 선택 비교이며 인과효과가 아닙니다.</small></td></tr>
++<tr><td>H3 · 90% 포함률 동등성</td><td>포함률 − 0.90의 신뢰구간 전체가 (−0.02,+0.02) 안</td></tr>
++<tr><td>H4 · 지역 포함률 편차</td><td>지역 동일 가중 mean |포함률 − 0.90| − 0.02 &gt; 0</td></tr>
++<tr><td>H5 · 미학습 서울 이동</td><td>같은 서울 계약의 MAE(서울 제외 학습) − MAE(일반 학습) &gt; 0</td></tr>
++<tr><td>H6 · 가격대 오차 차이</td><td>[상위 가격대 MAE(S) − 하위 가격대 MAE(S)] / 학습 목표 중앙값 &gt; 0<br><small>학습 20·80 분위 경계로 테스트 실제 가격을 분류하는 사후 진단입니다.</small></td></tr>
++<tr><td>H7 · 지역 보정 개선</td><td>지역 편차(전체 보정) − 지역 편차(지역 보정) &gt; 0</td></tr>
++<tr><td>H8 · 하반기 포함률 감소</td><td>같은 적격 지역의 mean(상반기 포함률 − 하반기 포함률) &gt; 0</td></tr>
++</tbody></table>
++<h2>구간과 점수</h2><p>보정 절대 잔차 m개의 ⌈(m+1)×0.90⌉번째 값을 q로 정하고 예측값 ±q를 사용합니다. 표본이 부족하면 미산출입니다. 시간·지역 이동에서 90%를 보장하지 않습니다.</p>
++<div class="formula">IS = (U−L) + 20(L−y)·1{y&lt;L} + 20(y−U)·1{y&gt;U}</div><p>구간 폭과 미포함 벌점을 함께 계산합니다. MAE·평균 폭·포함률과 함께 보고합니다.</p>
++<h2>불확실성과 미산출</h2><p>단지 군집 20개 이상에서 9,999회 재표집합니다. 지역 지표는 지역 안에서 단지를 재표집합니다. 15개 평가에 Bonferroni 원칙을 적용한 근사 percentile 구간입니다. 정확한 가족 95% 보장은 아닙니다. 지역은 30행·5단지 이상, H6는 양 가격대 각각 20단지 이상이 필요합니다. 부족한 입력은 0으로 만들지 않습니다.</p><p>지역 보정은 해당 지역 보정 자료 100행 이상에서 적용하며 나머지는 전체 반경으로 대체합니다. 적격 평가 지역에 실제 적용이 없으면 H7은 미산출입니다. 합성 검사는 논문 가설의 지지 근거로 쓰지 않습니다.</p>
++<h2>연구용 제안 요약지표</h2><div class="formula">BC_loss = 0.50 MAE/s + 0.25 평균 IS/s + 0.25 지역 편차/0.10</div><p>s는 학습 목표 중앙값입니다. 기존 점수들을 결합한 검증 전 제안이며 proper score·검증된 신규 통계량이라는 주장을 하지 않습니다. 모델 선택·가설 판정에 사용하지 않고 가중치 민감도도 함께 저장합니다.</p>
++<h2>사용한 문헌</h2><ol><li><a href="https://doi.org/10.1080/01621459.2017.1307116">Lei 등(2018)</a> · split conformal 순위와 가정</li><li><a href="https://doi.org/10.1198/016214506000001437">Gneiting·Raftery(2007)</a> · interval score</li><li><a href="https://proceedings.mlr.press/v25/vovk12.html">Vovk(2012)</a> · 그룹 조건부 보정의 개념·조건</li><li><a href="https://doi.org/10.1162/rest.90.3.414">Cameron 등(2008)</a> · 군집 의존성 고려 참고. 구현은 논문의 bootstrap-t와 다릅니다.</li></ol>
++<p>상세 명세·판정 규칙·인용 BibTeX는 프로젝트의 docs/논문_가설과_수식.md, docs/참고문헌.bib에 있습니다. 실제 모델 학습이 완료되면 hypothesis_results.json·CSV를 자동 생성합니다.</p></main></html>
+diff --git "a/14\354\260\250/web/index.html" "b/14\354\260\250/web/index.html"
+new file mode 100644
+index 0000000..0b34e4d
+--- /dev/null
++++ "b/14\354\260\250/web/index.html"
+@@ -0,0 +1,13 @@
++<!doctype html>
++<html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Balance Compass · 임대료 연구</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
++<body><header><div class="brand"><span class="mark" aria-hidden="true">↗</span><div>Balance Compass<small>전국 아파트 임대료 연구 · 새 연구 14차 · 자료 확장 준비</small></div></div><div class="toolbar"><span id="updated">결과 연결 확인 중</span><button id="refresh">새로고침</button><button id="theme" aria-label="다크 모드로 전환">다크 모드</button></div></header>
++<div class="layout"><aside><p class="eyebrow">연구 작업공간</p><nav aria-label="연구 화면"><button data-page="overview" aria-current="page"><span>01</span>연구 현황</button><button data-page="data"><span>02</span>데이터 점검</button><button data-page="evaluation"><span>03</span>AI 평가</button><button data-page="artifacts"><span>04</span>표와 그림</button><button data-page="guide"><span>05</span>실행 안내</button></nav><div class="aside-note">원본은 그대로.<br>결과는 근거와 함께.<p>실측 자료와 합성 검증을 구분해 표시합니다.</p></div></aside>
++<main><div class="page-heading"><div><p class="eyebrow" id="section-number">연구 / 01</p><h1 id="heading">연구 현황</h1><p id="subtitle">자료 확보부터 모델 평가까지, 현재 상태를 확인합니다.</p></div><span class="badge" id="mode">확인 중</span></div>
++<p id="freshness" class="notice" hidden role="status"></p><div id="notice" class="notice" role="status">결과를 읽고 있습니다.</div>
++<section id="overview" class="page"><div class="stats"><div><span>확보한 원본 계약 행</span><strong id="rows">—</strong><small>48개월 입력 검사 기록</small></div><div><span>분석 적격 계약 행</span><strong id="target-count">—</strong><small>시간 분할·계약 조건 적용 후</small></div><div><span>완료된 모델 호출</span><strong id="artifact-count">—</strong><small>전체 연구 완료율과 별도</small></div></div>
++<article class="panel"><div class="panel-heading"><h2>수집·실행 상태</h2><span id="poll-status" role="status">1초마다 확인</span></div><div class="execution-banner"><p id="execution-status">학습 기록 미연결</p><p id="resource-status">자원 확인 중</p><div id="resource-bars" class="progress-bars"></div></div><div id="progress-bars" class="progress-bars"></div><details class="source-details"><summary id="source-summary">원본별 전송 내역</summary><div id="source-bars" class="progress-bars"></div></details><p id="progress-note" class="muted"></p><p id="collection-status">수집 기록 미연결</p><p id="evaluation-scope">완료 결과 미연결</p></article><div class="columns"><article class="panel"><div class="panel-heading"><h2>연구 진행</h2><span>입력 → 처리 → 평가</span></div><ol class="steps"><li><b>01</b><div><h3>원본 자료와 출처 확인</h3><p>파일 해시·취득 시각·범위를 확인하고 원본을 보존합니다.</p></div><span id="step-data">대기</span></li><li><b>02</b><div><h3>시간을 나눈 AI 비교</h3><p>과거 자료로 학습하고 검증 기간에서 모델을 선택합니다.</p></div><span id="step-model">대기</span></li><li><b>03</b><div><h3>예측구간과 지역별 오차</h3><p>보정 기간과 최종 테스트를 나누어 결과를 확인합니다.</p></div><span id="step-test">대기</span></li></ol></article><article class="panel research-question"><p class="eyebrow">이번 연구의 질문</p><h2>예측한 임대료,<br>어디까지 믿을 수 있을까요?</h2><p>평균 오차와 함께 예측구간의 실제 포함률을 봅니다. 지역이 바뀌거나 시간이 흘렀을 때 신뢰성이 유지되는지 확인합니다.</p><div class="rule"></div><span>전국 본실험</span><strong>아직 미완료</strong><p>실제 자료 연결만으로 전국 수집 완료가 입증되지는 않습니다.</p></article></div><article class="panel"><h2>고정 평가 일정</h2><div class="timeline"><div><b>2022–2023</b><span>학습</span></div><div><b>2024 상반기</b><span>모델 선택</span></div><div><b>2024 하반기</b><span>구간 보정</span></div><div><b>2025</b><span>최종 테스트</span></div></div></article></section>
++<section id="data" class="page" hidden><article class="panel"><h2>학습 전 입력 검사</h2><div id="preparation-table" class="table-wrap"></div><p class="muted">자료 결합 검사의 표본 수입니다. 학습 성능이나 역사적 이용 가능성의 승인을 뜻하지 않습니다.</p></article><article class="panel"><h2>분할별 표본 수</h2><div id="split-chart" class="progress-bars"></div><div id="splits" class="table-wrap"></div></article><article class="panel"><h2>입력 검사 기록</h2><div id="audit" class="table-wrap"></div><p class="muted">정확히 같은 공개 행도 서로 다른 실제 계약일 수 있어 자동으로 삭제하지 않습니다.</p></article><article class="panel"><h2>해석할 때 확인할 점</h2><ul id="limitations"></ul></article></section>
++<section id="evaluation" class="page" hidden><p id="evaluation-condition" class="notice"></p><div class="filters"><label>계약 유형<select id="target"><option value="jeonse">전세 · 보증금 예측</option><option value="monthly">월세 · 월임대료 예측</option></select></label></div><article class="panel"><div class="panel-heading"><h2>검증 기간 모델 비교</h2><span>낮은 평균 절대오차가 우선입니다</span></div><div id="model-chart" class="chart" aria-label="모델별 검증 오차"></div><div id="validation" class="table-wrap"></div></article><article class="panel"><h2>최종 테스트</h2><p id="selection" class="muted"></p><div id="metrics" class="table-wrap"></div><p class="muted">90%는 명목수준입니다. 시간·지역 이동에서도 90%를 보장한다는 뜻은 아닙니다.</p></article><article class="panel"><h2>지역별 결과</h2><div id="groups" class="table-wrap"></div></article></section>
++<section id="hypotheses" hidden class="panel"><details><summary>고정 연구 가설 8개 · 목표별 평가 15개</summary><p class="muted">자동 산출된 효과와 불확실성을 확인합니다. 입력이 없으면 미산출입니다. <a href="/formulas.html">가설·수식·출처 읽기</a></p><div id="hypothesis-list" class="table-wrap"></div></details></section><section id="artifacts" class="page" hidden><div class="filters"><label>분석 목적 검색<input type="search" id="search" placeholder="제목이나 분석 번호로 찾기"></label><label>생성 상태<select id="artifact-state"><option value="all">전체</option><option value="ready">파일 있음</option><option value="missing">미산출</option></select></label></div><article class="panel"><h2>분석 산출물</h2><p class="muted">측정되지 않은 항목은 빈 상태로 남깁니다. CSV와 그림은 같은 분석의 두 형식입니다.</p><div id="artifact-list" class="table-wrap"></div></article></section>
++<section id="guide" class="page" hidden><article class="panel"><h2>자료를 연결하는 순서</h2><ol class="guide-list"><li>공식 원본 CSV와 취득 조건을 보존합니다.</li><li>manifest에 경로·SHA-256·출처·취득 시각·스냅숏을 기록합니다.</li><li>입력 검사를 통과한 자료로 연구 CLI를 실행합니다.</li><li>새 결과 폴더를 선택해 이 읽기 전용 화면을 시작합니다.</li></ol><p>화면에서 수집·학습을 실행하지 않습니다. 실행 명령과 입력 양식은 차수 폴더의 사용 안내에 있습니다.</p></article><article class="panel"><h2>지표를 읽는 방법</h2><div class="table-wrap"><table><thead><tr><th>지표</th><th>뜻</th><th>읽는 방법</th></tr></thead><tbody><tr><td>MAE</td><td>평균 절대오차</td><td>예측과 실제 금액 차이의 평균, 원 단위</td></tr><tr><td>RMSE</td><td>제곱평균제곱근오차</td><td>큰 오차에 더 민감한 금액 지표</td></tr><tr><td>포함률</td><td>실제값이 구간 안에 든 비율</td><td>소수 첫째 자리 반올림, 원비율은 설명 카드에서 확인</td></tr><tr><td>구간 폭</td><td>상한과 하한의 평균 차이</td><td>포함률과 함께 비교</td></tr></tbody></table></div></article></section>
++<footer>Balance Compass · 새 연구 14차 · 자료 확장 준비 <span>실제 저장된 결과만 표시합니다.</span></footer></main></div><div id="tooltip" role="tooltip" hidden></div><dialog id="preview" aria-labelledby="preview-title"><div class="dialog-heading"><h2 id="preview-title">그림 보기</h2><button id="close-preview">닫기</button></div><img id="preview-image" alt="선택한 분석 그림"><p id="preview-status" role="status"></p><p id="preview-meta"></p><div id="preview-csv"></div></dialog></body></html>
+diff --git "a/14\354\260\250/web/style.css" "b/14\354\260\250/web/style.css"
+new file mode 100644
+index 0000000..64f7b5e
+--- /dev/null
++++ "b/14\354\260\250/web/style.css"
+@@ -0,0 +1,18 @@
++@font-face{font-family:Nanum;src:url('NanumGothic-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
++:root{font-family:Nanum,'Malgun Gothic',sans-serif;font-weight:700;color:#173047;background:#f2f5fa;--panel:#fff;--text:#173047;--muted:#62758a;--line:#dce5ef;--blue:#4168d6;--purple:#8556bc;--select:#edf1fe;--warn:#916015;--wash:#faf6ec;--border:#c7d4e5;color-scheme:light}
++:root[data-theme=dark]{color-scheme:dark;--panel:#1b2735;--text:#e1eaf4;--muted:#b2c2d3;--line:#3c4e63;--blue:#93b3ff;--purple:#d0a6ff;--select:#293b61;--warn:#efc16e;--wash:#302d28;--border:#4a5e78;background:#111923;color:var(--text)}
++*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #93b3ff;outline-offset:3px}button:disabled{opacity:.55;cursor:default}button,a{transition:background .15s,border-color .15s}header{background:linear-gradient(115deg,#142e46,#174454);color:#fff;padding:23px max(24px,calc((100vw - 1632px)/2));display:flex;justify-content:space-between;gap:24px;align-items:center}html[data-theme=dark] header{background:linear-gradient(115deg,#18283e,#242c49)}.brand{display:flex;align-items:center;gap:13px;font-size:22px;letter-spacing:-.5px}.brand small{display:block;font-size:12px;color:#c0cfdd;margin-top:6px;letter-spacing:0}.mark{border:1px solid #8194ad;border-radius:10px;width:42px;height:42px;display:grid;place-items:center;font-size:26px}.toolbar{display:flex;align-items:center;gap:10px}.toolbar span{font-size:12px;color:#d0dce7;margin-right:8px}button{border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);padding:10px 15px;min-height:44px}header button{background:transparent;color:#fff;border-color:#6f879a}button:hover{border-color:var(--blue);background:var(--select)}header button:hover{background:#ffffff14;border-color:#b3c9ff}.layout{max-width:1680px;margin:0 auto;padding:30px 24px;display:grid;grid-template-columns:218px minmax(0,1fr);gap:26px}aside{align-self:start;position:sticky;top:20px;padding-top:9px}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:1.2px;margin:0 0 14px}aside>.eyebrow{padding-left:14px}nav{display:grid;gap:6px}nav button{border:1px solid transparent;background:transparent;text-align:left;display:flex;gap:14px;align-items:center;min-height:49px;font-size:14px}nav span{font-size:11px;color:var(--muted)}nav button[aria-current=page]{background:var(--select);border-color:var(--line);color:var(--blue)}.aside-note{font-size:14px;line-height:1.9;padding:25px 14px;margin-top:30px;border-top:1px solid var(--line)}.aside-note p{font-size:12px;color:var(--muted);line-height:1.8}main{min-width:0}.page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 24px}.page-heading .eyebrow{margin-bottom:9px;color:var(--blue)}h1{font-size:25px;letter-spacing:-.8px;margin:0 0 9px}p{line-height:1.8}.page-heading p:last-child{font-size:13px;color:var(--muted);margin:0}.badge{border:1px solid var(--line);border-radius:7px;padding:8px 11px;font-size:12px;white-space:nowrap;background:var(--panel)}.notice{border-left:3px solid var(--warn);background:var(--wash);color:var(--warn);padding:15px 18px;border-radius:0 10px 10px 0;font-size:13px;line-height:1.8;margin-bottom:23px}.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:5px 0 27px;margin-bottom:10px}.stats>div{border-right:1px solid var(--line);padding:8px 26px}.stats>div:first-child{padding-left:4px}.stats>div:last-child{border:0}.stats span,.stats small{display:block;color:var(--muted);font-size:12px}.stats strong{font-size:36px;display:block;letter-spacing:-1.5px;margin:9px 0}.stats small{font-size:11px}.columns{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;min-width:0;box-shadow:0 5px 22px #1c3e5608}html[data-theme=dark] .panel{box-shadow:none}h2{font-size:16px;margin:0 0 19px}h3{font-size:14px;margin:0 0 6px}.panel-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.panel-heading span{font-size:11px;color:var(--muted)}.steps{list-style:none;padding:0;margin:0}.steps li{display:flex;align-items:start;gap:13px;padding:20px 0;border-top:1px solid var(--line)}.steps li:first-child{border-top:0;padding-top:10px}.steps li>b{background:var(--select);color:var(--blue);border-radius:50%;min-width:31px;height:31px;display:grid;place-items:center;font-size:11px}.steps p{font-size:12px;margin:0;color:var(--muted)}.steps li>span{font-size:11px;color:var(--muted);white-space:nowrap;margin-left:auto;padding-top:6px}.research-question{padding:26px;background:var(--panel)}.research-question h2{font-size:22px;line-height:1.6;letter-spacing:-.7px}.research-question p{font-size:12px;color:var(--muted)}.research-question>span{display:block;font-size:11px;color:var(--muted)}.research-question strong{display:block;color:var(--purple);font-size:19px;margin:8px 0}.rule{height:1px;background:var(--line);margin:20px 0}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.timeline div{border-top:3px solid var(--blue);padding:13px 8px 3px}.timeline div:nth-child(3){border-color:var(--purple)}.timeline div:nth-child(4){border-color:var(--text)}.timeline b{display:block;font-size:13px}.timeline span{display:block;color:var(--muted);font-size:12px;margin-top:9px}.filters{display:flex;gap:16px;margin-bottom:22px;flex-wrap:wrap}label{display:grid;gap:7px;font-size:12px;min-width:240px}input,select{min-height:44px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);padding:10px 13px}select{padding-right:40px}input:hover,select:hover{border-color:var(--blue)}.table-wrap{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px;text-align:left}th{color:var(--muted);background:var(--select);white-space:nowrap}td,th{padding:14px 12px;border-bottom:1px solid var(--line);line-height:1.7;vertical-align:top}td a{color:var(--blue);text-underline-offset:4px;margin-right:12px}.empty{padding:34px 12px;text-align:center;color:var(--muted);font-size:13px;line-height:1.9}.muted{font-size:12px;color:var(--muted)}li{line-height:1.9}ul{font-size:13px;padding-left:21px}.guide-list{font-size:13px;padding-left:23px}.chart{display:grid;gap:13px;margin:22px 0}.bar-row{display:grid;grid-template-columns:130px 1fr 110px;gap:16px;align-items:center;font-size:12px}.bar-track{height:9px;background:var(--select);border-radius:5px;overflow:hidden}.bar-fill{height:100%;background:var(--blue);border-radius:5px}.bar-row:nth-child(even) .bar-fill{background:var(--purple)}.bar-row button{background:transparent;border-color:transparent;text-align:left;padding:5px;min-height:32px}.metric-info{border:0;border-bottom:1px dashed var(--blue);border-radius:0;padding:0;min-height:24px;color:var(--blue);background:transparent}#tooltip{position:fixed;z-index:20;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:15px;padding:17px;box-shadow:0 12px 50px #0002;font-size:12px;line-height:1.8}#tooltip strong{display:block;font-size:30px;color:var(--blue);margin:7px 0}dialog{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:16px;width:min(1000px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:20px}dialog

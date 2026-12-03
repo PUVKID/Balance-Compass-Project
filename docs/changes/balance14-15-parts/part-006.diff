@@ -1,0 +1,1342 @@
+rn dict(general_rows=len(ordinary),held_rows=len(seoul),
++        unknown_clusters=sum(not value[3].strip() for value in ordinary.values()),
++        held_unknown_clusters=sum(not value[3].strip() for value in seoul.values()),
++        identity_sha256=_digest(ordinary),held_identity_sha256=_digest(seoul),
++        identity_columns=['source_row_id',*IDENTITY],external_test_all_matched=True,
++        scope='saved_test_rows_only_not_training_identity_replay_or_scientific_result_approval')
+diff --git "a/14\354\260\250/rentlab/resume_runner.py" "b/14\354\260\250/rentlab/resume_runner.py"
+new file mode 100644
+index 0000000..6643bbb
+--- /dev/null
++++ "b/14\354\260\250/rentlab/resume_runner.py"
+@@ -0,0 +1,404 @@
++"""Resume only exploratory stages from bound, normally completed primary checkpoints."""
++from __future__ import annotations
++import argparse
++import json
++import os
++from pathlib import Path
++import sys
++import sysconfig
++import uuid
++from importlib import metadata
++from .frozen_execution import load_frozen_plan, check_resources, file_sha256, require
++from .execution_environment import resource_snapshot
++from .runtime import RunLock, atomic_json, now, save_owned_state, read_state_json
++from .owned_child import run_owned_child
++
++STEPS=(
++    {'name':'primary_general','fits':8,'output':'주분석/결과','holdout':None},
++    {'name':'primary_seoul','fits':8,'output':'주분석/홀드아웃결과','holdout':'서울특별시'},
++    {'name':'primary_combined','fits':0,'output':'주분석/가설통합결과','holdout':'서울특별시'},
++    {'name':'exploratory_general','fits':8,'output':'탐색/전국','holdout':None},
++    {'name':'exploratory_seoul','fits':8,'output':'탐색/서울','holdout':'서울특별시'},
++)
++
++def runtime_fingerprint():
++    return dict(python=sys.version,executable_sha256=file_sha256(sys._base_executable),
++        packages={name:metadata.version(name) for name in
++            ('numpy','pandas','scikit-learn','scipy','threadpoolctl','matplotlib','joblib')},
++        scope='versions_and_base_executable_bytes_not_all_installed_package_bytes')
++
++def _check_runtime(plan):
++    actual=runtime_fingerprint()
++    require(plan.get('runtime_fingerprint')==actual,'frozen runtime fingerprint missing/changed')
++    return actual
++
++def _dashboard_path(root):
++    return Path(root)/'공개 검토 기록/새 연구 14차/실행진행.json'
++
++def _read_state(path):
++    state=read_state_json(path)
++    require(isinstance(state,dict),'execution state must be a JSON object')
++    return state
++
++def _save_progress(path,state):
++    if Path(path).exists():_read_state(path)
++    return save_owned_state(path,state)
++
++def _mirror_progress(root,state):
++    keys=('run_id','status','stage','started_at','finished_at','updated_at',
++          'expected_model_fits','completed_model_fits','progress_unit')
++    public={key:state[key] for key in keys if key in state}
++    return _save_progress(_dashboard_path(root),public)
++
++def _check_resources(root,plan):
++    observed=resource_snapshot(root)
++    check_resources(plan['resource_policy'],available_memory_bytes=observed['available_memory_bytes'],
++                    free_disk_bytes=observed['free_disk_bytes'])
++    return observed
++
++def _verify_outputs(root,plan,output):
++    primary_source=root/plan["resume"]["output_root"]
++    from .result_rows import compare_prediction_rows
++    summaries={};paths=[]
++    for step in STEPS:
++        path=(primary_source if step['name'].startswith('primary_') else output)/step['output']/'summary.json';paths.append(path)
++    for target in ('jeonse','monthly'):
++        paths.extend([primary_source/'주분석/결과'/f'{target}_predictions.csv',
++            primary_source/'주분석/홀드아웃결과'/f'{target}_predictions.csv',
++            output/'탐색/전국'/f'{target}_expansion_predictions.csv',
++            output/'탐색/서울'/f'{target}_expansion_predictions.csv'])
++    before={str(path.relative_to(root)):file_sha256(path) for path in paths}
++    _assert_reused_hashes(root,plan,before)
++    for step in STEPS:
++        path=(primary_source if step['name'].startswith('primary_') else output)/step['output']/'summary.json'
++        summaries[step['name']]=json.loads(path.read_text(encoding='utf-8-sig'))
++    contract=(root/plan['references']['contract_manifest']['path']).resolve()
++    sources=summaries['primary_general'].get('provenance',{}).get('sources')
++    require(bool(sources),'source provenance missing')
++    for name,summary in summaries.items():
++        require(summary.get('mode')=='REAL','non-real saved result')
++        provenance=summary.get('provenance',{})
++        require(provenance.get('manifest')==str(contract) and provenance.get('sources')==sources,
++                'saved result input provenance differs')
++        if name.startswith('exploratory'):
++            require(summary.get('evaluation_mode')=='retrospective_snapshot' and
++                    summary.get('inference_role')=='exploratory','exploratory role/mode changed')
++            feature=json.loads((root/plan['references']['feature_manifest']['path']).read_text(encoding='utf-8-sig'))
++            require(summary.get('feature_sha256')==feature['sha256'],'saved feature digest differs')
++            require(summary.get('join_audit',{}).get('features',{}).get('regional_store_count',{}).get('matched_rows')==2827395,
++                    'saved matched count changed')
++            require(summary['join_audit']['features']['regional_store_count'].get('unmatched_rows')==30054,
++                    'saved missing count changed')
++        elif name!='primary_combined':
++            expected=None if name=='primary_general' else '서울특별시'
++            require(summary.get('holdout_region')==expected,'saved primary holdout changed')
++    rows={}
++    for target,count,unknown in (('jeonse',372671,3),('monthly',377571,1)):
++        rows[target]=compare_prediction_rows(primary_source/'주분석/결과'/f'{target}_predictions.csv',
++            primary_source/'주분석/홀드아웃결과'/f'{target}_predictions.csv',
++            output/'탐색/전국'/f'{target}_expansion_predictions.csv',
++            output/'탐색/서울'/f'{target}_expansion_predictions.csv',region='서울특별시')
++        require(rows[target]['general_rows']==count and rows[target]['unknown_clusters']==unknown,
++                'fixed test population/unknown clusters changed')
++    require(before=={str(path.relative_to(root)):file_sha256(path) for path in paths},
++            'saved outputs changed during identity verification')
++    return dict(status='saved_prediction_identity_verified_not_scientific_approval',
++        targets=rows,artifact_sha256=before,duplicate_comparison_note='basic and without_local_context use the same feature set; not independent findings')
++
++def _launch_step(root,plan,step,output,state,should_stop,poll):
++    folder=output/'감독기록';request=folder/(step['name']+'_request.json')
++    spec=dict(root=str(root),freeze=state['freeze_manifest'],freeze_sha256=state['freeze_sha256'],
++        output=str(output),step=step,run_id=state['run_id'],parent_pid=os.getpid())
++    atomic_json(request,spec)
++    paths=[str((root/plan['research_root']).resolve()),sysconfig.get_path('purelib')]
++    payload=(f'import sys;sys.path[:0]={paths!r};'
++        f'from rentlab.resume_runner import traced_child_main;traced_child_main({str(request)!r},{file_sha256(request)!r})')
++    env=os.environ.copy()
++    for key in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS'):env[key]='2'
++    env['PYTHONUTF8']='1'
++    result=run_owned_child([sys._base_executable,'-I','-B','-X','utf8','-c',payload],cwd=root,
++        env=env,log=folder/(step['name']+'.log'),marker=folder/(step['name']+'.start'),
++        should_stop=should_stop,on_poll=poll)
++    telemetry=folder/(step['name']+'_fits.json')
++    result['completed_fits']=0
++    if telemetry.is_file():
++        fit=read_state_json(telemetry)
++        require(fit.get('token')==state['run_id'],'child telemetry ownership differs')
++        result['completed_fits']=fit['completed']
++        if result['returncode']==0:
++            require(fit.get('status')=='completed' and fit.get('expected')==step['fits'] and fit['completed']==step['fits'],
++                    'child completed fit budget differs')
++    elif result['returncode']==0:raise ValueError('successful child telemetry missing')
++    return result
++
++def execute(root,freeze,expected_sha256):
++    root=Path(root).resolve();freeze=Path(freeze).resolve()
++    plan=load_frozen_plan(root,freeze,expected_sha256)
++    reused=_validate_resume(root,plan,verify_payload=False)
++    output=(root/plan['output_root']).resolve()
++    require(not output.exists(),'new output folder required')
++    contract=(root/plan['references']['contract_manifest']['path']).resolve()
++    with RunLock(contract.parent/'.experiment.lock'):
++        load_frozen_plan(root,freeze,expected_sha256)
++        _validate_resume(root,plan,verify_payload=True)
++        observed=_check_resources(root,plan)
++        _check_runtime(plan)
++        output.mkdir(parents=True,exist_ok=False);(output/'감독기록').mkdir()
++        state_path=output/'학습진행.json'
++        state=dict(run_id=uuid.uuid4().hex,pid=os.getpid(),status='running',stage='preflight',
++            started_at=now(),freeze_manifest=str(freeze),freeze_sha256=expected_sha256,
++            expected_model_fits=32,completed_model_fits=16,reused_model_fits=16,new_model_fits=0,expected_new_model_fits=16,progress_unit='completed_outer_model_fit_calls_not_research_completion',
++            research_completed=False,steps=reused,resources=[observed],resume_source=plan["resume"])
++        atomic_json(state_path,state)
++        mirror=_dashboard_path(root)
++        mirror.parent.mkdir(parents=True,exist_ok=True)
++        def stop():
++            if (output/'중지요청.json').exists():return True
++            current=_read_state(state_path)
++            mirrored=_read_state(mirror)
++            return (current.get('run_id')!=state['run_id'] or current.get('status')=='stopped_by_user' or current.get('stage')=='stopped_by_user'
++                or mirrored.get('run_id')!=state['run_id'] or mirrored.get('status')=='stopped_by_user')
++        def save():
++            if not _save_progress(state_path,state):raise KeyboardInterrupt('execution state ownership/stop changed')
++            if not _mirror_progress(root,state):raise KeyboardInterrupt('dashboard execution ownership/stop changed')
++        try:
++            if mirror.exists():
++                previous=mirror.read_bytes()
++                (output/'감독기록/선행대시보드상태.json').write_bytes(previous)
++                prior=json.loads(previous.decode('utf-8-sig'))
++                require(isinstance(prior,dict),'prior dashboard state must be a JSON object')
++                require(prior.get('status') not in ('running','paused','pausing','recovery_required','stop_requested','stopped_by_user','stopped'),'another execution or explicit user control prevents launch')
++            atomic_json(mirror,{key:state[key] for key in ('run_id','status','stage')})
++            save()
++            for step in STEPS[3:]:
++                _validate_resume(root,plan,verify_payload=False)
++                if stop():raise KeyboardInterrupt('explicit execution stop')
++                load_frozen_plan(root,freeze,expected_sha256,require_new_output=False)
++                state['resources'].append(_check_resources(root,plan));state['stage']=step['name'];save()
++                _check_runtime(plan)
++                base=state['completed_model_fits']
++                def poll(pid):
++                    state['child_pid']=pid;state['updated_at']=now()
++                    telemetry=output/'감독기록'/(step['name']+'_fits.json')
++                    if telemetry.is_file():
++                        fit=read_state_json(telemetry)
++                        require(fit.get('token')==state['run_id'],'telemetry owner differs')
++                        require(type(fit.get('completed')) is int and 0<=fit['completed']<=step['fits'],'invalid fit progress')
++                        state['completed_model_fits']=base+fit['completed'];state['new_model_fits']=state['completed_model_fits']-16
++                    save()
++                result=_launch_step(root,plan,step,output,state,stop,poll)
++                state['steps'].append(dict(name=step['name'],**result));state['child_pid']=None
++                if result['stopped'] or stop():raise KeyboardInterrupt('explicit execution stop')
++                require(result['returncode']==0,'child failed: '+str(result['returncode']))
++                require(result['completed_fits']==step['fits'],'fit budget differs')
++                state['completed_model_fits']=base+result['completed_fits'];state['new_model_fits']=state['completed_model_fits']-16;save()
++                load_frozen_plan(root,freeze,expected_sha256,require_new_output=False)
++            state['stage']='saved_output_identity_check';save()
++            _validate_resume(root,plan,verify_payload=False)
++            verification=_verify_outputs(root,plan,output)
++            atomic_json(output/'결과행_검사.json',verification)
++            load_frozen_plan(root,freeze,expected_sha256,require_new_output=False)
++            _check_runtime(plan)
++            if stop():raise KeyboardInterrupt('explicit execution stop')
++            require(state['completed_model_fits']==32,'total fit budget differs')
++            state.update(status='training_outputs_ready_for_review',stage='review_pending')
++        except KeyboardInterrupt as error:
++            state.update(status='stopped_by_user',stage='stopped_by_user',error=str(error))
++        except BaseException as error:
++            state.update(status='failed',stage='failed',error_type=type(error).__name__,error=str(error))
++        finally:
++            state['finished_at']=now()
++            persistence_errors=[]
++            def persist(call):
++                try:return call()
++                except Exception as error:
++                    persistence_errors.append(type(error).__name__+': '+str(error));return False
++            state_saved=persist(lambda:_save_progress(state_path,state))
++            mirror_saved=persist(lambda:_mirror_progress(root,state))
++            if not state_saved or not mirror_saved:
++                terminal='failed' if persistence_errors else 'stopped_by_user'
++                state.update(status=terminal,stage=terminal,
++                             error='final state save refused: external stop or ownership changed')
++                persist(lambda:_save_progress(state_path,state));persist(lambda:_mirror_progress(root,state))
++            if persistence_errors:
++                state.update(status='failed',stage='failed',persistence_errors=persistence_errors)
++            atomic_json(output/'감독종료.json',state)
++        return 0 if state['status']=='training_outputs_ready_for_review' else 130 if state['status']=='stopped_by_user' else 2
++
++def child_main(request,expected_sha256):
++    request=Path(request)
++    require(file_sha256(request)==expected_sha256,'child request changed')
++    spec=json.loads(request.read_text(encoding='utf8'));root=Path(spec['root']);output=Path(spec['output']);step=spec['step']
++    require(spec['parent_pid']==os.getppid(),'child parent ownership differs')
++    require(step in STEPS,'unplanned child step')
++    plan=load_frozen_plan(root,spec['freeze'],spec['freeze_sha256'],require_new_output=False)
++    require(output==(root/plan['output_root']).resolve(),'child output differs')
++    contract=(root/plan['references']['contract_manifest']['path']).resolve()
++    try:
++        with RunLock(contract.parent/'.experiment.lock'):pass
++    except RuntimeError:pass
++    else:raise ValueError('supervisor shared lock missing')
++    def stop():
++        state=_read_state(output/'학습진행.json')
++        mirrored=_read_state(_dashboard_path(root))
++        return ((output/'중지요청.json').exists() or state.get('run_id')!=spec['run_id'] or state.get('status')!='running' or state.get('stage')!=step['name']
++            or mirrored.get('run_id')!=spec['run_id'] or mirrored.get('status')=='stopped_by_user')
++    if stop():raise KeyboardInterrupt('child stop before import')
++    _phase_event(spec,'import_begin')
++    from . import engine, expansion
++    _install_checked_join(spec,expansion)
++    _install_phase_wrappers(spec,engine,expansion)
++    _phase_event(spec,'import_complete')
++    from .experiment_runner import combine_results
++    from .fit_telemetry import track_fits
++    from .execution_environment import checked_threadpools
++    from threadpoolctl import threadpool_limits
++    folder=output/'감독기록'
++    with threadpool_limits(limits=2):
++        pools=checked_threadpools()
++        runtime=_check_runtime(plan)
++        atomic_json(folder/(step['name']+'_runtime.json'),dict(pid=os.getpid(),python=sys.version,
++            executable=sys.executable,runtime_fingerprint=runtime,threadpools=pools,resources=_check_resources(root,plan)))
++        with track_fits(folder/(step['name']+'_fits.json'),token=spec['run_id'],expected=step['fits'],
++                        should_stop=stop,thread_check=checked_threadpools):
++            if step['name'].startswith('primary_') and step['name']!='primary_combined':
++                engine.run(output/step['output'],manifest=contract,holdout_region=step['holdout'])
++            elif step['name']=='primary_combined':
++                primary=output/'주분석'
++                main=json.loads((primary/'결과/summary.json').read_text(encoding='utf8'))
++                held=json.loads((primary/'홀드아웃결과/summary.json').read_text(encoding='utf8'))
++                combine_results(primary,main,held,contract,'서울특별시')
++            else:
++                expansion.evaluate(contract,root/plan['references']['feature_manifest']['path'],
++                    output/step['output'],mode='retrospective_snapshot',holdout=step['holdout'])
++        checked_threadpools()
++        _check_runtime(plan)
++    if stop():raise KeyboardInterrupt('child stop after analysis')
++
++
++def _validate_resume(root,plan,verify_payload=True):
++    import copy
++    binding=plan.get('resume',{});source=(root/binding['output_root']).resolve()
++    require(source==root/'실제 실험/14차/최종실험_3' and source!=root/plan['output_root'],'invalid resume source')
++    for part in [source,*source.parents]:require(not part.is_symlink() and not part.is_junction(),'resume source link refused')
++    old_path=root/binding['freeze']['path']
++    require(file_sha256(old_path)==binding['freeze']['sha256'],'original freeze changed')
++    old=json.loads(old_path.read_text(encoding='utf-8-sig'))
++    for key in ('schema_version','status','training_authorized','mode','approved_features','protocol','research_root','resource_policy','runtime_fingerprint'):
++        require(old[key]==plan[key],'resume scientific/runtime condition changed: '+key)
++    require(all(plan['code_sha256'].get(k)==v for k,v in old['code_sha256'].items()),'previous research code changed')
++    require(set(plan['code_sha256'])-set(old['code_sha256'])=={'rentlab/resume_runner.py','rentlab/indexed_feature_join.py'},'unexpected new research code')
++    require(all(plan['references'].get(k)==v for k,v in old['references'].items()),'previous references changed')
++    require(plan['frozen_dependencies'][:len(old['frozen_dependencies'])]==old['frozen_dependencies'],'previous dependency binding changed')
++    terminal_path=source/'감독종료.json'
++    require(file_sha256(terminal_path)==binding['terminal']['sha256'],'source terminal changed')
++    terminal=read_state_json(terminal_path)
++    require(terminal.get('status')=='failed' and terminal.get('run_id')==binding['run_id'],'source terminal/run changed')
++    require(terminal.get('freeze_sha256')==binding['freeze']['sha256'] and old['output_root']==binding['output_root'],'source freeze/output differs')
++    require(terminal.get('completed_model_fits')==16,'source completed budget differs')
++    require(len(terminal.get('steps',[]))==4 and terminal['steps'][3].get('name')=='exploratory_general' and terminal['steps'][3].get('returncode')==3221225477 and terminal['steps'][3].get('completed_fits')==0 and not terminal['steps'][3].get('stopped'),'source failure is not the reviewed native boundary')
++    guards=binding.get('additional_control_guards',[])
++    require([g.get('path') for g in guards]==['공개 검토 기록/새 연구 14차/대시보드_실험제어_5/제어상태.json','공개 검토 기록/새 연구 14차/대시보드_실험제어_6/제어상태.json'],'latest control guards missing')
++    for guard in guards:
++        journal=read_state_json(root/guard['path'])
++        require(journal.get('run_id')==guard['run_id'] and journal.get('status')=='running' and not journal.get('targets') and not journal.get('intent'),'latest user control blocks recovery')
++    ledger=read_state_json(root/binding['control_ledger'])
++    require(ledger.get('run_id')==binding['run_id'] and ledger.get('status')=='running' and not ledger.get('targets') and not ledger.get('intent'),'explicit pause/stop or unresolved control blocks recovery')
++    index_ref=binding['index'];require(file_sha256(root/index_ref['path'])==index_ref['sha256'],'checkpoint index changed')
++    index=read_state_json(root/index_ref['path']);reused=[]
++    require(len(binding['stages'])==3,'exact three completed stages required')
++    for step,ref in zip(STEPS[:3],binding['stages']):
++        receipt_path=(root/ref['path']).resolve()
++        for part in [receipt_path,*receipt_path.parents]:require(not part.is_symlink() and not part.is_junction(),'receipt link refused')
++        require(receipt_path.is_relative_to(root/'복구 체크포인트/14차/최종실험_3'),'receipt outside fixed store')
++        require(file_sha256(receipt_path)==ref['sha256'],'stage receipt changed')
++        require(any(Path(x['path']).resolve()==receipt_path and x['sha256']==ref['sha256'] for x in index.values()),'receipt not registered')
++        receipt=read_state_json(receipt_path)
++        matches=[x for x in terminal['steps'] if x['name']==step['name']]
++        evidence=receipt.get('completion_evidence')
++        if evidence is None:
++            require(step['name']=='primary_general' and len(matches)==1,'legacy completion proof only allowed for original primary general')
++            require(read_state_json(source/step['output']/'summary.json').get('status')=='completed','legacy primary summary not complete')
++            evidence=matches[0]
++        require(len(matches)==1 and matches[0]==evidence and evidence.get('returncode')==0 and evidence.get('stopped') is False and evidence.get('completed_fits')==step['fits'],'stage completion proof differs')
++        cfg=receipt['contract']['config']
++        require(cfg['run_id']==binding['run_id'] and cfg['stage']==step['name'] and cfg['freeze_sha256']==binding['freeze']['sha256'],'receipt ownership differs')
++        folder=source/step['output']
++        require(receipt.get('status')=='complete' and receipt.get('kind')=='stage' and Path(receipt['source']).resolve()==folder.resolve(),'receipt source differs')
++        names=['summary.json']+([] if step['fits']==0 else [f'{target}_predictions.csv' for target in ('jeonse','monthly')])
++        for name in names:
++            payload=folder/name;entry=receipt['files'][name]
++            for part in [payload,*payload.parents]:require(not part.is_symlink() and not part.is_junction(),'payload link refused')
++            require(payload.is_file() and not payload.is_symlink() and payload.stat().st_size==entry['bytes'],'reused payload unavailable')
++            if verify_payload:require(file_sha256(payload)==entry['sha256'],'reused scientific output changed')
++        reused.append(dict(copy.deepcopy(evidence),reused_checkpoint=True,source_output=str(source)))
++    return reused
++
++def _assert_reused_hashes(root,plan,current):
++    source=root/plan['resume']['output_root']
++    for step,ref in zip(STEPS[:3],plan['resume']['stages']):
++        receipt=read_state_json(root/ref['path'])
++        names=['summary.json']+([] if step['fits']==0 else [f'{target}_predictions.csv' for target in ('jeonse','monthly')])
++        for name in names:
++            key=str((source/step['output']/name).relative_to(root))
++            require(current.get(key)==receipt['files'][name]['sha256'],'reused output differs from sealed receipt at final verification')
++
++def _phase_event(spec,phase,**values):
++    folder=Path(spec['output'])/'감독기록'
++    with (folder/(spec['step']['name']+'_phases.jsonl')).open('a',encoding='utf8') as stream:
++        stream.write(json.dumps(dict(at=now(),pid=os.getpid(),phase=phase,**values),ensure_ascii=False)+'\n');stream.flush()
++
++def _install_checked_join(spec,expansion):
++    from .indexed_feature_join import join_features,verify_selection
++    def checked(contracts,observations,mode='strict_asof',key_column='cluster_id'):
++        result,audit=join_features(contracts,observations,mode,key_column)
++        _phase_event(spec,'scalar_oracle_begin')
++        verified=verify_selection(contracts,observations,result,mode,key_column)
++        require(len(contracts)==2857449 and contracts.cluster_id.isna().sum()==31,'fixed eligible population differs')
++        expected={'matched_rows':2827395,'unmatched_rows':30054}
++        actual=audit.get('features',{}).get('regional_store_count',{})
++        require(set(audit['features'])=={'regional_store_count'} and all(actual.get(k)==v for k,v in expected.items()),'fixed feature population differs')
++        root=Path(spec['root']);plan=read_state_json(spec['freeze']);report=read_state_json(root/plan['references']['join_report']['path'])
++        windows={'train':('2022-01-01','2023-12-31'),'validation':('2024-01-01','2024-06-30'),'calibration':('2024-07-01','2024-12-31'),'test':('2025-01-01','2025-12-31')}
++        matched=result.regional_store_count.notna()
++        entries=report['by_split_target'];expected_keys={(split,target) for split in windows for target in ('jeonse','monthly')}
++        require(len(entries)==8 and {(row['split'],row['target']) for row in entries}==expected_keys,'exact eight split-target checks required')
++        for entry in entries:
++            lo,hi=windows[entry['split']];mask=contracts.date.between(lo,hi)&(contracts.rent.eq(0) if entry['target']=='jeonse' else contracts.rent.gt(0))
++            require(int(mask.sum())==entry['eligible_rows'] and int((mask&matched).sum())==entry['matched_rows'] and int((mask&~matched).sum())==entry['unmatched_rows'] and int((mask&contracts.cluster_id.isna()).sum())==entry['unknown_cluster_rows'],'fixed split/target join population differs')
++        verified.update(known_split_counts_equal=True,unknown_clusters_preserved=31,fit_started=False)
++        atomic_json(Path(spec['output'])/'감독기록'/(spec['step']['name']+'_join_verification.json'),verified)
++        _phase_event(spec,'scalar_oracle_end',fingerprint=verified['selected_value_record_missing_sha256'])
++        return result,audit
++    expansion.join_features=checked
++
++
++def _install_phase_wrappers(spec,engine,expansion):
++    import functools,time
++    def wrap(module,name):
++        original=getattr(module,name)
++        @functools.wraps(original)
++        def traced(*args,**kwargs):
++            _phase_event(spec,name+'_begin');start=time.monotonic()
++            result=original(*args,**kwargs)
++            _phase_event(spec,name+'_end',seconds=time.monotonic()-start)
++            return result
++        setattr(module,name,traced)
++    for module,name in ((engine,'read_manifest'),(engine,'prepare'),(expansion,'validate_feature_manifest'),(expansion,'join_features'),(expansion,'run_comparison')):wrap(module,name)
++
++def traced_child_main(request,expected_sha256):
++    import faulthandler
++    faulthandler.enable(all_threads=True)
++    return child_main(request,expected_sha256)
++
++
++def main(argv=None):
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--root',required=True,type=Path);parser.add_argument('--freeze',required=True,type=Path)
++    parser.add_argument('--sha256',required=True);parser.add_argument('--execute',action='store_true')
++    args=parser.parse_args(argv)
++    if not args.execute:
++        print(json.dumps({'status':'planned','training_started':False,'steps':STEPS},ensure_ascii=False));return 0
++    return execute(args.root,args.freeze,args.sha256)
++
++if __name__=='__main__':raise SystemExit(main())
+diff --git "a/14\354\260\250/rentlab/runtime.py" "b/14\354\260\250/rentlab/runtime.py"
+new file mode 100644
+index 0000000..a1cfcae
+--- /dev/null
++++ "b/14\354\260\250/rentlab/runtime.py"
+@@ -0,0 +1,117 @@
++"""프로세스 수명 잠금과 원자 상태 기록."""
++from __future__ import annotations
++from datetime import datetime, timezone
++import json
++import hashlib
++import os
++from pathlib import Path
++import uuid
++import time
++
++
++def now():
++    return datetime.now(timezone.utc).isoformat()
++
++
++def atomic_json(path, value):
++    path = Path(path)
++    temporary = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
++    try:
++        with temporary.open("x", encoding="utf-8", newline="\n") as stream:
++            json.dump(value, stream, ensure_ascii=False, indent=2, allow_nan=False)
++            stream.write("\n")
++            stream.flush()
++            os.fsync(stream.fileno())
++        # Windows readers can briefly hold a handle without delete sharing.
++        # Retry only this transient class, with a finite bound; retain real failures.
++        for attempt in range(6):
++            try:
++                os.replace(temporary, path)
++                break
++            except PermissionError:
++                if attempt==5:raise
++                time.sleep(.02*(attempt+1))
++    finally:
++        temporary.unlink(missing_ok=True)
++
++
++class RunLock:
++    """OS가 프로세스 종료 시 해제하는 비차단 배타 잠금. 파일은 삭제하지 않는다."""
++    def __init__(self, path):
++        self.path = Path(path)
++        self.stream = None
++
++    def __enter__(self):
++        self.stream = self.path.open("a+b")
++        try:
++            if os.fstat(self.stream.fileno()).st_size == 0:
++                self.stream.write(b"0")
++                self.stream.flush()
++            self.stream.seek(0)
++            if os.name == "nt":
++                import msvcrt
++                msvcrt.locking(self.stream.fileno(), msvcrt.LK_NBLCK, 1)
++            else:
++                import fcntl
++                fcntl.flock(self.stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except OSError as error:
++            self.stream.close()
++            self.stream = None
++            raise RuntimeError(f"다른 실행이 잠금을 보유합니다: {self.path}") from error
++        return self
++
++    def __exit__(self, *args):
++        if self.stream is not None:
++            self.stream.seek(0)
++            if os.name == "nt":
++                import msvcrt
++                msvcrt.locking(self.stream.fileno(), msvcrt.LK_UNLCK, 1)
++            else:
++                import fcntl
++                fcntl.flock(self.stream.fileno(), fcntl.LOCK_UN)
++            self.stream.close()
++            self.stream = None
++
++
++def read_state_json(path):
++    """Read current state; retry transient Windows access denial for at most .3s.
++
++    No cached state, default running status, or JSON/missing-file suppression.
++    Persistent access errors still abort the caller.
++    """
++    path = Path(path)
++    for attempt in range(6):
++        try:
++            raw = path.read_text(encoding="utf-8")
++            break
++        except PermissionError:
++            if attempt == 5:
++                raise
++            time.sleep(.02 * (attempt + 1))
++    return json.loads(raw)
++
++
++def save_owned_state(path, state):
++    """외부 중단 및 다른 실행 소유권을 보존한다. 호출자는 실행 잠금을 보유한다."""
++    path = Path(path)
++    if path.exists():
++        previous = read_state_json(path)
++        if previous.get("status") == "stopped_by_user" or previous.get("stage") == "stopped_by_user":
++            return False
++        if previous.get("run_id") != state.get("run_id"):
++            return False
++    atomic_json(path, state)
++    return True
++
++
++def research_code_snapshot(root):
++    """Local research source/binary bytes, not a full dependency or loaded-code attestation."""
++    root = Path(root)
++    paths = set((root / 'rentlab').rglob('*.py'))
++    paths.update((root / 'rust_money' / 'src').rglob('*.rs'))
++    paths.update(path for path in (root / 'rust_money' / name for name in ('Cargo.toml', 'Cargo.lock')) if path.is_file())
++    paths.update(path for path in (root / 'rust_money/target/release' / name for name in ('bc-money', 'bc-money.exe')) if path.is_file())
++    if not paths:
++        raise ValueError('연구 코드 목록이 비어 있습니다')
++    return {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
++            for path in sorted(paths)}
+diff --git "a/14\354\260\250/rentlab/sbiz_recovery.py" "b/14\354\260\250/rentlab/sbiz_recovery.py"
+new file mode 100644
+index 0000000..afd6e67
+--- /dev/null
++++ "b/14\354\260\250/rentlab/sbiz_recovery.py"
+@@ -0,0 +1,76 @@
++"""상권39열 단일행 중 건물명 내부의 명확한 미이스케이프 따옴표만 복원.
++
++원본 취득/검사기를 완화하지 않는다. 다른 열·경계 모호성·다중행은 거부한다.
++복원 결과도 특징 승인/역사적 진실성 인증이 아니다.
++"""
++import csv,io,codecs
++
++def _read(text):
++    # csv.reader(strict=True) still accepts quote characters inside unquoted fields.
++    if _prefix_end(text+',',39)!=len(text)+1:raise ValueError('정확히39개 명확한 CSV 열 필요')
++    try:rows=list(csv.reader(io.StringIO(text,newline=''),strict=True))
++    except csv.Error as error:raise ValueError('엄격 CSV 문법 오류') from error
++    if len(rows)!=1:raise ValueError('단일 물리행 필요')
++    return rows[0]
++
++def _prefix_end(text,count):
++    pos=0
++    for _ in range(count):
++        if pos>=len(text):raise ValueError('경계 열 누락')
++        if text[pos]=='"':
++            pos+=1
++            while pos<len(text):
++                if text[pos]=='"':
++                    if pos+1<len(text) and text[pos+1]=='"':pos+=2;continue
++                    pos+=1;break
++                pos+=1
++            else:raise ValueError('경계 열 닫는 따옴표 누락')
++        else:
++            while pos<len(text) and text[pos]!=',':
++                if text[pos]=='"':raise ValueError('다른 열의 따옴표 오류')
++                pos+=1
++        if pos>=len(text) or text[pos]!=',':raise ValueError('경계 구분자 오류')
++        pos+=1
++    return pos
++
++def parse_record(line,header):
++    if not isinstance(header,list) or len(header)!=39 or len(set(header))!=39 or header[30]!='건물명' or header[-2:]!=['경도','위도']:raise ValueError('검토한 상권39열 형식만 지원')
++    if not isinstance(line,str):raise ValueError('문자열 행 필요')
++    body=line.removesuffix('\n').removesuffix('\r')
++    if '\r' in body or '\n' in body or '\x00' in body:raise ValueError('다중행/NUL 복원 금지')
++    try:
++        row=_read(body)
++        if len(row)!=39:raise ValueError('CSV 열 수 오류')
++        return row,0
++    except ValueError:pass
++    left=_prefix_end(body,30);right=_prefix_end(body[::-1],8);end=len(body)-right
++    middle=body[left:end]
++    if len(middle)<3 or middle[0]!='"' or middle[-1]!='"':raise ValueError('건물명 외곽 경계 불명확')
++    inner=middle[1:-1];fixed=[];count=0;pos=0
++    while pos<len(inner):
++        char=inner[pos]
++        if char=='"':
++            if pos+1<len(inner) and inner[pos+1]=='"':fixed.append('""');pos+=2;continue
++            if pos==0 or pos+1==len(inner) or not inner[pos-1].isalnum() or not inner[pos+1].isalnum():raise ValueError('건물명 따옴표 경계 모호;복원 거부')
++            fixed.append('""');count+=1
++        else:fixed.append(char)
++        pos+=1
++    if not count:raise ValueError('복원 가능한 내부 따옴표 없음')
++    repaired=body[:left]+'"'+''.join(fixed)+'"'+body[end:]
++    row=_read(repaired)
++    if len(row)!=39:raise ValueError('복원 후 열 수 오류')
++    return row,count
++
++
++def detect_encoding(sample):
++    """Probe strictly, allowing only an incomplete character at the sample boundary.
++
++    The complete stream must still decode strictly; this does not repair bytes.
++    """
++    for encoding in ['utf-8-sig','cp949']:
++        try:
++            codecs.getincrementaldecoder(encoding)(errors='strict').decode(sample,final=False)
++            return encoding
++        except UnicodeError:
++            pass
++    raise UnicodeError('지원 인코딩으로 해독할 수 없는 표본')
+diff --git "a/14\354\260\250/rentlab/source_history.py" "b/14\354\260\250/rentlab/source_history.py"
+new file mode 100644
+index 0000000..e65e012
+--- /dev/null
++++ "b/14\354\260\250/rentlab/source_history.py"
+@@ -0,0 +1,41 @@
++"""공식 과거판 목록의 식별자와 날짜를 보존한다. 등록일을 최초 공표 인증으로 간주하지 않는다."""
++from datetime import date
++from html.parser import HTMLParser
++import re
++
++class _HistoryParser(HTMLParser):
++    def __init__(self):
++        super().__init__();self.rows=[];self.current=None;self.in_link=False;self.in_cell=False
++    def handle_starttag(self,tag,attrs):
++        attrs=dict(attrs)
++        if tag=='tr':self.current=dict(text=[],cells=[])
++        if tag=='a' and self.current is not None and 'data-public-pk' in attrs:
++            self.current.update(detail_pk=attrs['data-public-pk'],history_sn=attrs.get('data-public-detail-sn'));self.in_link=True
++        if tag=='td' and self.current is not None:self.in_cell=True;self.current['cells'].append('')
++    def handle_data(self,data):
++        if self.current is not None:
++            if self.in_link:self.current['text'].append(data)
++            if self.in_cell:self.current['cells'][-1]+=data
++    def handle_endtag(self,tag):
++        if tag=='a':self.in_link=False
++        if tag=='td':self.in_cell=False
++        if tag=='tr' and self.current is not None:
++            if 'detail_pk' in self.current:
++                name=''.join(self.current['text']).strip();cells=self.current['cells']
++                self.rows.append(dict(detail_pk=self.current['detail_pk'],history_sn=self.current['history_sn'],name=name,registered_date=cells[-1].strip() if cells else ''))
++            self.current=None
++
++def parse_history(html):
++    parser=_HistoryParser();parser.feed(html);return parser.rows
++
++def select_snapshot(rows,snapshot):
++    if not isinstance(snapshot,str) or not re.fullmatch(r'\d{8}',snapshot):raise ValueError('과거판 날짜 형식 오류')
++    when=date.fromisoformat(f'{snapshot[:4]}-{snapshot[4:6]}-{snapshot[6:]}')
++    matches=[r for r in rows if re.search(r'_'+re.escape(snapshot)+r'\s*$',r['name'])]
++    if len(matches)!=1:raise ValueError('공식 과거판이 하나로 식별되지 않음')
++    row=matches[0].copy();registered=date.fromisoformat(row['registered_date'])
++    if registered<when:raise ValueError('공식 목록의 등록일이 자료 기준일보다 빠름;날짜 불일치 격리')
++    if not row['detail_pk'].startswith('uddi:') or not str(row['history_sn']).isdecimal():raise ValueError('과거판 식별자 오류')
++    row.update(snapshot_date=when.isoformat(),historical_availability_proven=False,
++               availability_note='현재 공식 목록의 등록일;최초 공표·당시 원문 불변성 추가 확인 필요')
++    return row
+diff --git "a/14\354\260\250/rentlab/spatial_features.py" "b/14\354\260\250/rentlab/spatial_features.py"
+new file mode 100644
+index 0000000..f90806a
+--- /dev/null
++++ "b/14\354\260\250/rentlab/spatial_features.py"
+@@ -0,0 +1,65 @@
++"""신뢰된 물리역 ID의 직선거리 산술만 수행한다.
++
++원문 철도 CSV의 노선별 역번호를 facility_id로 자동 변환하지 않는다.
++이 저수준 함수는 자료를 승인하지 않으며, 실험의 외부 특징 입력은
++feature_store.validate_feature_manifest의 원천 자격 검사를 별도로 통과해야 한다.
++과거 시설 운영/전국 역망 완전성/보행거리를 입증하지 않는다.
++"""
++import numpy as np
++import pandas as pd
++from sklearn.neighbors import BallTree
++
++EARTH_RADIUS_M=6371008.8
++
++
++def station_features(origins, facilities):
++    required={'latitude','longitude'}
++    if not required.union({'cluster_id'}).issubset(origins) or not required.union({'facility_id','line'}).issubset(facilities):
++        raise ValueError('좌표/식별자/노선 칼럼 누락')
++    for frame, column in ((origins,'cluster_id'),(facilities,'facility_id'),(facilities,'line')):
++        if not frame[column].dropna().map(lambda value:isinstance(value,str)).all():
++            raise ValueError(f'{column} 식별자는 문자열이어야 합니다')
++    # 인덱스는 외부 행 표식일 뿐 단지 키가 아니다. 중복 표식을 위치 계산에 쓰지 않는다.
++    original_index=origins.index.copy()
++    origins=origins.reset_index(drop=True)
++    if origins.cluster_id.isna().any() or origins.cluster_id.astype(str).str.strip().eq('').any() or origins.cluster_id.duplicated().any():
++        raise ValueError('단지 좌표 키 중복/누락')
++    fac=facilities.copy()
++    if fac.facility_id.isna().any() or fac.facility_id.astype(str).str.strip().eq('').any():raise ValueError('시설 ID 누락')
++    if fac.line.isna().any() or fac.line.astype(str).str.strip().eq('').any():raise ValueError('노선 미상은 노선 수0으로 처리하지 않음')
++    def coordinates(frame):
++        xy=frame[['latitude','longitude']].apply(pd.to_numeric,errors='coerce')
++        # 연구 대상의 넉넉한 대한민국 범위. 국경 판정·행정 경계 검사가 아니다.
++        valid=xy.latitude.between(32,39.5)&xy.longitude.between(124,132)
++        return xy,valid
++    xy,valid=coordinates(origins);fxy,fvalid=coordinates(fac)
++    if not fvalid.all() or not len(fac):raise ValueError('시설 좌표 오류/빈 목록: 시설을 조용히 제외하지 않음')
++    fac[['latitude','longitude']]=fxy
++    if (fac.groupby('facility_id')[['latitude','longitude']].nunique()>1).any().any():
++        raise ValueError('같은 시설 ID의 좌표 충돌')
++    unique=fac.drop_duplicates('facility_id').reset_index(drop=True)
++    tree=BallTree(np.radians(unique[['latitude','longitude']].to_numpy()),metric='haversine')
++    out=origins[['cluster_id']].copy()
++    for name in ['station_distance_m','stations_500m','stations_1000m','lines_1000m','transfer_distance_m']:out[name]=np.nan
++    out['coordinate_status']=np.where(valid,'available',np.where(xy.isna().any(axis=1),'missing','invalid'))
++    out.attrs.update({'distance':'haversine straight-line metres; not walking distance',
++                      'historical_availability_proven':False,'earth_radius_m':EARTH_RADIUS_M})
++    if not valid.any():
++        out.index=original_index
++        return out
++    points=np.radians(xy.loc[valid].to_numpy());d,_=tree.query(points,k=1)
++    out.loc[valid,'station_distance_m']=d[:,0]*EARTH_RADIUS_M
++    nearby=tree.query_radius(points,r=1000/EARTH_RADIUS_M)
++    for i,ids in zip(out.index[valid],nearby):
++        station_ids=set(unique.iloc[ids].facility_id)
++        lines=fac[fac.facility_id.isin(station_ids)].line.dropna().astype(str)
++        if lines.str.strip().eq('').any():raise ValueError('노선 미상은 노선 수0으로 처리하지 않음')
++        out.loc[i,'stations_1000m']=len(station_ids);out.loc[i,'lines_1000m']=lines.nunique()
++    out.loc[valid,'stations_500m']=tree.query_radius(points,r=500/EARTH_RADIUS_M,count_only=True)
++    line_counts=fac.groupby('facility_id').line.nunique()
++    transfers=unique[unique.facility_id.isin(line_counts[line_counts>=2].index)]
++    if len(transfers):
++        transfer_tree=BallTree(np.radians(transfers[['latitude','longitude']].to_numpy()),metric='haversine')
++        out.loc[valid,'transfer_distance_m']=transfer_tree.query(points,k=1)[0][:,0]*EARTH_RADIUS_M
++    out.index=original_index
++    return out
+diff --git "a/14\354\260\250/rentlab/vintage_counts.py" "b/14\354\260\250/rentlab/vintage_counts.py"
+new file mode 100644
+index 0000000..0f3e3ba
+--- /dev/null
++++ "b/14\354\260\250/rentlab/vintage_counts.py"
+@@ -0,0 +1,68 @@
++"""명목상 이전 판의 가산 건수 후보. 실제 공표·공간 정답·특징 자격은 승인하지 않는다."""
++from datetime import date
++
++
++def _snapshot(value):
++    if not isinstance(value,str) or len(value)!=8 or not value.isascii() or not value.isdecimal():
++        raise ValueError('명목 기준일은 YYYYMMDD 문자열 필요')
++    try:return date.fromisoformat(value[:4]+'-'+value[4:6]+'-'+value[6:])
++    except ValueError as error:raise ValueError('잘못된 명목 기준일') from error
++
++
++def select_nominal_snapshot(snapshots, contract_date):
++    """계약일보다 엄격히 이른 가장 최근 명목판. 공표 이용가능성 검사가 아니다."""
++    if not isinstance(snapshots,list):raise ValueError('명목판 목록 필요')
++    if not isinstance(contract_date,str) or len(contract_date)!=10:
++        raise ValueError('계약일은 YYYY-MM-DD 문자열 필요')
++    try:day=date.fromisoformat(contract_date)
++    except ValueError as error:raise ValueError('잘못된 계약일') from error
++    if day.isoformat()!=contract_date:raise ValueError('계약일 ISO 형식 오류')
++    parsed=[(value,_snapshot(value)) for value in snapshots]
++    if len({value for value,_ in parsed})!=len(parsed):raise ValueError('명목판 중복')
++    eligible=[(day_,value) for value,day_ in parsed if day_<day]
++    return max(eligible)[1] if eligible else None
++
++
++def _code(value):
++    return isinstance(value,str) and len(value)==5 and value.isascii() and value.isdecimal()
++
++
++def _names(value):
++    if not isinstance(value,str) or not value.strip():raise ValueError('원천 명칭 필요')
++    names=value.split(' | ')
++    if any(len(name.split())<2 for name in names):raise ValueError('원천 시도/시군구 명칭 필요')
++    return {''.join(name.split()) for name in names}
++
++
++def count_candidate(source_codes, reference_names, rows, *, snapshot):
++    """20241231공간참조 구성과 선택판의 코드·명칭집합이 모두 맞을 때만 합계 후보."""
++    _snapshot(snapshot)
++    if (not isinstance(source_codes,list) or any(not _code(c) for c in source_codes)
++            or len(set(source_codes))!=len(source_codes)):
++        raise ValueError('선택 코드 형식/중복 오류')
++    if not isinstance(reference_names,dict) or not isinstance(rows,list):
++        raise ValueError('공간참조 명칭과 선택판 목록 필요')
++    by_code={}
++    for row in rows:
++        if not isinstance(row,dict):raise ValueError('선택판 행 형식 오류')
++        if row.get('snapshot')!=snapshot:
++            raise ValueError('선택한 명목판과 원천 행의 판본 누락/불일치')
++        code=row.get('district_code');number=row.get('store_rows')
++        if not _code(code) or code in by_code or type(number) is not int or number<0:
++            raise ValueError('선택판 코드/중복/비음수 정수 건수 오류')
++        by_code[code]=(number,_names(row.get('district_names')))
++    def result(status,value=None):
++        return dict(status=status,value=value,source_codes=sorted(source_codes),
++                    reference_snapshot='20241231',nominal_snapshot=snapshot,
++                    historical_availability_proven=False,feature_approved=False)
++    if not source_codes:return result('unmatched_reference')
++    if any(code not in reference_names for code in source_codes):return result('reference_code_missing')
++    if any(code not in by_code for code in source_codes):return result('missing_components')
++    for code in source_codes:
++        names=reference_names[code]
++        if not isinstance(names,set) or not names or any(not isinstance(x,str) or not x.strip() for x in names):
++            raise ValueError('공간참조 명칭집합 오류')
++        # 공백 표기만 정규화한다. 추가/다른 명칭을 무시하거나 일부 구성만 합산하지 않는다.
++        if by_code[code][1]!={''.join(name.split()) for name in names}:
++            return result('name_mismatch')
++    return result('count_candidate',sum(by_code[code][0] for code in source_codes))
+diff --git "a/14\354\260\250/requirements.txt" "b/14\354\260\250/requirements.txt"
+new file mode 100644
+index 0000000..0d68a33
+--- /dev/null
++++ "b/14\354\260\250/requirements.txt"
+@@ -0,0 +1,4 @@
++numpy==2.2.6
++pandas==2.2.3
++scikit-learn==1.7.2
++matplotlib==3.10.1
+diff --git "a/14\354\260\250/requirements_acquire.txt" "b/14\354\260\250/requirements_acquire.txt"
+new file mode 100644
+index 0000000..f01fdf1
+--- /dev/null
++++ "b/14\354\260\250/requirements_acquire.txt"
+@@ -0,0 +1,3 @@
++-r requirements.txt
++requests==2.32.5
++pyproj==3.7.2
+diff --git "a/14\354\260\250/run_dashboard.py" "b/14\354\260\250/run_dashboard.py"
+new file mode 100644
+index 0000000..05c3c24
+--- /dev/null
++++ "b/14\354\260\250/run_dashboard.py"
+@@ -0,0 +1,371 @@
++"""로컬 연구 결과를 읽기 전용으로 제공한다."""
++import argparse
++import json
++from functools import partial
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++from pathlib import Path
++from urllib.parse import urlparse, unquote
++import mimetypes
++import math
++from rentlab.execution_environment import resource_snapshot
++
++ROOT = Path(__file__).resolve().parent
++
++
++def contained_file(root, relative):
++    """상대 경로만 허용하고 폴더 밖 파일과 연결 파일을 거부한다."""
++    rel = Path(relative)
++    if rel.is_absolute() or ".." in rel.parts or ":" in relative or "\\" in relative:
++        raise ValueError("허용하지 않는 파일 경로입니다")
++    current = root
++    for part in rel.parts:
++        current = current / part
++        if current.is_symlink() or current.is_junction():
++            raise ValueError("파일 연결은 제공하지 않습니다")
++    candidate = current.resolve()
++    if not candidate.is_relative_to(root.resolve()) or not candidate.is_file():
++        raise ValueError("파일을 찾을 수 없습니다")
++    return candidate
++
++
++def require(condition):
++    if not condition:
++        raise ValueError("결과 자료의 형식 또는 필수 항목이 올바르지 않습니다")
++
++
++def numeric(value, nullable=False, integer=False, ratio=False):
++    if value is None and nullable:
++        return
++    require(type(value) in (int, float) and math.isfinite(value) and value >= 0)
++    require(not integer or type(value) is int)
++    require(not ratio or value <= 1)
++
++
++def close_number(left, right):
++    # 집계의 부동소수점 허용오차이며 연구 가설의 동등성 범위와는 별개다.
++    return math.isclose(left, right, rel_tol=1e-9, abs_tol=1e-6)
++
++
++def validate_summary(data):
++    require(isinstance(data, dict) and data.get("mode") in {"REAL", "SYNTHETIC"})
++    require(data.get("status") == "completed")
++    numeric(data.get("rows"), integer=True)
++    require(isinstance(data.get("targets"), dict) and set(data["targets"]) == {"jeonse", "monthly"})
++    require(isinstance(data.get("split_counts"), dict))
++    for name, target in data["targets"].items():
++        require(isinstance(target, dict) and isinstance(target.get("selected_model"), str))
++        validation = target.get("validation")
++        require(isinstance(validation, dict) and target["selected_model"] in validation)
++        for scores in validation.values():
++            require(isinstance(scores, dict))
++            for key in ("mae", "rmse"):
++                numeric(scores.get(key))
++            require(scores["rmse"] >= scores["mae"] or close_number(scores["rmse"], scores["mae"]))
++        scores = target.get("metrics")
++        require(isinstance(scores, dict))
++        for key in ("n", "mae", "rmse", "coverage", "width", "interval_score"):
++            require(key in scores)
++            numeric(scores[key], nullable=key in {"coverage", "width", "interval_score"}, integer=key == "n", ratio=key == "coverage")
++        require(scores["n"] > 0)
++        require(scores["rmse"] >= scores["mae"] or close_number(scores["rmse"], scores["mae"]))
++        require(len({scores[key] is None for key in ("coverage", "width", "interval_score")}) == 1)
++        for splits in (data["split_counts"].get(name), target.get("split_counts")):
++            require(isinstance(splits, dict) and set(splits) == {"train", "validation", "calibration", "test"})
++            for value in splits.values():
++                numeric(value, integer=True)
++        require(data["split_counts"][name] == target["split_counts"])
++        require(scores["n"] == target["split_counts"]["test"])
++        require(isinstance(target.get("groups"), list))
++        regions = set()
++        total_n, total_mae, total_coverage = 0, 0., 0.
++        for group in target["groups"]:
++            require(isinstance(group, dict) and isinstance(group.get("region"), str))
++            region = " ".join(group["region"].split())
++            require(bool(region) and region not in regions)
++            regions.add(region)
++            for key in ("n", "mae", "coverage"):
++                numeric(group.get(key), nullable=key == "coverage", integer=key == "n", ratio=key == "coverage")
++            require(group["n"] > 0)
++            require((group["coverage"] is None) == (scores["coverage"] is None))
++            total_n += group["n"]
++            total_mae += group["n"] * group["mae"]
++            if group["coverage"] is not None:
++                total_coverage += group["n"] * group["coverage"]
++        require(total_n == scores["n"])
++        require(close_number(total_mae / total_n, scores["mae"]))
++        if scores["coverage"] is not None:
++            require(close_number(total_coverage / total_n, scores["coverage"]))
++    require(isinstance(data.get("artifacts"), list))
++    for item in data["artifacts"]:
++        require(isinstance(item, dict))
++        require(all(isinstance(item.get(key), str) for key in ("id", "title")))
++        require(item.get("status") in {"measured", "unmeasured"})
++        for key in ("csv", "png"):
++            value = item.get(key)
++            require(value is None or isinstance(value, str))
++            if value is not None:
++                rel = Path(value)
++                require(bool(value) and not rel.is_absolute() and ".." not in rel.parts and ":" not in value and "\\" not in value and rel.suffix.lower() == "." + key)
++        require(item["status"] != "measured" or bool(item.get("csv")))
++    for item in data["artifacts"]:
++        for key in ("displayed_rows", "total_rows"):
++            if key in item:
++                numeric(item[key], integer=True)
++        if "displayed_rows" in item and "total_rows" in item:
++            require(item["displayed_rows"] <= item["total_rows"])
++        for field in ("panels", "panel_metadata"):
++            if field in item:
++                require(isinstance(item[field], list))
++                for panel in item[field]:
++                    require(isinstance(panel, dict))
++                    for key in ("displayed_rows", "total_rows"):
++                        numeric(panel.get(key), integer=True)
++                    require(panel["displayed_rows"] <= panel["total_rows"])
++    if "research_hypotheses" in data:
++        require(isinstance(data["research_hypotheses"], list))
++        pairs = set()
++        for item in data["research_hypotheses"]:
++            require(isinstance(item, dict) and isinstance(item.get("id"), str) and isinstance(item.get("title"), str))
++            require(item["id"] in {f"H{i}" for i in range(1, 9)})
++            require(item.get("status") in {"measured", "unmeasured", "partial"})
++            require(item.get("target") in {"jeonse", "monthly"})
++            pair = (item["id"], item["target"])
++            require(pair not in pairs and pair != ("H2", "jeonse"))
++            pairs.add(pair)
++            require(item.get("decision") in {"support", "not_support", "inconclusive", "unmeasured"})
++            for field in ("n", "clusters"):
++                numeric(item.get(field), nullable=True, integer=True)
++            if item.get("n") is not None and item.get("clusters") is not None:
++                require(item["clusters"] <= item["n"])
++            if item.get("effect") is not None:
++                require(type(item["effect"]) in (int, float) and math.isfinite(item["effect"]))
++            if item.get("ci") is not None:
++                require(isinstance(item["ci"], list) and len(item["ci"]) == 2)
++                require(all(type(x) in (int, float) and math.isfinite(x) for x in item["ci"]))
++                require(item["ci"][0] <= item["ci"][1])
++            if item["status"] == "unmeasured":
++                require(item.get("effect") is None and item.get("ci") is None and item["decision"] == "unmeasured")
++            else:
++                require(item.get("effect") is not None and item.get("n") is not None and item["n"] > 0)
++                require(item["decision"] != "unmeasured")
++                require(item["target"] in data["targets"])
++                test_n = data["targets"][item["target"]]["metrics"]["n"]
++                require(item["n"] <= test_n)
++                if item["id"] in {"H1", "H2", "H3", "H6"}:
++                    require(item["n"] == test_n)
++            if item["status"] == "measured":
++                require(item.get("ci") is not None and item.get("clusters") is not None and item["clusters"] > 0)
++                from rentlab.research_protocol import confirmatory_settings
++                research=data.get("research",{})
++                require(isinstance(research,dict) and confirmatory_settings(research.get("config")))
++                config=research["config"]
++                require(item["clusters"]>=config["minimum_clusters"])
++                if item["id"]=="H6":
++                    subgroups=item.get("subgroup_clusters")
++                    require(isinstance(subgroups,dict) and set(subgroups)=={"low","high"})
++                    for count in subgroups.values():
++                        numeric(count,integer=True)
++                        require(config["minimum_clusters"]<=count<=item["clusters"])
++                    require(sum(subgroups.values())<=item["n"])
++                for key in ("bootstrap_requested","bootstrap_valid"):
++                    numeric(item.get(key),integer=True)
++                require(item["bootstrap_requested"]==config["bootstrap_replicates"])
++                require(math.ceil(.8*item["bootstrap_requested"])<=item["bootstrap_valid"]<=item["bootstrap_requested"])
++            if item["status"] == "partial":
++                require(item["decision"] == "inconclusive")
++            if item["decision"] in {"support", "not_support"}:
++                require(item["status"] == "measured" and item.get("ci") is not None and data["mode"] == "REAL")
++            if item["status"] == "measured":
++                lo, hi = item["ci"]
++                expected = "inconclusive"
++                if data["mode"] == "REAL":
++                    if item["id"] == "H3":
++                        research = data.get("research", {})
++                        require(isinstance(research, dict) and isinstance(research.get("config", {}), dict))
++                        eps = research.get("config", {}).get("coverage_tolerance", .02)
++                        require(type(eps) in (int, float) and math.isfinite(eps) and 0 < eps < 1)
++                        expected = "support" if lo > -eps and hi < eps else "not_support" if lo > eps or hi < -eps else "inconclusive"
++                    else:
++                        expected = "support" if lo > 0 else "not_support" if hi <= 0 else "inconclusive"
++                require(item["decision"] == expected)
++    require(isinstance(data.get("audit", {}), dict))
++    require(isinstance(data.get("limitations", []), list) and all(isinstance(x, str) for x in data.get("limitations", [])))
++    # 비유한 수치는 추가 분석 필드에서도 허용하지 않는다.
++    json.dumps(data, allow_nan=False)
++
++
++def load_summary(result):
++    if result is None:
++        return {"mode": "UNCONNECTED", "status": "결과 미연결", "rows": None,
++                "targets": {}, "artifacts": [], "limitations": ["완료된 평가 결과가 연결되지 않았습니다. 수집·실행 상태는 별도로 확인합니다."]}
++    path = contained_file(result, "summary.json")
++    data = json.loads(path.read_text(encoding="utf-8"))
++    validate_summary(data)
++    data.pop("provenance", None)
++    return data
++
++
++def read_progress(path, collection=False):
++    if path is None:
++        return None
++    try:
++        data = json.loads(path.read_text(encoding="utf-8"))
++        require(isinstance(data, dict))
++        keys = ("stage", "processed", "total", "normalized", "rows", "current_month", "updated_at", "unit", "source_label", "normalization_label", "scope_note") if collection else ("status", "stage", "started_at", "completed_at", "finished_at", "stopped_at", "updated_at", "expected_model_fits", "completed_model_fits", "progress_unit")
++        result = {key: data[key] for key in keys if key in data}
++        if collection and 'sources' in data:
++            require(isinstance(data['sources'],list) and len(data['sources'])<=100)
++            sources=[]
++            for item in data['sources']:
++                require(isinstance(item,dict) and isinstance(item.get('name'),str) and isinstance(item.get('stage'),str))
++                numeric(item.get('downloaded_bytes'),integer=True)
++                numeric(item.get('total_bytes'),integer=True,nullable=True)
++                require(item.get('total_bytes') is None or item['downloaded_bytes']<=item['total_bytes'])
++                sources.append({key:item.get(key) for key in ('name','stage','downloaded_bytes','total_bytes')})
++            result['sources']=sources
++        numeric_keys={"processed", "total", "normalized", "rows", "expected_model_fits", "completed_model_fits"}
++        if not collection and {'expected_model_fits','completed_model_fits','progress_unit'} & set(result):
++            require({'expected_model_fits','completed_model_fits','progress_unit'}.issubset(result))
++            for key in ('expected_model_fits','completed_model_fits'):
++                require(type(result[key]) is int and 0<=result[key]<=2**53-1)
++            numeric(result['expected_model_fits'],integer=True);numeric(result['completed_model_fits'],integer=True)
++            require(result['expected_model_fits']>0 and result['completed_model_fits']<=result['expected_model_fits'])
++            require(result['progress_unit']=='completed_outer_model_fit_calls_not_research_completion')
++        for key in numeric_keys:
++            if key in result:
++                numeric(result[key], integer=True)
++        for key in set(result) - numeric_keys - {"sources"}:
++            require(result[key] is None or isinstance(result[key], str))
++        return result
++    except (ValueError, OSError, TypeError, OverflowError):
++        return {"status": "unavailable", "message": "진행 기록을 읽을 수 없습니다"}
++
++
++def read_preparation(path):
++    if path is None:return None
++    try:
++        data=json.loads(Path(path).read_text(encoding='utf-8-sig'))
++        require(isinstance(data,dict) and data.get('status')=='validated_snapshot_inputs_not_model_results')
++        counts=('raw_rows','eligible_rows','excluded_rows','matched_rows','missing_rows','unknown_cluster_rows',
++                'strict_asof_approved_features','min_available_memory_bytes','min_free_disk_bytes')
++        for name in counts:require(type(data.get(name)) is int and 0<=data[name]<=2**53-1)
++        require(data['raw_rows']>0 and data['eligible_rows']>0)
++        require(data['eligible_rows']+data['excluded_rows']==data['raw_rows'])
++        require(data['matched_rows']+data['missing_rows']==data['eligible_rows'])
++        require(data['unknown_cluster_rows']<=data['eligible_rows'] and data['strict_asof_approved_features']==0)
++        require(data['min_available_memory_bytes']==16*1024**3 and data['min_free_disk_bytes']==20*1024**3)
++        require(data.get('feature_mode')=='retrospective_snapshot' and isinstance(data.get('updated_at'),str))
++        waived=data.get('memory_start_threshold_waived_by_user',False)
++        require(type(waived) is bool)
++        result={key:data[key] for key in ('status','updated_at','feature_mode',*counts)}
++        result['memory_start_threshold_waived_by_user']=waived
++        return result
++    except (OSError,ValueError,TypeError,OverflowError):
++        return {'status':'unavailable','message':'준비 자료 기록을 확인할 수 없습니다'}
++
++def load_status(result, progress=None, collection_progress=None, preparation=None):
++    data = load_summary(result)
++    data["api_version"] = 1
++    data["execution"] = read_progress(progress)
++    data["collection"] = read_progress(collection_progress, collection=True)
++    prepared=read_preparation(preparation);data['preparation']=prepared;data['resources']=None
++    if prepared and prepared.get('status')=='validated_snapshot_inputs_not_model_results':
++        try:
++            observed=resource_snapshot(ROOT)
++            for key in ('available_memory_bytes','total_memory_bytes','free_disk_bytes'):
++                require(type(observed.get(key)) is int and 0<=observed[key]<=2**53-1)
++            require(observed['available_memory_bytes']<=observed['total_memory_bytes'] and observed['total_memory_bytes']>0)
++            data['resources']={key:observed[key] for key in ('observed_at','available_memory_bytes','total_memory_bytes','free_disk_bytes')}
++            data['resources'].update(status='observed',min_available_memory_bytes=prepared['min_available_memory_bytes'],
++                min_free_disk_bytes=prepared['min_free_disk_bytes'],memory_start_threshold_waived_by_user=prepared['memory_start_threshold_waived_by_user'],
++                ready=(prepared['memory_start_threshold_waived_by_user'] or observed['available_memory_bytes']>=prepared['min_available_memory_bytes']) and observed['free_disk_bytes']>=prepared['min_free_disk_bytes'])
++        except (OSError,ValueError,TypeError,OverflowError,KeyError):
++            data['resources']={'status':'unavailable','ready':None}
++    return data
++
++
++class Handler(BaseHTTPRequestHandler):
++    def __init__(self, *args, result=None, progress=None, collection_progress=None, preparation=None, **kwargs):
++        self.result = result
++        self.progress = progress
++        self.collection_progress = collection_progress
++        self.preparation = preparation
++        super().__init__(*args, **kwargs)
++
++    def send_bytes(self, payload, content_type, status=200):
++        self.send_response(status)
++        self.send_header("Content-Type", content_type)
++        self.send_header("Content-Length", str(len(payload)))
++        self.send_header("Cache-Control", "no-store")
++        self.send_header("X-Content-Type-Options", "nosniff")
++        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
++        self.end_headers()
++        self.wfile.write(payload)
++
++    def do_GET(self):
++        # DNS 재바인딩 등으로 외부 호스트가 루프백 서버를 읽는 것을 차단한다.
++        hosts = self.headers.get_all("Host", [])
++        port = self.server.server_port
++        allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
++        if port == 80:
++            allowed_hosts.update({"127.0.0.1", "localhost"})
++        if len(hosts) != 1 or hosts[0].lower() not in allowed_hosts:
++            self.send_bytes(b"Forbidden host", "text/plain", 403)
++            return
++        # 다른 웹사이트가 로컬 결과를 읽도록 CORS를 허용하지 않는다.
++        if self.headers.get("Sec-Fetch-Site") == "cross-site":
++            self.send_bytes(b"Forbidden", "text/plain", 403)
++            return
++        try:
++            path = unquote(urlparse(self.path).path)
++            if path == "/api/status":
++                payload = json.dumps(load_status(self.result, self.progress, self.collection_progress, self.preparation), ensure_ascii=False, allow_nan=False).encode("utf-8")
++                self.send_bytes(payload, "application/json; charset=utf-8")
++                return
++            if path.startswith("/artifact/"):
++                if self.result is None:
++                    raise ValueError("연결된 결과가 없습니다")
++                relative = path.removeprefix("/artifact/")
++                data = load_summary(self.result)
++                allowed = {str(a[k]) for a in data.get("artifacts", []) for k in ("csv", "png") if a.get(k)}
++                if relative not in allowed or Path(relative).suffix.lower() not in {".csv", ".png"}:
++                    raise ValueError("공개 대상으로 등록되지 않은 결과입니다")
++                source = contained_file(self.result, relative)
++            else:
++                relative = "index.html" if path == "/" else path.lstrip("/")
++                if relative not in {"index.html", "app.js", "style.css", "NanumGothic-Bold.ttf", "OFL.txt", "formulas.html", "formulas.css"}:
++                    raise ValueError("공개 파일이 아닙니다")
++                source = contained_file(ROOT / "web", relative)
++            mime = mimetypes.guess_type(source.name)[0] or "application/octet-stream"
++            self.send_bytes(source.read_bytes(), mime + ("; charset=utf-8" if mime.startswith("text/") else ""))
++        except (ValueError, OSError, KeyError, TypeError) as exc:
++            self.send_bytes(json.dumps({"error": "요청한 자료를 읽을 수 없습니다. 결과 형식과 연결 설정을 확인해 주세요."}, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8", 404)
++
++    def log_message(self, fmt, *args):
++        # 파일 경로나 입력 내용을 운영 로그에 복제하지 않는다.
++        return
++
++
++def main():
++    parser = argparse.ArgumentParser(description="Balance Compass 읽기 전용 화면")
++    parser.add_argument("--result", type=Path, help="summary.json이 있는 결과 폴더")
++    parser.add_argument("--progress", type=Path, help="읽을 학습 진행 JSON 파일")
++    parser.add_argument("--collection-progress", type=Path, help="읽을 수집 진행 JSON 파일")
++    parser.add_argument("--preparation", type=Path, help="검증된 준비 표본 현황 JSON")
++    parser.add_argument("--port", type=int, default=8776)
++    args = parser.parse_args()
++    result = args.result.resolve() if args.result else None
++    if result:
++        load_summary(result)
++    server = ThreadingHTTPServer(("127.0.0.1", args.port), partial(Handler, result=result, progress=args.progress.resolve() if args.progress else None, collection_progress=args.collection_progress.resolve() if args.collection_progress else None,preparation=args.preparation.resolve() if args.preparation else None))
++    print(f"Balance Compass: http://127.0.0.1:{server.server_port} (읽기 전용)", flush=True)
++    try:
++        server.serve_forever()
++    except KeyboardInterrupt:
++        pass
++    finally:
++        server.server_close()
++
++
++if __name__ == "__main__":
++    main()
+diff --git "a/14\354\260\250/rust_money/Cargo.lock" "b/14\354\260\250/rust_money/Cargo.lock"
+new file mode 100644
+index 0000000..c96d28c
+--- /dev/null
++++ "b/14\354\260\250/rust_money/Cargo.lock"
+@@ -0,0 +1,7 @@
++# This file is automatically @generated by Cargo.
++# It is not intended for manual editing.
++version = 4
++
++[[package]]
++name = "bc-money"
++version = "0.1.0"
+diff --git "a/14\354\260\250/rust_money/Cargo.toml" "b/14\354\260\250/rust_money/Cargo.toml"
+new file mode 100644
+index 0000000..815094f
+--- /dev/null
++++ "b/14\354\260\250/rust_money/Cargo.toml"
+@@ -0,0 +1,6 @@
++[package]
++name = "bc-money"
++version = "0.1.0"
++edition = "2021"
++
++[dependencies]
+diff --git "a/14\354\260\250/rust_money/src/main.rs" "b/14\354\260\250/rust_money/src/main.rs"
+new file mode 100644
+index 0000000..62c6eb4
+--- /dev/null
++++ "b/14\354\260\250/rust_money/src/main.rs"
+@@ -0,0 +1,46 @@
++use std::io::{self, Read};
++
++// 공식 자료의 만원 문자열을 부동소수점 없이 정확한 원 정수로 바꾼다.
++fn normalize(raw: &str) -> Result<i64, String> {
++    let raw = raw.trim();
++    let parts: Vec<&str> = raw.split('.').collect();
++    if parts.len() > 2 || parts[0].is_empty() { return Err("금액 형식 오류".into()); }
++    let groups: Vec<&str> = parts[0].split(',').collect();
++    if groups.iter().any(|g| g.is_empty() || !g.bytes().all(|c| c.is_ascii_digit())) {
++        return Err("금액에는 양의 숫자와 올바른 쉼표만 허용됩니다".into());
++    }
++    if groups.len() > 1 && (groups[0].len() > 3 || groups.iter().skip(1).any(|g| g.len() != 3)) {
++        return Err("금액 쉼표 위치 오류".into());
++    }
++    let whole: i64 = groups.concat().parse().map_err(|_| "정수 범위 초과")?;
++    let fraction = if parts.len() == 2 {
++        let f = parts[1];
++        if f.is_empty() || f.len() > 4 || !f.bytes().all(|c| c.is_ascii_digit()) { return Err("만원 소수는 네 자리까지 허용됩니다".into()); }
++        f.parse::<i64>().map_err(|_| "소수 형식 오류")? * 10_i64.pow(4 - f.len() as u32)
++    } else { 0 };
++    whole.checked_mul(10_000).and_then(|w| w.checked_add(fraction)).ok_or_else(|| "원 단위 정수 범위 초과".into())
++}
++
++fn main() {
++    if std::env::args().len() != 1 { eprintln!("사용법: bc-money < 만원금액_줄별입력"); std::process::exit(2); }
++    let mut input = String::new();
++    if io::stdin().read_to_string(&mut input).is_err() { eprintln!("UTF-8 입력을 읽을 수 없습니다"); std::process::exit(2); }
++    let mut values = Vec::new();
++    for (i, line) in input.lines().enumerate() {
++        match normalize(line) {
++            Ok(n) => values.push(n.to_string()),
++            Err(e) => { eprintln!("{}행: {}", i + 1, e); std::process::exit(2); }
++        }
++    }
++    // 전체 입력 검증 후에만 출력해 실패 시 부분 결과의 오용을 막는다.
++    if !values.is_empty() { println!("{}", values.join("\n")); }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::normalize;
++    #[test] fn exact_won() { assert_eq!(normalize("12,345.6789"), Ok(123456789)); assert_eq!(normalize("0"),Ok(0)); }
++    #[test] fn rejects_bad_grouping() { for x in ["1,23", "1,,000", "12,3456", "-1", "NaN", "", "1e4", "1.00001"] { assert!(normalize(x).is_err(), "{x}"); } }
++    #[test] fn overflow() { assert!(normalize("9223372036854775807").is_err()); }
++    #[test] fn leading_zero_and_spaces() { assert_eq!(normalize(" 001.5 "), Ok(15000)); }
++}
+diff --git "a/14\354\260\250/scripts/audit_complex_linkage.py" "b/14\354\260\250/scripts/audit_complex_linkage.py"
+new file mode 100644
+index 0000000..14f0d42
+--- /dev/null
++++ "b/14\354\260\250/scripts/audit_complex_linkage.py"
+@@ -0,0 +1,66 @@
++"""KAPT 현재 단지와 원문 신규 계약의 주소·이름 연결 감사. 학습 없음."""
++import argparse
++import csv
++import json
++import sys
++from collections import Counter, defaultdict
++from pathlib import Path
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
++from rentlab.complex_linkage import build_index,match_complex,derive_features
++from rentlab.runtime import now,atomic_json
++from audit_national_sources import read_source,digest
++
++
++def audit(project,output):
++    project=Path(project).resolve();output=Path(output).resolve()
++    if output.exists():raise ValueError('새 감사 파일 필요')
++    source,receipt=read_source(project/'외부 자료/2차/KAPT_검증취득')
++    index=build_index(source);source_bad=Counter();feature_missing=Counter();feature_valid=0
++    for r in source:
++        try:
++            features=derive_features(r);feature_valid+=1
++            feature_missing.update(k for k,v in features.items() if v is None)
++        except ValueError as error:source_bad[str(error)]+=1
++    folder=project/'실제 실험/확장 입력 1차'
++    manifest=json.loads((folder/'자료_manifest.json').read_text(encoding='utf-8-sig'))
++    by_year=defaultdict(Counter);by_province=defaultdict(Counter);cache={};cluster_codes=defaultdict(set)
++    matched_codes=set();new_rows=0;examples={};files=[]
++    for entry in manifest['files']:
++        path=(folder/entry['path']).resolve(strict=True)
++        if not path.is_relative_to(folder.resolve()) or digest(path)!=entry['sha256']:raise ValueError('입력 해시/경로 불일치')
++        n=0
++        with path.open(encoding='utf-8-sig',newline='') as stream:
++            for row in csv.DictReader(stream):
++                n+=1
++                if row['계약구분'].strip() not in {'신규','신규계약'}:continue
++                new_rows+=1
++                key=tuple(row[k] for k in ['시군구','번지','단지명','도로명'])
++                if key not in cache:cache[key]=match_complex(row,index)
++                match=cache[key];status=match['status'];year=row['계약년월'][:4]
++                by_year[year][status]+=1;by_province[row['시군구'].split()[0]][status]+=1
++                if match['source']:
++                    code=match['source']['단지코드'];matched_codes.add(code)
++                    if row['cluster_id']:cluster_codes[row['cluster_id']].add(code)
++                elif status not in examples:examples[status]=dict(zip(['region','parcel','complex','road'],key))
++        if n!=entry['rows'] or digest(path)!=entry['sha256']:raise ValueError('입력 행 수/처리 중 변경')
++        files.append(dict(path=entry['path'],rows=n,sha256=entry['sha256']))
++        print(path.name,n,flush=True)
++    result=dict(created_at=now(),status='linkage_audit_not_feature_approval',model_training_executed=False,
++                source=receipt,input_files=files,kapt_complexes=len(source),matched_unique_kapt_codes=len(matched_codes),
++                new_raw_contracts=new_rows,unique_contract_address_name_keys=len(cache
