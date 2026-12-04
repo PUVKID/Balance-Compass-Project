@@ -1,5 +1,15 @@
 # LEVEL 1 - Beginner
 
+## Latest research
+
+| Round | Same-level explanation |
+|---|---|
+| 14 | [14차 · LEVEL 1](../round14.md#reading-level-1) |
+| 15 | [15차 · LEVEL 1](../round15.md#reading-level-1) |
+
+
+<details>
+<summary>Historical explanations through round 13</summary>
 
 **Latest: Round13.** [Read the current round at this level](../round13.md#reading-level-1). The Round 4 foundation below is retained for context.
 
@@ -139,3 +149,5 @@ The study asks about prediction errors, interval reliability and changes across 
 [Round13 at this level](../round13.md#reading-level-1) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-1) · [Current source](../../../13차/)
 
 Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
+
+</details>

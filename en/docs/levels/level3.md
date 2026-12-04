@@ -1,5 +1,15 @@
 # LEVEL 3 - Practitioner
 
+## Latest research
+
+| Round | Same-level explanation |
+|---|---|
+| 14 | [14차 · LEVEL 3](../round14.md#reading-level-3) |
+| 15 | [15차 · LEVEL 3](../round15.md#reading-level-3) |
+
+
+<details>
+<summary>Historical explanations through round 13</summary>
 
 **Latest: Round13.** [Read the current round at this level](../round13.md#reading-level-3). The Round 4 foundation below is retained for context.
 
@@ -143,3 +153,5 @@ Build Rust, run the regression suite, then use `research_readiness --audit --out
 [Round13 at this level](../round13.md#reading-level-3) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-3) · [Current source](../../../13차/)
 
 Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
+
+</details>

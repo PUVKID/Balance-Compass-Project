@@ -6,6 +6,13 @@
       "payload_commit": "b685dce53778ea0ed92166620f38ebec287206a3",
       "files": 12,
       "source_parent": "67a39737687d7f31e3531e27e61d9f9f6ec22b6b"
+    },
+    "balance14-15-research": {
+      "published_at": "2026-12-04T00:08:45.842217+00:00",
+      "allocated_date": "2026-12-04",
+      "payload_commit": "dc5575397037fb261d96ad99e5901955e72f9457",
+      "files": 190,
+      "source_parent": "608f5f159167156eb23ee01c29d5dafe79f5240a"
     }
   }
 }

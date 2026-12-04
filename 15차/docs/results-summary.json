@@ -1,0 +1,289 @@
+{
+  "scope": "Fixed current-vintage 49-industry research portfolios; not tradable ETF execution or PIT certification.",
+  "completed_fits": 188,
+  "new_fits": 188,
+  "reused_fits": 0,
+  "producer_raw_exit": null,
+  "producer_completion_observed": true,
+  "audit_exit": 0,
+  "audit_comparisons": 260,
+  "audit_npz_single_reads": 191,
+  "primary_family": "ridge",
+  "models": {
+    "hgb": {
+      "candidate": "hgb_07",
+      "inference": {
+        "status": "secondary_model_no_confirmatory_claim"
+      },
+      "prediction_metrics": {
+        "coverage": 0.8993125101499485,
+        "interval_score": 0.07662427943406966,
+        "mae": 0.012454512433807968,
+        "rmse": 0.01867556111014329,
+        "width": 0.05677120711957057
+      },
+      "strategies": {
+        "0.0": {
+          "ai": {
+            "fee_total": 0.0,
+            "mean_net_return": 0.0006769928172411532,
+            "terminal_wealth": 2.3778783980874287
+          },
+          "equal": {
+            "fee_total": 0.0,
+            "mean_net_return": 0.0005945550786949757,
+            "terminal_wealth": 2.1327316726838927
+          },
+          "penalized": {
+            "fee_total": 0.0,
+            "mean_net_return": 0.000473857782518056,
+            "terminal_wealth": 1.8091839657873554
+          },
+          "risk_only": {
+            "fee_total": 0.0,
+            "mean_net_return": 0.000500627460913004,
+            "terminal_wealth": 1.8977944182738697
+          }
+        },
+        "0.0001": {
+          "ai": {
+            "fee_total": 0.008594873456533602,
+            "mean_net_return": 0.0006728700852355062,
+            "terminal_wealth": 2.3631482779425523
+          },
+          "equal": {
+            "fee_total": 0.0011466552659998035,
+            "mean_net_return": 0.0005940427777179211,
+            "terminal_wealth": 2.1310827090089894
+          },
+          "penalized": {
+            "fee_total": 0.007864782438052834,
+            "mean_net_return": 0.00046955392316339365,
+            "terminal_wealth": 1.797480889522544
+          },
+          "risk_only": {
+            "fee_total": 0.004456736725026743,
+            "mean_net_return": 0.0004985049497210918,
+            "terminal_wealth": 1.8917219206331273
+          }
+        },
+        "0.0005": {
+          "ai": {
+            "fee_total": 0.04235033336694697,
+            "mean_net_return": 0.0006563815791217248,
+            "terminal_wealth": 2.3051348280812274
+          },
+          "equal": {
+            "fee_total": 0.005723131278204869,
+            "mean_net_return": 0.0005919937277076585,
+            "terminal_wealth": 2.1244996331443056
+          },
+          "penalized": {
+            "fee_total": 0.038745191461801574,
+            "mean_net_return": 0.0004523406633679038,
+            "terminal_wealth": 1.7514208917449932
+          },
+          "risk_only": {
+            "fee_total": 0.022124020919190482,
+            "mean_net_return": 0.0004900153147351031,
+            "terminal_wealth": 1.8676257215672323
+          }
+        },
+        "0.001": {
+          "ai": {
+            "fee_total": 0.08317164674589875,
+            "mean_net_return": 0.0006357763892653014,
+            "terminal_wealth": 2.234617051192389
+          },
+          "equal": {
+            "fee_total": 0.01142096430714603,
+            "mean_net_return": 0.0005894327606885599,
+            "terminal_wealth": 2.1162994640683253
+          },
+          "penalized": {
+            "fee_total": 0.07607325754662259,
+            "mean_net_return": 0.00043082898484900575,
+            "terminal_wealth": 1.6955024201213102
+          },
+          "risk_only": {
+            "fee_total": 0.043852910398627556,
+            "mean_net_return": 0.0004794041910229163,
+            "terminal_wealth": 1.837936864977399
+          }
+        },
+        "0.0025": {
+          "ai": {
+            "fee_total": 0.19695950702693707,
+            "mean_net_return": 0.0005739969977715873,
+            "terminal_wealth": 2.035747417763261
+          },
+          "equal": {
+            "fee_total": 0.028363751845313437,
+            "mean_net_return": 0.0005817521461153292,
+            "terminal_wealth": 2.091888895197519
+          },
+          "penalized": {
+            "fee_total": 0.1800298679496366,
+            "mean_net_return": 0.0003663265151646188,
+            "terminal_wealth": 1.5382346755142955
+          },
+          "risk_only": {
+            "fee_total": 0.10673463937036216,
+            "mean_net_return": 0.0004475768856902476,
+            "terminal_wealth": 1.7516734053607794
+          }
+        }
+      }
+    },
+    "ridge": {
+      "candidate": "ridge_100",
+      "inference": {
+        "block": 20,
+        "conditional_on_fixed_paths": true,
+        "effects": [
+          8.018228023276645e-05,
+          0.003283930320753147,
+          -0.0007010231148162349
+        ],
+        "family": 3,
+        "intervals": [
+          [
+            -9.459127062800127e-05,
+            0.00037349883844307776
+          ],
+          [
+            0.0019986451927811967,
+            0.004805191479809883
+          ],
+          [
+            -0.01779849870982872,
+            0.013406277630415636
+          ]
+        ],
+        "model_selection_repeated": false,
+        "repetitions": 9999,
+        "seed": 20261203,
+        "tail": 0.008333333333333333
+      },
+      "prediction_metrics": {
+        "coverage": 0.8992989768851838,
+        "interval_score": 0.07664370036962909,
+        "mae": 0.012441806863827374,
+        "rmse": 0.01865103719148783,
+        "width": 0.056719425790564736
+      },
+      "strategies": {
+        "0.0": {
+          "ai": {
+            "fee_total": 0.0,
+            "mean_net_return": 0.0006956666155987241,
+            "terminal_wealth": 2.4213480525499103
+          },
+          "equal": {
+            "fee_total": 0.0,
+            "mean_net_return": 0.0005945550786949757,
+            "terminal_wealth": 2.1327316726838927
+          },
+          "penalized": {
+            "fee_total": 0.0,
+            "mean_net_return": 0.000561350400436544,
+            "terminal_wealth": 2.0464740788958786
+          },
+          "risk_only": {
+            "fee_total": 0.0,
+            "mean_net_return": 0.0005006716907656602,
+            "terminal_wealth": 1.8979171351789745
+          }
+        },
+        "0.0001": {
+          "ai": {
+            "fee_total": 0.011142330894274462,
+            "mean_net_return": 0.000690968170685587,
+            "terminal_wealth": 2.4042505439674597
+          },
+          "equal": {
+            "fee_total": 0.0011466552659998035,
+            "mean_net_return": 0.0005940427777179211,
+            "terminal_wealth": 2.1310827090089894
+          },
+          "penalized": {
+            "fee_total": 0.009619819605789195,
+            "mean_net_return": 0.0005569977383202019,
+            "terminal_wealth": 2.033077995101331
+          },
+          "risk_only": {
+            "fee_total": 0.004450962374384486,
+            "mean_net_return": 0.0004985510788562419,
+            "terminal_wealth": 1.8918496467755077
+          }
+        },
+        "0.0005": {
+          "ai": {
+            "fee_total": 0.054810206442792886,
+            "mean_net_return": 0.000672176007940425,
+            "terminal_wealth": 2.337059248238946
+          },
+          "equal": {
+            "fee_total": 0.005723131278204869,
+            "mean_net_return": 0.0005919937277076585,
+            "terminal_wealth": 2.1244996331443056
+          },
+          "penalized": {
+            "fee_total": 0.047391592527514695,
+            "mean_net_return": 0.0005395885503797287,
+            "terminal_wealth": 1.9803653322424872
+          },
+          "risk_only": {
+            "fee_total": 0.022095481639013016,
+            "mean_net_return": 0.0004900690395198342,
+            "terminal_wealth": 1.8677731498452554
+          }
+        },
+        "0.001": {
+          "ai": {
+            "fee_total": 0.10741717826676103,
+            "mean_net_return": 0.000648689437899967,
+            "terminal_wealth": 2.255704466889713
+          },
+          "equal": {
+            "fee_total": 0.01142096430714603,
+            "mean_net_return": 0.0005894327606885599,
+            "terminal_wealth": 2.1162994640683253
+          },
+          "penalized": {
+            "fee_total": 0.09305074763054788,
+            "mean_net_return": 0.0005178303431730212,
+            "terminal_wealth": 1.9163933193454585
+          },
+          "risk_only": {
+            "fee_total": 0.043796653270294125,
+            "mean_net_return": 0.0004794674065482223,
+            "terminal_wealth": 1.8381081785513713
+          }
+        },
+        "0.0025": {
+          "ai": {
+            "fee_total": 0.2528224994563927,
+            "mean_net_return": 0.0005782538223857419,
+            "terminal_wealth": 2.0282402801744253
+          },
+          "equal": {
+            "fee_total": 0.028363751845313437,
+            "mean_net_return": 0.0005817521461153292,
+            "terminal_wealth": 2.091888895197519
+          },
+          "penalized": {
+            "fee_total": 0.22021500316117926,
+            "mean_net_return": 0.0004525774528894815,
+            "terminal_wealth": 1.7366174858497403
+          },
+          "risk_only": {
+            "fee_total": 0.10659991807220906,
+            "mean_net_return": 0.0004476685716292843,
+            "terminal_wealth": 1.7519116792995135
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,31 @@
 # Balance Compass
 
+[한국어](../README.md) · [English](#)
+
+**Rental prediction and uncertainty-aware financial allocation.** Round 14 independently audits saved rental results; round 15 evaluates sequential 49-industry predictions and cost-aware allocations.
+
+| Round | Research | Evidence and limit |
+|---|---|---|
+| [14](docs/round14.md) | Rental data expansion | Eight saved CSV audits, no arithmetic mismatches; original supervisor failure retained |
+| [15](docs/round15.md) | Financial allocation | 188 new fits, 260 independent comparisons; H2 superiority unsupported, H3/H4 conditional on fixed paths |
+
+The manuscript is completed and awaiting publication; acceptance is not confirmed. Unpublished manuscripts are not distributed.
+
+| Reading level | Round 14 | Round 15 |
+|---|---|---|
+| LEVEL 1 | [Read](../14차/en/round14-level1.md) | [Read](../15차/en/round15-level1.md) |
+| LEVEL 2 | [Read](../14차/en/round14-level2.md) | [Read](../15차/en/round15-level2.md) |
+| LEVEL 3 | [Read](../14차/en/round14-level3.md) | [Read](../15차/en/round15-level3.md) |
+| LEVEL 4 | [Read](../14차/en/round14-level4.md) | [Read](../15차/en/round15-level4.md) |
+| LEVEL 5 | [Read](../14차/en/round14-level5.md) | [Read](../15차/en/round15-level5.md) |
+
+[All revisions](../docs/REVISION_INDEX.md)
+
+<details>
+<summary>Historical research notes through round 13</summary>
+
+# Balance Compass
+
 
 The latest round adds research preparation, repeats full input audits and guards expanded execution. [Read Round13 in English](docs/round13.md).
 
@@ -87,3 +113,5 @@ Revision 9 validates both saved summaries before combined analysis and checks ho
 | Round13 | [Five levels](docs/round13.md) | [Detailed revision](../13차/docs/차수설명.md) | 214 checks; real training stopped; evidence gaps remain |
 
 Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
+
+</details>

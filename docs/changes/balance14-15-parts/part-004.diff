@@ -1,0 +1,1217 @@
+kind = ('KAPT' if row.feature in building else 'SCHOOL' if row.feature.startswith(('primary_', 'middle_', 'high_'))
++                else 'PARK' if row.feature.startswith('park_') else 'RAIL' if row.feature.startswith(('station', 'lines_', 'transfer_')) else None)
++        proof = proofs[row.source_id]
++        if kind is None or proof['kind'] != kind:
++            raise ValueError('시설 특징과 자격 보고서 종류(kind) 불일치')
++        if not hasattr(row, 'valid_from'):
++            raise ValueError('시설 특징 유효 시점 누락')
++        source = source_by_id[row.source_id]
++        acquired = datetime.fromisoformat(source['acquired_at'].replace('Z', '+00:00'))
++        from zoneinfo import ZoneInfo
++        earliest = max(_day(proof['parameters']['as_of']), acquired.astimezone(ZoneInfo('Asia/Seoul')).date())
++        try:
++            valid_from = _day(row.valid_from)
++        except ValueError as error:
++            raise ValueError('시설 특징 유효 시점 오류') from error
++        if valid_from is None or valid_from < earliest:
++            raise ValueError('과거 이력 미입증 시설 특징의 유효 시점 소급 금지')
+diff --git "a/14\354\260\250/rentlab/feature_preflight.py" "b/14\354\260\250/rentlab/feature_preflight.py"
+new file mode 100644
+index 0000000..0d97379
+--- /dev/null
++++ "b/14\354\260\250/rentlab/feature_preflight.py"
+@@ -0,0 +1,62 @@
++"""모델을 불러오거나 학습하지 않고 외부 특징 스냅숏의 입력 자격을 확인한다."""
++import argparse
++from datetime import datetime,timezone
++import hashlib
++import json
++from pathlib import Path
++from .feature_store import validate_feature_manifest
++
++
++def inspect_snapshot(manifest=None):
++    """입력 기술 검사이며 표본·연결 정답·역사·자원·학습 승인 검증을 대신하지 않는다."""
++    report=dict(schema_version=1,checked_at=datetime.now(timezone.utc).isoformat(),
++                status='missing_input',scope='feature_input_validation_only',training_started=False,
++                experiment_readiness='not_evaluated',historical_availability_proven=False,
++                source_completeness_proven=False,manifest_sha256=None,observations=None,
++                feature_profile={},errors=[],limitations=[
++                    '형식·해시·원천 자격 검사를 통과해도 실제 학습 실행 승인이 아니다.',
++                    '계약과의 실제 결합·분할별 결측·독립 연결 정답·표본 선택 편향·자원 사용은 별도 검증해야 한다.',
++                    '원천의 과거 운영·공표 이력과 전국 목록 완전성은 이 보고서가 입증하지 않는다.'])
++    report['validation_code_sha256']={name:hashlib.sha256((Path(__file__).parent/name).read_bytes()).hexdigest()
++        for name in ('input_contracts.py','feature_store.py','facility_quality.py','feature_preflight.py','derived_sources.py')}
++    if manifest is None:
++        report['errors']=[dict(type='MissingInput',message='승인할 외부 특징 manifest가 제공되지 않았습니다.')]
++        return report
++    try:
++        path=Path(manifest).resolve(strict=True);raw=path.read_bytes()
++        report['manifest_sha256']=hashlib.sha256(raw).hexdigest()
++        descriptor=json.loads(raw.decode('utf-8-sig'))
++        observations=validate_feature_manifest(descriptor,path.parent)
++        for feature,part in observations.groupby('feature',sort=True):
++            values=part.value.astype(float)
++            report['feature_profile'][feature]=dict(rows=len(part),entities=int(part.entity_key.nunique()),
++                sources=int(part.source_id.nunique()),value_min=float(values.min()),value_max=float(values.max()),
++                valid_from_range=[part.valid_from.min(),part.valid_from.max()],
++                open_ended_rows=int(part.valid_to.eq('').sum()))
++        report.update(status='validated_input_only',observations=len(observations),features=len(descriptor['features']),
++                      source_count=len(descriptor['sources']),key_column=descriptor['key_column'],
++                      observation_sha256=descriptor['sha256'])
++    except (ValueError,OSError,KeyError,TypeError,AttributeError) as error:
++        report.update(status='invalid_input',feature_profile={},observations=None)
++        report['errors']=[dict(type=type(error).__name__,message=str(error))]
++    return report
++
++
++def main(argv=None):
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--features',type=Path,help='검사할 외부 특징 manifest; 미제공 시 미준비 보고서')
++    parser.add_argument('--output',type=Path,help='새 JSON 보고서 파일; 기존 파일을 덮어쓰지 않음')
++    args=parser.parse_args(argv)
++    report=inspect_snapshot(args.features)
++    text=json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)
++    try:
++        if args.output:
++            with args.output.open('x',encoding='utf-8',newline='\n') as stream:stream.write(text+'\n')
++        else:print(text)
++    except OSError as error:
++        print('사전 검사 보고서 저장 실패: '+type(error).__name__)
++        return 2
++    return 0 if report['status']=='validated_input_only' else 2
++
++
++if __name__=='__main__':raise SystemExit(main())
+diff --git "a/14\354\260\250/rentlab/feature_store.py" "b/14\354\260\250/rentlab/feature_store.py"
+new file mode 100644
+index 0000000..6ed1d0c
+--- /dev/null
++++ "b/14\354\260\250/rentlab/feature_store.py"
+@@ -0,0 +1,190 @@
++"""등록된 외부 수치 특징의 날짜·공표시점 결합. 계약 원행을 복제하지 않는다."""
++from __future__ import annotations
++from datetime import datetime
++import hashlib
++import csv
++import json
++from pathlib import Path
++import numpy as np
++import pandas as pd
++
++# 원자료의 정답이나 임의 칼럼을 특징 이름으로 주입할 수 없다.
++FEATURES={
++ 'building':['households','buildings','max_floor','relative_floor','parking_per_household',
++             'elevators_per_household','coverage_ratio','floor_area_ratio'],
++ 'access':['station_distance_m','stations_500m','stations_1000m','lines_1000m','transfer_distance_m',
++           'primary_distance_m','middle_distance_m','high_distance_m','primary_count_1000m',
++           'park_distance_m','park_area_1000m','hospital_distance_m','hospital_count_1000m'],
++ 'supply_demand':['population','resident_households','population_yoy','households_yoy',
++                  'persons_per_household','unsold','completed_unsold'],
++ 'market':['base_rate','lending_rate','cpi','jeonse_index','monthly_index','jeonse_index_yoy','monthly_index_yoy'],
++ # 공급기관 목록 수록건수. 모집단/인구/개폐업의 대리 정답으로 해석하지 않는다.
++ 'local_context':['regional_store_count'],
++ 'lagged_prices':['rent_count_90d','rent_count_180d','jeonse_median_per_m2','monthly_median_per_m2',
++                  'sale_count_180d','sale_median_per_m2','days_from_published_contract']}
++ALLOWED={x for group in FEATURES.values() for x in group}
++MODES={'strict_asof','retrospective_snapshot'}
++
++
++def validate_feature_manifest(descriptor, root):
++    """해시·행수·등록 특징·원천 파일 근거 확인. 날짜의 역사적 사실성 자체를 인증하지 않는다."""
++    root=Path(root).resolve()
++    required={'path','sha256','rows','features','sources','status','key_column'}
++    if not isinstance(descriptor,dict) or not required.issubset(descriptor) or descriptor['status']!='verified_feature_snapshot':
++        raise ValueError('특징 스냅숏 명세 누락/미검증')
++    if not isinstance(descriptor['features'],list) or any(not isinstance(x,str) for x in descriptor['features']) or not descriptor['features'] or len(descriptor['features'])!=len(set(descriptor['features'])) or not set(descriptor['features']).issubset(ALLOWED):
++        raise ValueError('특징 목록 오류')
++    if descriptor['key_column'] not in {'cluster_id','region'}:raise ValueError('허용하지 않는 결합키')
++    def checked(record):
++        if (not isinstance(record,dict) or not isinstance(record.get('path'),str) or not record['path']
++                or not isinstance(record.get('sha256'),str)):
++            raise ValueError('특징/원천 파일 명세 형식 오류')
++        p=(root/record['path']).resolve(strict=True)
++        if not p.is_relative_to(root):raise ValueError('특징/원천 파일 범위 이탈')
++        digest=hashlib.sha256()
++        with p.open('rb') as stream:
++            for chunk in iter(lambda:stream.read(1024*1024),b''):digest.update(chunk)
++        if digest.hexdigest()!=record['sha256']:raise ValueError('특징/원천 해시 불일치')
++        return p
++    sources=descriptor['sources']
++    if not isinstance(sources,list) or not sources:raise ValueError('원천 증거 없음')
++    identifiers=set();derived_availability={}
++    for source in sources:
++        if not isinstance(source,dict) or not {'path','sha256','source_id','source_url','acquired_at','status','rows'}.issubset(source):raise ValueError('원천 명세 누락')
++        if not isinstance(source['source_id'],str) or not source['source_id'].strip() or source['source_id'] in identifiers:
++            raise ValueError('원천 source_id 누락/중복')
++        if source['status'] not in {'acquired_current_snapshot','verified_derived_snapshot'} or not isinstance(source['source_url'],str) or not source['source_url'].startswith('https://'):
++            raise ValueError('격리/미취득 원천 또는 출처 오류')
++        if source['status']=='verified_derived_snapshot':
++            from .derived_sources import validate_derived_source
++            derived_availability[source['source_id']]=validate_derived_source(source,descriptor,checked)
++        elif 'derived_lineage' in source:
++            raise ValueError('파생 계보를 현재판 원천 상태로 변경할 수 없습니다')
++        try:acquired=datetime.fromisoformat(str(source['acquired_at']).replace('Z','+00:00'))
++        except ValueError as e:raise ValueError('원천 취득 시각 오류') from e
++        if acquired.tzinfo is None:raise ValueError('원천 취득 시각 시간대 누락')
++        p=checked(source)
++        if p.suffix.lower()!='.csv':raise ValueError('원천 표준 CSV만 지원: 원 JSON도 별도 보존 필요')
++        try:
++            with p.open(encoding=source.get('encoding','utf-8-sig'),newline='') as stream:
++                reader=csv.reader(stream,strict=True);header=next(reader,None);count=0
++                if not header or len(set(header))!=len(header) or any(not name.strip() or '\x00' in name for name in header):
++                    raise ValueError('원천 머리글 오류')
++                for row in reader:
++                    if len(row)!=len(header) or any('\x00' in value for value in row):raise ValueError('원천 칼럼 수/NUL 오류')
++                    count+=1
++        except (csv.Error,UnicodeError,LookupError) as error:
++            raise ValueError('원천 CSV 인코딩/인용 구조 오류') from error
++        if isinstance(source['rows'],bool) or not isinstance(source['rows'],int) or source['rows']!=count:
++            raise ValueError('원천 행 수 불일치')
++        identifiers.add(source['source_id'])
++    path=checked(descriptor)
++    from .input_contracts import strict_csv
++    raw=path.read_bytes()
++    if hashlib.sha256(raw).hexdigest()!=descriptor['sha256']:raise ValueError('특징 입력 읽기 중 해시 변경')
++    obs=strict_csv(raw)
++    if not isinstance(descriptor['rows'],int) or isinstance(descriptor['rows'],bool) or len(obs)!=descriptor['rows']:
++        raise ValueError('특징 행 수 불일치')
++    if not {'feature','source_id'}.issubset(obs) or set(obs.feature)!=set(descriptor['features']) or not set(obs.source_id).issubset(identifiers):
++        raise ValueError('특징/원천 목록 불일치')
++    typed=validate_observations(obs)
++    for source_id,available in derived_availability.items():
++        part=typed[typed.source_id.eq(source_id)]
++        if part.empty or set(part.feature)!={'regional_store_count'}:
++            raise ValueError('파생 상권 원천은 수록 건수 특징에만 사용할 수 있습니다')
++        if (part.published_at<pd.Timestamp(available)).any():
++            raise ValueError('파생 관측의 가용시각을 과거 공표일로 소급할 수 없습니다')
++    from .facility_quality import validate_quality_reports
++    validate_quality_reports(descriptor,obs,root,sources,checked,set(FEATURES['building']+FEATURES['access']))
++    return obs
++
++
++def validate_observations(observations):
++    """원 관측의 구조·유효시점·정의역을 검사하며 역사적 사실성은 인증하지 않는다."""
++    required_obs={'entity_key','feature','value','valid_from','valid_to','published_at','source_id','record_id'}
++    if not required_obs.issubset(observations):raise ValueError('외부 관측 명세 누락')
++    obs=observations.copy()
++    for col in ('entity_key','feature','source_id','record_id'):
++        if obs[col].isna().any() or obs[col].astype(str).str.strip().eq('').any():raise ValueError(f'{col} 누락')
++        if not obs[col].map(lambda value:isinstance(value,str)).all():raise ValueError(f'{col} 식별자는 문자열이어야 합니다')
++    if not set(obs.feature).issubset(ALLOWED):raise ValueError('등록되지 않은 특징 또는 정답 파생 입력')
++    obs['value']=pd.to_numeric(obs.value,errors='coerce')
++    if not np.isfinite(obs.value).all():raise ValueError('비수치/무한대 특징')
++    counts={'households','buildings','max_floor','stations_500m','stations_1000m','lines_1000m',
++            'primary_count_1000m','hospital_count_1000m','population','resident_households','unsold',
++            'completed_unsold','rent_count_90d','rent_count_180d','sale_count_180d','days_from_published_contract',
++            'regional_store_count'}
++    positive={'households','buildings','max_floor','cpi','jeonse_index','monthly_index',
++              'jeonse_median_per_m2','monthly_median_per_m2','sale_median_per_m2'}
++    nonnegative=counts|positive|{'parking_per_household','elevators_per_household','coverage_ratio',
++                                'floor_area_ratio','persons_per_household','park_area_1000m'}|{x for x in ALLOWED if x.endswith('_distance_m')}
++    if (obs.loc[obs.feature.isin(nonnegative),'value']<0).any():raise ValueError('특징 정의역: 음수 개수/거리/면적/지수')
++    if (obs.loc[obs.feature.isin(positive),'value']<=0).any():raise ValueError('특징 정의역: 양수 분모/지수/가격 필요')
++    values=obs.loc[obs.feature.isin(counts),'value']
++    if (values%1!=0).any():raise ValueError('특징 정의역: 시설·인구·세대·거래 개수는 정수 필요')
++    if (obs.loc[obs.feature.eq('coverage_ratio'),'value']>100).any():raise ValueError('건폐율 백분율 범위 오류')
++    if (obs.loc[obs.feature.eq('relative_floor'),'value']>1).any():raise ValueError('상대층 비율 상한 오류')
++    for col in ('valid_from','valid_to'):
++        original=obs[col].fillna('').astype(str)
++        obs[col]=pd.to_datetime(original,format='%Y-%m-%d',errors='coerce')
++        if (original.ne('')&obs[col].isna()).any():raise ValueError(f'{col} 날짜 오류')
++        if (original.ne('')&original.ne(obs[col].dt.strftime('%Y-%m-%d'))).any():raise ValueError(f'{col} ISO 날짜 형식 오류')
++    if obs.valid_from.isna().any() or (obs.valid_to.notna()&(obs.valid_to<=obs.valid_from)).any():
++        raise ValueError('유효기간 누락/역전')
++    for value in obs.published_at:
++        try:parsed=datetime.fromisoformat(str(value).replace('Z','+00:00'))
++        except ValueError as e:raise ValueError('공표시점 형식 오류') from e
++        if parsed.tzinfo is None:raise ValueError('공표시점에 시간대 필요')
++    obs['published_at']=pd.to_datetime(obs.published_at,utc=True,errors='coerce',format='mixed')
++    if obs.published_at.isna().any():raise ValueError('공표시점 누락/오류')
++    if obs.duplicated(['entity_key','feature','valid_from','published_at']).any():raise ValueError('동일 시점 관측 중복/모호')
++    if obs.duplicated(['source_id','record_id']).any():raise ValueError('원 관측 ID 중복')
++    return obs
++
++
++def join_features(contracts, observations, mode='strict_asof', key_column='cluster_id'):
++    if mode not in MODES:raise ValueError('평가 모드 오류')
++    if key_column not in {'cluster_id','region'}:raise ValueError('허용하지 않는 결합키')
++    required={'source_row_id','date',key_column}
++    if not required.issubset(contracts):raise ValueError('계약 식별/날짜/결합키 누락')
++    if contracts.source_row_id.isna().any() or contracts.source_row_id.astype(str).str.strip().eq('').any() or contracts.source_row_id.duplicated().any():
++        raise ValueError('계약 원행 ID 중복/누락')
++    for column in ('source_row_id',key_column):
++        if not contracts[column].dropna().map(lambda value:isinstance(value,str)).all():
++            raise ValueError(f'{column} 식별자는 문자열이어야 합니다')
++    obs=validate_observations(observations)
++    generated={name+suffix for name in set(obs.feature) for suffix in ('','__record','__missing')}
++    if generated & set(contracts.columns):raise ValueError('기존 계약 칼럼 충돌')
++    dates=pd.to_datetime(contracts.date,errors='coerce')
++    if dates.isna().any():raise ValueError('계약일 누락/오류')
++    if dates.dt.tz is not None:raise ValueError('계약일은 현지 달력 날짜여야 합니다')
++    dates=dates.dt.normalize()
++    cutoffs=dates.dt.tz_localize('Asia/Seoul').dt.tz_convert('UTC')
++    frame=contracts.copy();audit={'mode':mode,'input_rows':len(frame),'output_rows':len(frame),
++      'historical_availability_proven':False,'features':{},
++      'availability_note':'관측의 공표/유효시점 조건만 검사. 원천 이력 증거 및 학습 정답 시점은 별도 검증 필요.'}
++    # 같은 키·계약일을 묶어 계산량을 줄인다. 모호한 일대다를 펼치지 않고 정확히 한 값을 선택한다.
++    queries=pd.DataFrame({'key':frame[key_column].fillna('').astype(str),'date':dates,'cutoff':cutoffs})
++    for feature,part in obs.groupby('feature',sort=True):
++        values={};lineage={}
++        by_key={str(k):v for k,v in part.groupby('entity_key')}
++        for key,day,cutoff in queries.drop_duplicates().itertuples(index=False,name=None):
++            group=by_key.get(key)
++            if group is None:continue
++            eligible=group[(group.valid_from<=day)&(group.valid_to.isna()|(day<group.valid_to))]
++            if mode=='strict_asof':eligible=eligible[eligible.published_at<cutoff]
++            if eligible.empty:continue
++            # 서로 다른 유효기간이 겹치고 최신 공표시점도 같다면 임의 선택하지 않는다.
++            latest=eligible[eligible.published_at.eq(eligible.published_at.max())]
++            if len(latest)!=1:raise ValueError('유효기간과 최신 공표시점이 겹치는 후보가 모호합니다')
++            row=latest.iloc[0];values[(key,day)]=float(row.value)
++            lineage[(key,day)]=str(row.source_id)+':'+str(row.record_id)
++        pairs=list(zip(queries.key,queries.date))
++        frame[feature]=[values.get(pair,np.nan) for pair in pairs]
++        frame[feature+'__record']=[lineage.get(pair,'') for pair in pairs]
++        frame[feature+'__missing']=frame[feature].isna().astype(int)
++        audit['features'][feature]={'matched_rows':int(frame[feature].notna().sum()),
++                                  'unmatched_rows':int(frame[feature].isna().sum()),'source_ids':sorted(set(part.source_id))}
++    if len(frame)!=len(contracts) or frame.source_row_id.tolist()!=contracts.source_row_id.tolist():
++        raise ValueError('결합 후 계약 원행 변경')
++    return frame,audit
+diff --git "a/14\354\260\250/rentlab/fit_telemetry.py" "b/14\354\260\250/rentlab/fit_telemetry.py"
+new file mode 100644
+index 0000000..8212047
+--- /dev/null
++++ "b/14\354\260\250/rentlab/fit_telemetry.py"
+@@ -0,0 +1,76 @@
++"""Measure completed outer model.fit calls without changing their arguments or results."""
++from contextlib import contextmanager
++from functools import wraps
++import os
++from pathlib import Path
++import time
++import threading
++from .runtime import atomic_json, now
++
++_ACTIVE=False
++
++@contextmanager
++def track_fits(path, *, token, expected, should_stop, thread_check=None):
++    from sklearn.pipeline import Pipeline
++    from sklearn.dummy import DummyRegressor
++    global _ACTIVE
++    if _ACTIVE:raise ValueError('fit telemetry already active')
++    if type(expected) is not int or expected<0:raise ValueError('planned fit count required')
++    path=Path(path)
++    if path.exists():raise ValueError('new fit telemetry path required')
++    state=dict(token=token,pid=os.getpid(),status='running',expected=expected,started=0,completed=0,events=[])
++    atomic_json(path,state)
++    original_pipeline=Pipeline.fit;original_dummy=DummyRegressor.fit
++    depth=threading.local()
++    outer_lock=threading.Lock()
++    def measured(original, pipeline):
++        @wraps(original)
++        def wrapped(model,*args,**kwargs):
++            # Internal preprocessing pipelines are not additional model fits.
++            if pipeline and 'model' not in model.named_steps:return original(model,*args,**kwargs)
++            if getattr(depth,'active',False):return original(model,*args,**kwargs)
++            if not outer_lock.acquire(blocking=False):raise ValueError('parallel model fit is not allowed')
++            try:
++                return outer(model,original,pipeline,args,kwargs)
++            finally:
++                outer_lock.release()
++        return wrapped
++    def outer(model,original,pipeline,args,kwargs):
++            if should_stop():raise KeyboardInterrupt('explicit execution stop')
++            if thread_check:thread_check()
++            if state['started']>=expected:raise ValueError('unplanned model fit')
++            estimator=model.named_steps['model'] if pipeline else model
++            event=dict(model=type(estimator).__name__,started_at=now(),status='running')
++            state['events'].append(event);state['started']+=1;atomic_json(path,state)
++            start=time.perf_counter()
++            depth.active=True
++            try:
++                result=original(model,*args,**kwargs)
++            except BaseException as error:
++                event.update(status='failed',error_type=type(error).__name__)
++                raise
++            else:
++                event['status']='completed';state['completed']+=1
++            finally:
++                depth.active=False
++                event.update(seconds=time.perf_counter()-start,finished_at=now())
++                atomic_json(path,state)
++            if thread_check:thread_check()
++            if should_stop():raise KeyboardInterrupt('explicit execution stop')
++            return result
++    _ACTIVE=True
++    Pipeline.fit=measured(original_pipeline,True);DummyRegressor.fit=measured(original_dummy,False)
++    try:
++        yield state
++    except BaseException as error:
++        state.update(status='stopped_by_user' if isinstance(error,KeyboardInterrupt) else 'failed',
++                     error_type=type(error).__name__)
++        atomic_json(path,state)
++        raise
++    else:
++        if state['completed']!=expected:
++            state['status']='incomplete';atomic_json(path,state)
++            raise ValueError('incomplete planned fit count')
++        state['status']='completed';atomic_json(path,state)
++    finally:
++        Pipeline.fit=original_pipeline;DummyRegressor.fit=original_dummy;_ACTIVE=False
+diff --git "a/14\354\260\250/rentlab/frozen_execution.py" "b/14\354\260\250/rentlab/frozen_execution.py"
+new file mode 100644
+index 0000000..6d09e6e
+--- /dev/null
++++ "b/14\354\260\250/rentlab/frozen_execution.py"
+@@ -0,0 +1,200 @@
++"""Read-only gate for the fixed v14 execution plan; never trains or creates output."""
++from __future__ import annotations
++import hashlib
++import json
++from pathlib import Path
++import re
++
++from .runtime import research_code_snapshot
++
++PROTOCOL = {
++    'hypotheses':8, 'evaluations':15, 'alpha':0.1, 'family_size':15,
++    'conformal_alpha':0.1, 'exploratory_confidence':0.95,
++    'exploratory_family_adjustment':'none_pointwise',
++    'hgb_random_state':42, 'bootstrap_seed':20261126, 'bootstrap_replicates':9999,
++    'train':'2022-01-01/2023-12-31', 'validation':'2024-01-01/2024-06-30',
++    'calibration':'2024-07-01/2024-12-31', 'test':'2025-01-01/2025-12-31',
++    'holdout_region':'서울특별시',
++}
++HOLD_IDS = {
++    'REB_MONTHLY_REGION_CODE_DISAGREEMENT', 'UNSOLD_2025_COMPLETED_TOTAL_DISAGREEMENT',
++    'SBIZ_SINGLE_20241231_NOT_ASOF', 'SBIZ_TEMPORAL_MISSING_COMPONENTS_AND_PUBLICATION',
++}
++PROTECTED_STOP_PATH = '실제 실험/1차/학습진행.json'
++PROTECTED_STOP_SHA256 = 'd6c97e248362b999a03518b3275ba9fa8732c65f19c5f6b0bac7ab6f9ac7135a'
++
++def require(condition, message):
++    if not condition: raise ValueError(message)
++
++def file_sha256(path):
++    digest=hashlib.sha256()
++    with Path(path).open('rb') as stream:
++        for block in iter(lambda:stream.read(1024*1024), b''): digest.update(block)
++    return digest.hexdigest()
++
++def check_resources(policy, *, available_memory_bytes, free_disk_bytes):
++    """Operational starting thresholds, not a peak-memory or training-success guarantee."""
++    require(isinstance(policy,dict),'resource policy missing')
++    require(policy.get('cpu_threads')==2 and type(policy.get('cpu_threads')) is int,
++            'CPU thread policy changed')
++    require(policy.get('project_model_concurrency')==1 and type(policy.get('project_model_concurrency')) is int,
++            'model concurrency changed')
++    memory_waived=policy.get('memory_start_threshold_waived_by_user',False)
++    require(type(memory_waived) is bool,'memory waiver must be an explicit boolean')
++    for name,minimum,current in (
++        ('min_available_memory_bytes',16*1024**3,available_memory_bytes),
++        ('min_free_disk_bytes',20*1024**3,free_disk_bytes)):
++        limit=policy.get(name)
++        require(type(limit) is int and limit>=minimum,'resource threshold missing or weakened')
++        require(type(current) is int and current>=0,'invalid resource observation: '+name)
++        if name=='min_available_memory_bytes' and memory_waived:
++            continue
++        require(current>=limit,'insufficient resource: '+name)
++
++def load_frozen_plan(root, manifest, expected_sha256, *, require_new_output=True):
++    """Verify actual bytes against an externally supplied freeze digest.
++
++    Prior independent reviews remain bounded evidence. This gate does not replay raw
++    contracts or establish historical availability, location truth, or model results.
++    Run again between training steps; the caller must own the shared execution lock.
++    """
++    root=Path(root).resolve(strict=True)
++    def local(value):
++        path=(root/str(value)).resolve()
++        require(path.is_relative_to(root) and path!=root,'path outside project')
++        return path
++    manifest=local(manifest)
++    require(isinstance(expected_sha256,str) and re.fullmatch('[0-9a-f]{64}',expected_sha256),
++            'external freeze SHA256 required')
++    raw=manifest.read_bytes()
++    require(hashlib.sha256(raw).hexdigest()==expected_sha256,'freeze digest changed')
++    plan=json.loads(raw.decode('utf-8-sig'))
++    require(plan.get('schema_version')==1 and type(plan.get('schema_version')) is int,
++            'freeze schema')
++    require(plan.get('status')=='frozen_execution_conditions' and plan.get('training_authorized') is True,
++            'execution not frozen/authorized')
++    require(plan.get('mode')=='retrospective_snapshot','unapproved execution mode')
++    require(plan.get('approved_features')==['regional_store_count'],'unapproved feature set')
++    protocol=plan.get('protocol',{})
++    for name,value in PROTOCOL.items():
++        require(type(protocol.get(name)) is type(value) and protocol.get(name)==value,
++                'fixed protocol changed: '+name)
++    output=local(plan['output_root'])
++    require(output.is_relative_to(root/'실제 실험/14차'),'output must belong to round 14')
++    require(not require_new_output or not output.exists(),'new output folder required')
++    policy=plan.get('resource_policy')
++    require(isinstance(policy,dict),'resource policy missing')
++    # Validate the declared thresholds here; the launcher must check actual resources too.
++    check_resources(policy,available_memory_bytes=policy.get('min_available_memory_bytes'),
++                    free_disk_bytes=policy.get('min_free_disk_bytes'))
++    research=local(plan['research_root'])
++    require(research_code_snapshot(research)==plan.get('code_sha256'),'research code changed')
++    checked={}
++    def reference(ref):
++        require(isinstance(ref,dict) and isinstance(ref.get('path'),str),'file reference missing')
++        path=local(ref['path']);expected=ref.get('sha256')
++        require(isinstance(expected,str) and re.fullmatch('[0-9a-f]{64}',expected),'file digest missing')
++        require(path not in checked or checked[path]==expected,'conflicting file references')
++        require(file_sha256(path)==expected,'frozen file changed: '+ref['path'])
++        checked[path]=expected
++        return path
++    def document(ref):
++        path=reference(ref);payload=path.read_bytes()
++        require(hashlib.sha256(payload).hexdigest()==ref['sha256'],'JSON changed while reading')
++        return json.loads(payload.decode('utf-8-sig'))
++    refs=plan.get('references',{})
++    required={'contract_manifest','feature_manifest','hold_register','join_report','join_review','protected_stop'}
++    require(isinstance(refs,dict) and required.issubset(refs),'required execution evidence missing')
++    scientific={'science_hypotheses','science_bib','science_design','science_formulas'}
++    require(scientific.issubset(refs),'required scientific evidence missing')
++    stop_ref=refs['protected_stop']
++    require(local(stop_ref.get('path',''))==local(PROTECTED_STOP_PATH) and
++            stop_ref.get('sha256')==PROTECTED_STOP_SHA256,'protected stop path/digest changed')
++    documents={name:document(refs[name]) for name in required}
++    # Scientific Markdown/BibTeX and other byte evidence are not JSON documents.
++    for name,ref in refs.items():
++        if name not in required:reference(ref)
++    dependencies=plan.get('frozen_dependencies')
++    require(isinstance(dependencies,list),'frozen dependency inventory missing')
++    for ref in dependencies:reference(ref)
++    descriptor=documents['feature_manifest']
++    observation_path=reference(descriptor)
++    require(descriptor.get('status')=='verified_feature_snapshot','unverified feature input')
++    require(descriptor.get('features')==['regional_store_count'] and descriptor.get('key_column')=='region',
++            'held or unknown features/keys')
++    require(descriptor.get('allowed_modes')==['retrospective_snapshot'],'feature mode qualification changed')
++    sources=descriptor.get('sources',[])
++    require(isinstance(sources,list) and bool(sources),'feature sources missing')
++    identifiers=[]
++    for source in sources:
++        identifier=source.get('source_id')
++        require(isinstance(identifier,str) and re.fullmatch('SBIZ_COUNT_[0-9]{8}',identifier),
++                'unapproved source')
++        require(source.get('status')=='verified_derived_snapshot','unverified derived source')
++        reference(source)
++        lineage=source.get('derived_lineage',{}).get('references')
++        require(isinstance(lineage,dict),'source lineage closure missing')
++        for ref in lineage.values():reference(ref)
++        identifiers.append(identifier)
++    require(len(identifiers)==len(set(identifiers)),'duplicate source')
++    holds=documents['hold_register'].get('holds',[])
++    require(HOLD_IDS.issubset({item.get('id') for item in holds}),'hold register incomplete')
++    report=documents['join_report']
++    require(report.get('status')=='actual_feature_store_join_checked_not_training_approval',
++            'actual integration missing')
++    for name,value in {'raw_rows':4845086,'eligible_rows':2857449,
++                       'strict_asof_matched_rows':0,'unknown_cluster_rows':31}.items():
++        require(type(report.get(name)) is int and report.get(name)==value,'integration count changed: '+name)
++    for name in ('original_columns_preserved','missing_candidates_not_zero_filled','held_statistics_absent'):
++        require(report.get(name) is True,'integration preservation missing: '+name)
++    population=documents['contract_manifest'].get('rows')
++    require(type(population) is int and population==4845086,'contract population changed')
++    # Close actual contract/feature input references instead of trusting an optional manual list.
++    contract_parent=local(refs['contract_manifest']['path']).parent
++    contract_files=documents['contract_manifest'].get('files')
++    require(isinstance(contract_files,list) and len(contract_files)==48,'contract input closure missing')
++    contract_paths=set();contract_digests=set();contract_rows=0
++    for entry in contract_files:
++        path=(contract_parent/str(entry.get('path',''))).resolve()
++        require(path.is_relative_to(contract_parent) and path!=contract_parent,'contract path outside input')
++        require(path not in contract_paths and entry.get('sha256') not in contract_digests,'duplicate contract input')
++        require(type(entry.get('rows')) is int and entry['rows']>0,'contract row metadata missing')
++        reference({'path':str(path.relative_to(root)),'sha256':entry['sha256']})
++        contract_paths.add(path);contract_digests.add(entry['sha256']);contract_rows+=entry['rows']
++    require(contract_rows==population,'contract metadata row total changed')
++    consumed=report.get('parsed_input_sha256')
++    require(isinstance(consumed,dict) and bool(consumed),'consumed input fingerprints missing')
++    consumed_paths={}
++    for name,digest in consumed.items():
++        path=reference({'path':name,'sha256':digest})
++        require(path not in consumed_paths,'duplicate consumed path')
++        consumed_paths[path]=digest
++    consumer_code={research/'rentlab'/name for name in (
++        'engine.py','input_contracts.py','feature_store.py','vintage_counts.py')}
++    consumer_code.add(research/'rust_money/target/release/bc-money.exe')
++    required_consumed=consumer_code|contract_paths|{observation_path}|{
++        local(refs[name]['path']) for name in ('contract_manifest','feature_manifest','hold_register')}
++    require(required_consumed.issubset(consumed_paths),'consumed input/code closure missing')
++    # New launch-only modules may extend the snapshot; already consumed code may not be rebased.
++    for name in ('contract_manifest','feature_manifest','hold_register'):
++        require(consumed_paths[local(refs[name]['path'])]==refs[name]['sha256'],
++                'consumed input digest does not bind '+name)
++    review=documents['join_review']
++    require(review.get('verdict')=='PASS' and review.get('open_actionable_findings')==[],
++            'independent integration review missing/open')
++    bindings=review.get('input_code_report_sha256',{})
++    require(isinstance(bindings,dict),'review bindings missing')
++    reviewed_paths={}
++    for name,digest in bindings.items():
++        path=reference({'path':name,'sha256':digest})
++        require(path not in reviewed_paths,'duplicate review binding path')
++        reviewed_paths[path]=digest
++    for name in ('join_report','feature_manifest','contract_manifest'):
++        require(reviewed_paths.get(local(refs[name]['path']))==refs[name]['sha256'],
++                'review does not bind '+name)
++    require(documents['protected_stop'].get('status')=='stopped_by_user','protected stop changed')
++    # Recheck parsed evidence and code before returning the approved paths to a caller.
++    require(all(file_sha256(path)==digest for path,digest in checked.items()),'input changed during gate')
++    require(manifest.read_bytes()==raw and research_code_snapshot(research)==plan['code_sha256'],
++            'freeze/code changed during gate')
++    return plan
+diff --git "a/14\354\260\250/rentlab/frozen_runner.py" "b/14\354\260\250/rentlab/frozen_runner.py"
+new file mode 100644
+index 0000000..2147a5a
+--- /dev/null
++++ "b/14\354\260\250/rentlab/frozen_runner.py"
+@@ -0,0 +1,277 @@
++"""Sequential v14 supervisor. Execution requires an externally hashed final freeze."""
++from __future__ import annotations
++import argparse
++import json
++import os
++from pathlib import Path
++import sys
++import sysconfig
++import uuid
++from importlib import metadata
++from .frozen_execution import load_frozen_plan, check_resources, file_sha256, require
++from .execution_environment import resource_snapshot
++from .runtime import RunLock, atomic_json, now, save_owned_state, read_state_json
++from .owned_child import run_owned_child
++
++STEPS=(
++    {'name':'primary_general','fits':8,'output':'주분석/결과','holdout':None},
++    {'name':'primary_seoul','fits':8,'output':'주분석/홀드아웃결과','holdout':'서울특별시'},
++    {'name':'primary_combined','fits':0,'output':'주분석/가설통합결과','holdout':'서울특별시'},
++    {'name':'exploratory_general','fits':8,'output':'탐색/전국','holdout':None},
++    {'name':'exploratory_seoul','fits':8,'output':'탐색/서울','holdout':'서울특별시'},
++)
++
++def runtime_fingerprint():
++    return dict(python=sys.version,executable_sha256=file_sha256(sys._base_executable),
++        packages={name:metadata.version(name) for name in
++            ('numpy','pandas','scikit-learn','scipy','threadpoolctl','matplotlib','joblib')},
++        scope='versions_and_base_executable_bytes_not_all_installed_package_bytes')
++
++def _check_runtime(plan):
++    actual=runtime_fingerprint()
++    require(plan.get('runtime_fingerprint')==actual,'frozen runtime fingerprint missing/changed')
++    return actual
++
++def _dashboard_path(root):
++    return Path(root)/'공개 검토 기록/새 연구 14차/실행진행.json'
++
++def _read_state(path):
++    state=read_state_json(path)
++    require(isinstance(state,dict),'execution state must be a JSON object')
++    return state
++
++def _save_progress(path,state):
++    if Path(path).exists():_read_state(path)
++    return save_owned_state(path,state)
++
++def _mirror_progress(root,state):
++    keys=('run_id','status','stage','started_at','finished_at','updated_at',
++          'expected_model_fits','completed_model_fits','progress_unit')
++    public={key:state[key] for key in keys if key in state}
++    return _save_progress(_dashboard_path(root),public)
++
++def _check_resources(root,plan):
++    observed=resource_snapshot(root)
++    check_resources(plan['resource_policy'],available_memory_bytes=observed['available_memory_bytes'],
++                    free_disk_bytes=observed['free_disk_bytes'])
++    return observed
++
++def _verify_outputs(root,plan,output):
++    from .result_rows import compare_prediction_rows
++    summaries={};paths=[]
++    for step in STEPS:
++        path=output/step['output']/'summary.json';paths.append(path)
++    for target in ('jeonse','monthly'):
++        paths.extend([output/'주분석/결과'/f'{target}_predictions.csv',
++            output/'주분석/홀드아웃결과'/f'{target}_predictions.csv',
++            output/'탐색/전국'/f'{target}_expansion_predictions.csv',
++            output/'탐색/서울'/f'{target}_expansion_predictions.csv'])
++    before={str(path.relative_to(output)):file_sha256(path) for path in paths}
++    for step in STEPS:
++        path=output/step['output']/'summary.json'
++        summaries[step['name']]=json.loads(path.read_text(encoding='utf-8-sig'))
++    contract=(root/plan['references']['contract_manifest']['path']).resolve()
++    sources=summaries['primary_general'].get('provenance',{}).get('sources')
++    require(bool(sources),'source provenance missing')
++    for name,summary in summaries.items():
++        require(summary.get('mode')=='REAL','non-real saved result')
++        provenance=summary.get('provenance',{})
++        require(provenance.get('manifest')==str(contract) and provenance.get('sources')==sources,
++                'saved result input provenance differs')
++        if name.startswith('exploratory'):
++            require(summary.get('evaluation_mode')=='retrospective_snapshot' and
++                    summary.get('inference_role')=='exploratory','exploratory role/mode changed')
++            feature=json.loads((root/plan['references']['feature_manifest']['path']).read_text(encoding='utf-8-sig'))
++            require(summary.get('feature_sha256')==feature['sha256'],'saved feature digest differs')
++            require(summary.get('join_audit',{}).get('features',{}).get('regional_store_count',{}).get('matched_rows')==2827395,
++                    'saved matched count changed')
++            require(summary['join_audit']['features']['regional_store_count'].get('unmatched_rows')==30054,
++                    'saved missing count changed')
++        elif name!='primary_combined':
++            expected=None if name=='primary_general' else '서울특별시'
++            require(summary.get('holdout_region')==expected,'saved primary holdout changed')
++    rows={}
++    for target,count,unknown in (('jeonse',372671,3),('monthly',377571,1)):
++        rows[target]=compare_prediction_rows(output/'주분석/결과'/f'{target}_predictions.csv',
++            output/'주분석/홀드아웃결과'/f'{target}_predictions.csv',
++            output/'탐색/전국'/f'{target}_expansion_predictions.csv',
++            output/'탐색/서울'/f'{target}_expansion_predictions.csv',region='서울특별시')
++        require(rows[target]['general_rows']==count and rows[target]['unknown_clusters']==unknown,
++                'fixed test population/unknown clusters changed')
++    require(before=={str(path.relative_to(output)):file_sha256(path) for path in paths},
++            'saved outputs changed during identity verification')
++    return dict(status='saved_prediction_identity_verified_not_scientific_approval',
++        targets=rows,artifact_sha256=before,duplicate_comparison_note='basic and without_local_context use the same feature set; not independent findings')
++
++def _launch_step(root,plan,step,output,state,should_stop,poll):
++    folder=output/'감독기록';request=folder/(step['name']+'_request.json')
++    spec=dict(root=str(root),freeze=state['freeze_manifest'],freeze_sha256=state['freeze_sha256'],
++        output=str(output),step=step,run_id=state['run_id'],parent_pid=os.getpid())
++    atomic_json(request,spec)
++    paths=[str((root/plan['research_root']).resolve()),sysconfig.get_path('purelib')]
++    payload=(f'import sys;sys.path[:0]={paths!r};'
++        f'from rentlab.frozen_runner import child_main;child_main({str(request)!r},{file_sha256(request)!r})')
++    env=os.environ.copy()
++    for key in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS'):env[key]='2'
++    env['PYTHONUTF8']='1'
++    result=run_owned_child([sys._base_executable,'-I','-B','-X','utf8','-c',payload],cwd=root,
++        env=env,log=folder/(step['name']+'.log'),marker=folder/(step['name']+'.start'),
++        should_stop=should_stop,on_poll=poll)
++    telemetry=folder/(step['name']+'_fits.json')
++    result['completed_fits']=0
++    if telemetry.is_file():
++        fit=read_state_json(telemetry)
++        require(fit.get('token')==state['run_id'],'child telemetry ownership differs')
++        result['completed_fits']=fit['completed']
++        if result['returncode']==0:
++            require(fit.get('status')=='completed' and fit.get('expected')==step['fits'] and fit['completed']==step['fits'],
++                    'child completed fit budget differs')
++    elif result['returncode']==0:raise ValueError('successful child telemetry missing')
++    return result
++
++def execute(root,freeze,expected_sha256):
++    root=Path(root).resolve();freeze=Path(freeze).resolve()
++    plan=load_frozen_plan(root,freeze,expected_sha256)
++    output=(root/plan['output_root']).resolve()
++    require(not output.exists(),'new output folder required')
++    contract=(root/plan['references']['contract_manifest']['path']).resolve()
++    with RunLock(contract.parent/'.experiment.lock'):
++        load_frozen_plan(root,freeze,expected_sha256)
++        observed=_check_resources(root,plan)
++        _check_runtime(plan)
++        output.mkdir(parents=True,exist_ok=False);(output/'감독기록').mkdir()
++        state_path=output/'학습진행.json'
++        state=dict(run_id=uuid.uuid4().hex,pid=os.getpid(),status='running',stage='preflight',
++            started_at=now(),freeze_manifest=str(freeze),freeze_sha256=expected_sha256,
++            expected_model_fits=32,completed_model_fits=0,progress_unit='completed_outer_model_fit_calls_not_research_completion',
++            research_completed=False,steps=[],resources=[observed])
++        atomic_json(state_path,state)
++        mirror=_dashboard_path(root)
++        mirror.parent.mkdir(parents=True,exist_ok=True)
++        def stop():
++            if (output/'중지요청.json').exists():return True
++            current=_read_state(state_path)
++            mirrored=_read_state(mirror)
++            return (current.get('run_id')!=state['run_id'] or current.get('status')=='stopped_by_user' or current.get('stage')=='stopped_by_user'
++                or mirrored.get('run_id')!=state['run_id'] or mirrored.get('status')=='stopped_by_user')
++        def save():
++            if not _save_progress(state_path,state):raise KeyboardInterrupt('execution state ownership/stop changed')
++            if not _mirror_progress(root,state):raise KeyboardInterrupt('dashboard execution ownership/stop changed')
++        try:
++            if mirror.exists():
++                previous=mirror.read_bytes()
++                (output/'감독기록/선행대시보드상태.json').write_bytes(previous)
++                prior=json.loads(previous.decode('utf-8-sig'))
++                require(isinstance(prior,dict),'prior dashboard state must be a JSON object')
++                require(prior.get('status')!='running','another dashboard execution is running')
++            atomic_json(mirror,{key:state[key] for key in ('run_id','status','stage')})
++            save()
++            for step in STEPS:
++                if stop():raise KeyboardInterrupt('explicit execution stop')
++                load_frozen_plan(root,freeze,expected_sha256,require_new_output=False)
++                state['resources'].append(_check_resources(root,plan));state['stage']=step['name'];save()
++                _check_runtime(plan)
++                base=state['completed_model_fits']
++                def poll(pid):
++                    state['child_pid']=pid;state['updated_at']=now()
++                    telemetry=output/'감독기록'/(step['name']+'_fits.json')
++                    if telemetry.is_file():
++                        fit=read_state_json(telemetry)
++                        require(fit.get('token')==state['run_id'],'telemetry owner differs')
++                        require(type(fit.get('completed')) is int and 0<=fit['completed']<=step['fits'],'invalid fit progress')
++                        state['completed_model_fits']=base+fit['completed']
++                    save()
++                result=_launch_step(root,plan,step,output,state,stop,poll)
++                state['steps'].append(dict(name=step['name'],**result));state['child_pid']=None
++                if result['stopped'] or stop():raise KeyboardInterrupt('explicit execution stop')
++                require(result['returncode']==0,'child failed: '+str(result['returncode']))
++                require(result['completed_fits']==step['fits'],'fit budget differs')
++                state['completed_model_fits']=base+result['completed_fits'];save()
++                load_frozen_plan(root,freeze,expected_sha256,require_new_output=False)
++            state['stage']='saved_output_identity_check';save()
++            verification=_verify_outputs(root,plan,output)
++            atomic_json(output/'결과행_검사.json',verification)
++            load_frozen_plan(root,freeze,expected_sha256,require_new_output=False)
++            _check_runtime(plan)
++            if stop():raise KeyboardInterrupt('explicit execution stop')
++            require(state['completed_model_fits']==32,'total fit budget differs')
++            state.update(status='training_outputs_ready_for_review',stage='review_pending')
++        except KeyboardInterrupt as error:
++            state.update(status='stopped_by_user',stage='stopped_by_user',error=str(error))
++        except BaseException as error:
++            state.update(status='failed',stage='failed',error_type=type(error).__name__,error=str(error))
++        finally:
++            state['finished_at']=now()
++            persistence_errors=[]
++            def persist(call):
++                try:return call()
++                except Exception as error:
++                    persistence_errors.append(type(error).__name__+': '+str(error));return False
++            state_saved=persist(lambda:_save_progress(state_path,state))
++            mirror_saved=persist(lambda:_mirror_progress(root,state))
++            if not state_saved or not mirror_saved:
++                terminal='failed' if persistence_errors else 'stopped_by_user'
++                state.update(status=terminal,stage=terminal,
++                             error='final state save refused: external stop or ownership changed')
++                persist(lambda:_save_progress(state_path,state));persist(lambda:_mirror_progress(root,state))
++            if persistence_errors:
++                state.update(status='failed',stage='failed',persistence_errors=persistence_errors)
++            atomic_json(output/'감독종료.json',state)
++        return 0 if state['status']=='training_outputs_ready_for_review' else 130 if state['status']=='stopped_by_user' else 2
++
++def child_main(request,expected_sha256):
++    request=Path(request)
++    require(file_sha256(request)==expected_sha256,'child request changed')
++    spec=json.loads(request.read_text(encoding='utf8'));root=Path(spec['root']);output=Path(spec['output']);step=spec['step']
++    require(spec['parent_pid']==os.getppid(),'child parent ownership differs')
++    require(step in STEPS,'unplanned child step')
++    plan=load_frozen_plan(root,spec['freeze'],spec['freeze_sha256'],require_new_output=False)
++    require(output==(root/plan['output_root']).resolve(),'child output differs')
++    contract=(root/plan['references']['contract_manifest']['path']).resolve()
++    try:
++        with RunLock(contract.parent/'.experiment.lock'):pass
++    except RuntimeError:pass
++    else:raise ValueError('supervisor shared lock missing')
++    def stop():
++        state=_read_state(output/'학습진행.json')
++        mirrored=_read_state(_dashboard_path(root))
++        return ((output/'중지요청.json').exists() or state.get('run_id')!=spec['run_id'] or state.get('status')!='running' or state.get('stage')!=step['name']
++            or mirrored.get('run_id')!=spec['run_id'] or mirrored.get('status')=='stopped_by_user')
++    if stop():raise KeyboardInterrupt('child stop before import')
++    from . import engine, expansion
++    from .experiment_runner import combine_results
++    from .fit_telemetry import track_fits
++    from .execution_environment import checked_threadpools
++    from threadpoolctl import threadpool_limits
++    folder=output/'감독기록'
++    with threadpool_limits(limits=2):
++        pools=checked_threadpools()
++        runtime=_check_runtime(plan)
++        atomic_json(folder/(step['name']+'_runtime.json'),dict(pid=os.getpid(),python=sys.version,
++            executable=sys.executable,runtime_fingerprint=runtime,threadpools=pools,resources=_check_resources(root,plan)))
++        with track_fits(folder/(step['name']+'_fits.json'),token=spec['run_id'],expected=step['fits'],
++                        should_stop=stop,thread_check=checked_threadpools):
++            if step['name'].startswith('primary_') and step['name']!='primary_combined':
++                engine.run(output/step['output'],manifest=contract,holdout_region=step['holdout'])
++            elif step['name']=='primary_combined':
++                primary=output/'주분석'
++                main=json.loads((primary/'결과/summary.json').read_text(encoding='utf8'))
++                held=json.loads((primary/'홀드아웃결과/summary.json').read_text(encoding='utf8'))
++                combine_results(primary,main,held,contract,'서울특별시')
++            else:
++                expansion.evaluate(contract,root/plan['references']['feature_manifest']['path'],
++                    output/step['output'],mode='retrospective_snapshot',holdout=step['holdout'])
++        checked_threadpools()
++        _check_runtime(plan)
++    if stop():raise KeyboardInterrupt('child stop after analysis')
++
++def main(argv=None):
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--root',required=True,type=Path);parser.add_argument('--freeze',required=True,type=Path)
++    parser.add_argument('--sha256',required=True);parser.add_argument('--execute',action='store_true')
++    args=parser.parse_args(argv)
++    if not args.execute:
++        print(json.dumps({'status':'planned','training_started':False,'steps':STEPS},ensure_ascii=False));return 0
++    return execute(args.root,args.freeze,args.sha256)
++
++if __name__=='__main__':raise SystemExit(main())
+diff --git "a/14\354\260\250/rentlab/indexed_feature_join.py" "b/14\354\260\250/rentlab/indexed_feature_join.py"
+new file mode 100644
+index 0000000..4911c96
+--- /dev/null
++++ "b/14\354\260\250/rentlab/indexed_feature_join.py"
+@@ -0,0 +1,81 @@
++"""Equivalent interval selection using integer ns keys; no per-query pandas filter."""
++import numpy as np
++import pandas as pd
++from .feature_store import MODES,validate_observations
++
++def join_features(contracts,observations,mode='strict_asof',key_column='cluster_id'):
++    if mode not in MODES:raise ValueError('평가 모드 오류')
++    if key_column not in {'cluster_id','region'}:raise ValueError('허용하지 않는 결합키')
++    required={'source_row_id','date',key_column}
++    if not required.issubset(contracts):raise ValueError('계약 식별/날짜/결합키 누락')
++    if contracts.source_row_id.isna().any() or contracts.source_row_id.astype(str).str.strip().eq('').any() or contracts.source_row_id.duplicated().any():raise ValueError('계약 원행 ID 중복/누락')
++    for column in ('source_row_id',key_column):
++        if not contracts[column].dropna().map(lambda value:isinstance(value,str)).all():raise ValueError(f'{column} 식별자는 문자열이어야 합니다')
++    obs=validate_observations(observations)
++    generated={name+suffix for name in set(obs.feature) for suffix in ('','__record','__missing')}
++    if generated & set(contracts.columns):raise ValueError('기존 계약 칼럼 충돌')
++    dates=pd.to_datetime(contracts.date,errors='coerce')
++    if dates.isna().any():raise ValueError('계약일 누락/오류')
++    if dates.dt.tz is not None:raise ValueError('계약일은 현지 달력 날짜여야 합니다')
++    dates=dates.dt.normalize()
++    cutoffs=dates.dt.tz_localize('Asia/Seoul').dt.tz_convert('UTC')
++    day_ns=dates.to_numpy(dtype='datetime64[ns]').view('i8')
++    cutoff_ns=cutoffs.dt.tz_localize(None).to_numpy(dtype='datetime64[ns]').view('i8')
++    keys=contracts[key_column].fillna('').astype(str).tolist()
++    queries=dict.fromkeys(zip(keys,day_ns,cutoff_ns))
++    frame=contracts.copy();audit={'mode':mode,'input_rows':len(frame),'output_rows':len(frame),'historical_availability_proven':False,'features':{},'availability_note':'관측의 공표/유효시점 조건만 검사. 원천 이력 증거 및 학습 정답 시점은 별도 검증 필요.'}
++    nat=np.iinfo(np.int64).min
++    for feature,part in obs.groupby('feature',sort=True):
++        starts=part.valid_from.to_numpy(dtype='datetime64[ns]').view('i8')
++        ends=part.valid_to.to_numpy(dtype='datetime64[ns]').view('i8')
++        pubs=part.published_at.dt.tz_convert('UTC').dt.tz_localize(None).to_numpy(dtype='datetime64[ns]').view('i8')
++        by_key={}
++        for key,start,end,pub,value,source,record in zip(part.entity_key,starts,ends,pubs,part.value,part.source_id,part.record_id):
++            by_key.setdefault(str(key),[]).append((int(start),int(end),int(pub),float(value),str(source)+':'+str(record)))
++        values={};lineage={}
++        for key,day,cutoff in queries:
++            best=None;ties=0
++            for record in by_key.get(key,()):
++                start,end,pub,value,source=record
++                if start<=day and (end==nat or day<end) and (mode!='strict_asof' or pub<cutoff):
++                    if best is None or pub>best[2]:best=record;ties=1
++                    elif pub==best[2]:ties+=1
++            if best is None:continue
++            if ties!=1:raise ValueError('유효기간과 최신 공표시점이 겹치는 후보가 모호합니다')
++            values[(key,day)]=best[3];lineage[(key,day)]=best[4]
++        frame[feature]=np.fromiter((values.get((key,day),np.nan) for key,day in zip(keys,day_ns)),dtype=float,count=len(frame))
++        frame[feature+'__record']=[lineage.get((key,day),'') for key,day in zip(keys,day_ns)]
++        frame[feature+'__missing']=frame[feature].isna().astype(int)
++        audit['features'][feature]={'matched_rows':int(frame[feature].notna().sum()),'unmatched_rows':int(frame[feature].isna().sum()),'source_ids':sorted(set(part.source_id))}
++    if len(frame)!=len(contracts) or frame.source_row_id.tolist()!=contracts.source_row_id.tolist():raise ValueError('결합 후 계약 원행 변경')
++    return frame,audit
++
++
++def verify_selection(contracts,observations,result,mode='strict_asof',key_column='cluster_id'):
++    """Independent scalar Timestamp oracle; verifies every resulting row before fit."""
++    import hashlib,json,math
++    if not result[contracts.columns].equals(contracts):raise ValueError('기존 계약 열/행/자료형 변경')
++    obs=validate_observations(observations)
++    days=pd.to_datetime(contracts.date).dt.normalize()
++    cutoffs=days.dt.tz_localize('Asia/Seoul').dt.tz_convert('UTC')
++    day_ns=days.to_numpy(dtype='datetime64[ns]').view('i8')
++    cutoff_ns=cutoffs.dt.tz_localize(None).to_numpy(dtype='datetime64[ns]').view('i8')
++    keys=contracts[key_column].fillna('').astype(str).tolist()
++    queries=dict.fromkeys(zip(keys,day_ns,cutoff_ns));digest=hashlib.sha256()
++    for feature,part in obs.groupby('feature',sort=True):
++        if not pd.api.types.is_integer_dtype(result[feature+'__missing'].dtype):raise ValueError('결측 지시자는 정수형 0/1이어야 합니다')
++        by_key={}
++        for row in part.itertuples(index=False):by_key.setdefault(str(row.entity_key),[]).append(row)
++        expected={}
++        for key,day_number,cutoff_number in queries:
++            day=pd.Timestamp(int(day_number));cutoff=pd.Timestamp(int(cutoff_number),tz='UTC')
++            eligible=[row for row in by_key.get(key,()) if row.valid_from<=day and (pd.isna(row.valid_to) or day<row.valid_to) and (mode!='strict_asof' or row.published_at<cutoff)]
++            if not eligible:expected[(key,day_number)]=(None,'',1);continue
++            latest=max(row.published_at for row in eligible);selected=[row for row in eligible if row.published_at==latest]
++            if len(selected)!=1:raise ValueError('기준 계산의 최신 공표시점 모호')
++            row=selected[0];expected[(key,day_number)]=(float(row.value),str(row.source_id)+':'+str(row.record_id),0)
++        for row_id,key,day,value,record,missing in zip(result.source_row_id,keys,day_ns,result[feature],result[feature+'__record'],result[feature+'__missing']):
++            ev,er,em=expected[(key,day)]
++            if not ((em==1 and math.isnan(value)) or (em==0 and value==ev)) or record!=er or missing!=em:raise ValueError('기준 계산과 특징값/출처/결측 불일치')
++            digest.update((json.dumps([str(row_id),feature,ev,er,em],ensure_ascii=False,separators=(',',':'))+'\n').encode('utf8'))
++    return {'status':'all_rows_scalar_selection_equal','rows':len(result),'unique_key_date_cutoffs':len(queries),'selected_value_record_missing_sha256':digest.hexdigest(),'full_original_pandas_join_replayed':False,'reference':'scalar Timestamp interval/latest-publication oracle; same declared source semantics, not historical truth'}
+diff --git "a/14\354\260\250/rentlab/input_contracts.py" "b/14\354\260\250/rentlab/input_contracts.py"
+new file mode 100644
+index 0000000..2ac2b74
+--- /dev/null
++++ "b/14\354\260\250/rentlab/input_contracts.py"
+@@ -0,0 +1,44 @@
++"""저장 표 구조와 홀드아웃 고정 실행 조건의 공통 계약."""
++import csv
++import io
++import pandas as pd
++
++
++def strict_csv(raw, *, required=(), encoding='utf-8-sig', dtype=str):
++    """같은 바이트의 원문 열·행 수를 확인하고 문자열 값을 보존한다."""
++    try:
++        text=raw.decode(encoding)
++        if '\x00' in text:raise ValueError('CSV NUL 문자로 인한 셀 잘림 위험')
++        reader=csv.reader(io.StringIO(text,newline=''),strict=True)
++        header=next(reader,None)
++        if (not header or any(not name.strip() for name in header)
++                or len(set(header))!=len(header) or not set(required).issubset(header)):
++            raise ValueError('CSV 머리글 중복/공란/필수 칼럼 누락')
++        for number,row in enumerate(reader,2):
++            if len(row)!=len(header):raise ValueError(f'CSV {number}번째 논리 행의 칼럼 수 불일치/빈 행')
++    except (csv.Error,UnicodeError,LookupError) as error:
++        raise ValueError('CSV 인코딩/인용 구조 오류') from error
++    # 검사를 위해 원행 목록을 복제하지 않는다. 같은 바이트를 읽어 문자열 ID를 보존한다.
++    return pd.read_csv(io.BytesIO(raw),encoding=encoding,dtype=dtype,keep_default_na=False)
++
++
++def validate_holdout_settings(ordinary, held):
++    """고정 버전/추정기 인자는 같아야 하며 학습된 선택값/반복수는 비교하지 않는다."""
++    targets=ordinary.get('targets');other_targets=held.get('targets')
++    if not isinstance(targets,dict) or not isinstance(other_targets,dict) or set(targets)!=set(other_targets):
++        raise ValueError('일반/홀드아웃 목표 집합 불일치')
++    for name,metadata in targets.items():
++        other=other_targets[name]
++        if not isinstance(metadata,dict) or not isinstance(other,dict):raise ValueError('목표별 메타데이터 형식 오류')
++        for field in ('versions','estimator_details','no_deposit_estimator_details'):
++            left,right=metadata.get(field,{}),other.get(field,{})
++            if not isinstance(left,dict) or not isinstance(right,dict):raise ValueError('실행 버전/설정 형식 오류')
++            if field=='versions':
++                if left!=right:raise ValueError('일반/홀드아웃 실행 라이브러리 버전 불일치')
++            else:
++                if any(not isinstance(v,dict) or not isinstance(v.get('parameters'),dict) for v in list(left.values())+list(right.values())):
++                    raise ValueError('추정기 고정 설정 근거 누락/오류')
++                if {k:v['parameters'] for k,v in left.items()}!={k:v['parameters'] for k,v in right.items()}:
++                    raise ValueError('일반/홀드아웃 추정기 설정 불일치')
++        if ordinary.get('mode')=='REAL' and (not metadata.get('versions') or not metadata.get('estimator_details')):
++            raise ValueError('REAL 홀드아웃 실행 버전/고정 설정 근거 누락')
+diff --git "a/14\354\260\250/rentlab/kapt_coordinates.py" "b/14\354\260\250/rentlab/kapt_coordinates.py"
+new file mode 100644
+index 0000000..cd9af8d
+--- /dev/null
++++ "b/14\354\260\250/rentlab/kapt_coordinates.py"
+@@ -0,0 +1,107 @@
++"""KAPT 지도 원좌표 검증. 공식 JS의 PROJ 정의 사용; 충돌 대표점 추정 금지."""
++from __future__ import annotations
++import argparse
++import csv
++import hashlib
++import json
++import math
++import re
++import shutil
++import tempfile
++from collections import Counter,defaultdict
++from pathlib import Path
++from pyproj import CRS,Transformer,__version__ as pyproj_version
++from pyproj.exceptions import ProjError
++from .runtime import now,atomic_json
++
++# 공식 knew_map.js knew_fn_coordinate(flag=1)의 정의를 그대로 사용한다.
++# 원문 주석의 EPSG 번호와 별도로 실제 매개변수 전체를 보존한다.
++SOURCE_PROJ='+proj=tmerc +lat_0=38 +lon_0=127.0028902777778 +k=1 +x_0=200000 +y_0=500000 +ellps=bessel +units=m +no_defs +towgs84=-115.80,474.99,674.11,1.16,-2.31,-1.63,6.43'
++
++
++def validate_coordinates(records):
++    if not records:raise ValueError('빈 지도 좌표 자료')
++    grouped=defaultdict(list)
++    for r in records:
++        if not isinstance(r,dict) or not isinstance(r.get('kaptCode'),str) or not r['kaptCode'].strip():raise ValueError('단지코드 누락')
++        grouped[r['kaptCode']].append(r)
++    transformer=Transformer.from_crs(CRS.from_proj4(SOURCE_PROJ),CRS.from_epsg(4326),always_xy=True)
++    result=[]
++    for code,rows in sorted(grouped.items()):
++        points=set();invalid=False;missing=False
++        for r in rows:
++            x,y=r.get('xCoord'),r.get('yCoord')
++            if x is None or y is None:missing=True;continue
++            try:
++                if isinstance(x,bool) or isinstance(y,bool):raise ValueError('boolean coordinate')
++                x,y=float(x),float(y)
++                if not math.isfinite(x) or not math.isfinite(y) or (x==0 and y==0):raise ValueError('invalid coordinate')
++                points.add((x,y))
++            except (TypeError,ValueError):invalid=True
++        lon=lat=None
++        if invalid:status='invalid_coordinates'
++        elif missing:status='missing_coordinates'
++        elif len(points)!=1:status='conflicting_coordinates'
++        else:
++            x,y=next(iter(points))
++            try:lon,lat=transformer.transform(x,y,errcheck=True)
++            except (ProjError,ValueError,OverflowError):status='projection_error';lon=lat=None
++            else:
++                status='valid_current_map_point' if math.isfinite(lon) and math.isfinite(lat) and 124<=lon<=132 and 32<=lat<=39.5 else 'outside_korea_bounds'
++                if status!='valid_current_map_point':lon=lat=None
++        result.append(dict(kapt_code=code,longitude=lon,latitude=lat,coordinate_status=status,
++                           source_rows=len(rows),distinct_source_points=len(points)))
++    return result
++
++
++def prepare_snapshot(raw_root,output):
++    raw_root=Path(raw_root).resolve(strict=True);output=Path(output).resolve()
++    if output.exists():raise ValueError('새 출력 폴더 필요')
++    manifest_path=raw_root/'manifest.json';manifest=json.loads(manifest_path.read_text(encoding='utf-8-sig'))
++    rows=[];receipts=manifest.get('receipts',[])
++    if not receipts:raise ValueError('원응답 영수증 없음')
++    page_payload=(raw_root/'source_page.html').read_bytes();method=raw_root/'coordinate_method.js';method_payload=method.read_bytes()
++    if hashlib.sha256(page_payload).hexdigest()!=manifest.get('source_page_sha256') or hashlib.sha256(method_payload).hexdigest()!=manifest.get('coordinate_method_sha256'):
++        raise ValueError('지도 원페이지/변환 코드 해시 오류')
++    page_codes=re.findall(r'<map[^>]*id="map_(\d{2})"',page_payload.decode('utf-8-sig'))
++    if not page_codes or len(set(page_codes))!=len(page_codes):raise ValueError('지도 지역 목록 누락/중복')
++    codes=set();months=set()
++    for receipt in receipts:
++        p=(raw_root/receipt['path']).resolve(strict=True)
++        if not p.is_relative_to(raw_root):raise ValueError('원응답 경로 오류')
++        payload=p.read_bytes()
++        if hashlib.sha256(payload).hexdigest()!=receipt['sha256']:raise ValueError('원응답 해시 오류')
++        if receipt['province_code'] in codes:raise ValueError('지역 중복')
++        codes.add(receipt['province_code'])
++        query=receipt.get('request',{});month=query.get('searchDate','')
++        if query.get('bjdCode')!=receipt['province_code'] or not isinstance(month,str) or not re.fullmatch(r'\d{4}(?:0[1-9]|1[0-2])',month):raise ValueError('영수증 검색 지역/월 불일치')
++        months.add(month)
++        page=json.loads(payload.decode('utf-8-sig'))['resultList']
++        if not isinstance(page,list) or len(page)!=receipt['rows']:raise ValueError('응답 행 수 오류')
++        rows.extend(page)
++    if len(rows)!=manifest['rows'] or codes!=set(page_codes) or len(months)!=1:raise ValueError('전체 행 수/지역/검색월 범위 오류')
++    search_month=next(iter(months));method_text=method_payload.decode('utf-8-sig')
++    if SOURCE_PROJ not in method_text:raise ValueError('공식 좌표 변환 정의 변경')
++    normalized=validate_coordinates(rows)
++    output.parent.mkdir(parents=True,exist_ok=True);stage=Path(tempfile.mkdtemp(prefix='.coords-',dir=output.parent))
++    try:
++        with (stage/'data.csv').open('x',encoding='utf-8-sig',newline='') as stream:
++            writer=csv.DictWriter(stream,fieldnames=list(normalized[0]));writer.writeheader();writer.writerows(normalized)
++        result=dict(status='validated_current_coordinates_not_feature_approval',source_id='KAPT_PUBLIC_MAP',
++                    source_url='https://www.k-apt.go.kr/cmmn/knewMapView.do',raw_root=str(raw_root),raw_rows=len(rows),
++                    rows=len(normalized),coordinate_status=dict(Counter(r['coordinate_status'] for r in normalized)),
++                    data_path='data.csv',data_sha256=hashlib.sha256((stage/'data.csv').read_bytes()).hexdigest(),
++                    method_sha256=hashlib.sha256(method_payload).hexdigest(),source_proj=SOURCE_PROJ,search_month=search_month,
++                    pyproj_version=pyproj_version,always_xy=True,acquired_at=now(),historical_availability_proven=False,
++                    raw_manifest_sha256=hashlib.sha256(manifest_path.read_bytes()).hexdigest(),feature_ready=False,
++                    limitations=[f'공개 지도 검색월 {search_month}의 현재 응답이며 역사 좌표/운영 이력 증명 아님.',
++                                 '원시 다중 좌표 단지는 대표점/평균/첫 좌표를 선택하지 않고 격리.',
++                                 '지도의 단지점이며 중심점/출입구/측량점/보행거리로 해석할 수 없음.',
++                                 '단지 전체·계약 모집단 포괄성은 별도 연결 감사 필요.'])
++        atomic_json(stage/'manifest.json',result);stage.rename(output);return result
++    except BaseException:shutil.rmtree(stage);raise
++
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--raw-root',required=True);parser.add_argument('--output',required=True)
++    args=parser.parse_args();print(json.dumps(prepare_snapshot(args.raw_root,args.output),ensure_ascii=False,indent=2))
+diff --git "a/14\354\260\250/rentlab/kapt_source.py" "b/14\354\260\250/rentlab/kapt_source.py"
+new file mode 100644
+index 0000000..aa0c868
+--- /dev/null
++++ "b/14\354\260\250/rentlab/kapt_source.py"
+@@ -0,0 +1,124 @@
++"""K-apt 공개 자료실의 현재 기본정보. 원본 XLSX 보존, 연구용 열만 분리."""
++from __future__ import annotations
++import argparse
++import csv
++import hashlib
++import io
++import json
++import re
++import shutil
++import tempfile
++import xml.etree.ElementTree as ET
++from pathlib import Path
++from zipfile import ZipFile, BadZipFile
++import requests
++from .runtime import now, atomic_json
++
++BASE = 'https://www.k-apt.go.kr'
++PAGE = BASE+'/web/board/goKaptBasicExcelDownload.do'
++NS = {'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
++SELECTED = ['시도','시군구','읍면','동리','단지코드','단지명','단지분류','법정동주소','도로명주소',
++            '분양형태','사용승인일','가입일','동수','세대수','관리방식','난방방식','복도유형','건물구조',
++            '승강기(승객용)','승강기(화물용)','승강기(승객+화물)','승강기(장애인)','승강기(비상용)','승강기(기타)',
++            '총주차대수','지상주차대수','지하주차대수','최고층수','최고층수(건축물대장상)','지하층수']
++
++
++def parse_kapt_xlsx(payload: bytes) -> list[dict]:
++    try:
++        archive = ZipFile(io.BytesIO(payload))
++    except BadZipFile as exc: raise ValueError('XLSX ZIP 형식 아님') from exc
++    with archive:
++        if 'xl/worksheets/sheet1.xml' not in archive.namelist(): raise ValueError('첫 시트 없음')
++        if sum(i.file_size for i in archive.infolist()) > 1_000_000_000: raise ValueError('XLSX 확장 크기 초과')
++        strings = []
++        if 'xl/sharedStrings.xml' in archive.namelist():
++            for _, elem in ET.iterparse(archive.open('xl/sharedStrings.xml'), events=('end',)):
++                if elem.tag == '{'+NS['m']+'}si':
++                    strings.append(''.join(t.text or '' for t in elem.findall('.//m:t', NS))); elem.clear()
++        result = []; headers = None; codes = set()
++        for _, row in ET.iterparse(archive.open('xl/worksheets/sheet1.xml'), events=('end',)):
++            if row.tag != '{'+NS['m']+'}row': continue
++            n = int(row.attrib.get('r', 0)); values = {}; formula_columns = set()
++            for cell in row.findall('m:c', NS):
++                address = re.fullmatch(r'([A-Z]+)(\d+)', cell.attrib.get('r',''))
++                if not address or int(address[2]) != n: raise ValueError('셀 주소 오류')
++                col = 0
++                for letter in address[1]: col = col*26+ord(letter)-64
++                if col in values: raise ValueError('셀 중복')
++                if cell.find('m:f', NS) is not None: formula_columns.add(col)
++                if cell.attrib.get('t') == 'inlineStr':
++                    text = ''.join(t.text or '' for t in cell.findall('.//m:t', NS))
++                else:
++                    value = cell.find('m:v', NS); text = '' if value is None else value.text or ''
++                    if cell.attrib.get('t') == 's':
++                        if not re.fullmatch(r'[0-9]+',text): raise ValueError('문자열 참조는 비음수 정수여야 함')
++                        try: text = strings[int(text)]
++                        except (ValueError, IndexError) as exc: raise ValueError('문자열 참조 오류') from exc
++                    elif cell.attrib.get('t') == 'e': raise ValueError('Excel 오류 셀')
++                values[col] = text
++            if n == 2:
++                if not values or len(values.values()) != len(set(values.values())): raise ValueError('머리글 중복')
++                headers = {v:k for k,v in values.items()}
++                if not {'단지코드','단지명','법정동주소','도로명주소','세대수'}.issubset(headers): raise ValueError('KAPT 필수 열 없음')
++            elif n > 2 and any(values.values()):
++                if headers is None: raise ValueError('머리글 순서 오류')
++                code = values.get(headers['단지코드'],'')
++                if not code or code in codes: raise ValueError('단지코드 누락/중복')
++                if formula_columns & {headers[k] for k in SELECTED if k in headers}: raise ValueError('연구 입력 열에 수식 있음')
++                codes.add(code)
++                result.append({**{k:values.get(headers[k],'') for k in SELECTED if k in headers}, 'source_excel_row':n})
++            row.clear()
++    if not result: raise ValueError('KAPT 단지 자료 없음')
++    return result
++
++
++def collect_kapt(output):
++    output = Path(output).resolve()
++    if output.exists(): raise ValueError('새 출력 폴더 필요')
++    output.parent.mkdir(parents=True, exist_ok=True)
++    stage = Path(tempfile.mkdtemp(prefix='.kapt-', dir=output.parent)); receipts = []
++    try:
++        with requests.Session() as session:
++            session.headers['User-Agent'] = 'BalanceCompassResearch/5 (public data download)'
++            response = session.get(BASE+'/web/main/index.do', timeout=(10,60)); response.raise_for_status()
++            response = session.get(PAGE, timeout=(10,60)); response.raise_for_status(); html=response.text
++            # 일반 공개 페이지가 제공하는 CSRF 보호를 그대로 준수한다. 인증 우회 없음.
++            csrf = re.search(r'name="_csrf" content="([^"]+)"', html)
++            seq = re.search(r'name="seq" value="(\d+)"', html)
++            if not csrf or not seq or '단지 기본정보' not in html: raise ValueError('공개 자료실 첨부 페이지 없음')
++            (stage/'source_page.html').write_bytes(response.content)
++            receipts.append(dict(path='source_page.html', sha256=hashlib.sha256(response.content).hexdigest(), url=PAGE, acquired_at=now()))
++            form={'boardType':'03','pageNo':'1','stype':'','keyword':'','seq':seq[1],'scode':'01'}
++            url=BASE+'/web/board/webReference/fileListData.do?seq=BOARD_FILE'
++            response=session.post(url,json=form,headers={'X-CSRF-TOKEN':csrf[1],'Accept':'application/json, */*'},timeout=(10,60))
++            response.raise_for_status(); listing=response.json()
++            (stage/'attachment_list.json').write_bytes(response.content)
++            receipts.append(dict(path='attachment_list.json',sha256=hashlib.sha256(response.content).hexdigest(),url=url,request_json=form,acquired_at=now()))
++            files=listing.get('data',[])
++            if listing.get('code')!='SCC' or not isinstance(files,list) or len(files)!=1: raise ValueError('첨부 목록 모호/오류')
++            file=files[0]
++            if not re.fullmatch(r'\d{8}_단지_기본정보\.xlsx',file.get('fileName','')): raise ValueError('첨부 이름 변경: 수동 확인 필요')
++            if str(file.get('boardSeq'))!=seq[1]: raise ValueError('게시글 첨부 불일치')
++            response=session.get(BASE+'/cmm/file/BOARD/fileDownload.do',params={'key':file['seq'],'fileName':file['fileName']},timeout=(10,60))
++            response.raise_for_status(); payload=response.content
++            (stage/'original.xlsx').write_bytes(payload)
++            receipts.append(dict(path='original.xlsx',sha256=hashlib.sha256(payload).hexdigest(),url=response.url,bytes=len(payload),acquired_at=now()))
++        rows=parse_kapt_xlsx(payload)
++        with (stage/'data.csv').open('x',encoding='utf-8-sig',newline='') as stream:
++            writer=csv.DictWriter(stream,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
++        result=dict(schema_version=1,status='acquired_current_snapshot',source_id='KAPT_FILE',sou
