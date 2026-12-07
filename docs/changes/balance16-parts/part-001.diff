@@ -1,0 +1,1200 @@
+diff --git "a/16\354\260\250/CHANGELOG.md" "b/16\354\260\250/CHANGELOG.md"
+new file mode 100644
+index 0000000..79c3263
+--- /dev/null
++++ "b/16\354\260\250/CHANGELOG.md"
+@@ -0,0 +1,5 @@
++# 16차 변경 기록
++
++[상세 비교](comparison.md) · [연구 설명](README.md)
++
++514회 신규 fit와 전체 선언 비교를 완결하고 저장 결과를 독립 검산했다. 주 세 조건은 모두 미충족으로 보고한다. 원고·자료·모델은 비공개다. 국문31쪽·영문32쪽의 전쪽 시각 확인과 PDF 표시4,174셀 대조를 완료했다. 공개 묶음의 독립 검토와 실제 원격 반영은 별도 영수증으로 구분한다.
+diff --git "a/16\354\260\250/README.md" "b/16\354\260\250/README.md"
+new file mode 100644
+index 0000000..3ceced2
+--- /dev/null
++++ "b/16\354\260\250/README.md"
+@@ -0,0 +1,121 @@
++# 금융 예측과 비용 후 포트폴리오의 종합 비교
++
++[LEVEL 1](#user-content-reading-level-1) · [LEVEL 2](#user-content-reading-level-2) · [LEVEL 3](#user-content-reading-level-3) · [LEVEL 4](#user-content-reading-level-4) · [LEVEL 5](#user-content-reading-level-5)
++
++실제 완료한 16차 단일 종합 연구의 방법과 독립 검산된 저장 결과를 설명한다. 국문31쪽·영문32쪽의 모든 페이지를 시각 검토하고 PDF 표시4,174셀을 별도 대조했다. 공개 묶음의 검토와 실제 원격 반영은 구분한다. 한 금융 주제의 선언된 모델·예측구간·거래정책·민감도를 같은 자료와 시간 계약으로 비교한다. 결과를 보고 후보를 추가하거나 유리한 결과만 별도 논문으로 분리하지 않는다.
++
++현재 연구와 논문을 마친 뒤 연구 작업을 종료하며, 이후 새 실험은 시작하지 않는다. [English](../en/16차/README.md)은 같은 연구 범위와 해석 한계를 사용한다.
++
++<a id="reading-level-1"></a>
++
++## LEVEL 1 Beginner
++
++[English at this level](../en/16차/README.md#user-content-reading-level-1)
++
++| 질문 | 연구에서 하는 일 | 해석 범위 |
++|---|---|---|
++| 무엇을 예측하는가 | 49개 산업 연구 포트폴리오의 일별 총수익률 | 개별 주식이나 직접 거래 가능한 ETF의 체결 자료가 아니다 |
++| 무엇을 비교하는가 | 7개 모델 계열의 예측과 비용을 반영한 자산 배분 | 예측 오차가 작다고 비용 후 성과까지 좋아지는 것은 아니다 |
++| 왜 구간을 쓰는가 | 예측 중심과 함께 불확실성의 폭을 측정한다 | 미래 수익이나 손실 한도를 보장하지 않는다 |
++| 어떻게 끝내는가 | 전체 결과를 독립 검산하고 하나의 양언어 논문과 같은 연구의 부록으로 묶는다 | 학습 완료와 논문·검증 완료는 별개다 |
++
++모델은 과거 자료로 학습하고 이후 날짜를 예측한다. 정책은 예측과 불확실성을 보고 자산 비중을 정하지만, 비용을 지불한 뒤의 현금과 위험자산이 실제 장부상 자산과 일치하는지도 따로 확인한다. 좋은 결과뿐 아니라 비용에 민감한 결과, 부정적 비교, 수렴 경고도 함께 보고한다.
++
++<a id="reading-level-2"></a>
++
++## LEVEL 2 Explorer
++
++[English at this level](../en/16차/README.md#user-content-reading-level-2)
++
++| 단계 | 입력과 처리 | 출력 |
++|---|---|---|
++| 개발 | 2020–2023년의 17개 후보를 분기별 비교 | 계열별 후보와 주 모델 선택 |
++| 보정 | 2024–2025년 예측과 성숙한 잔차를 시간 순서대로 처리 | 선택된 모델·변형의 예측구간 준비 |
++| 평가 | 2026년 1–3분기의 사전 선언된 비교 | 예측·포트폴리오·비용·강건성 표 |
++| 독립 검토 | 저장 결과와 별도 수치 계산 대조 | 채택 또는 구체적인 불일치 기록 |
++
++2026년 이전 분기의 정답은 충분히 성숙한 뒤 후속 분기 학습에 들어갈 수 있다. 따라서 2026년 전체를 영구적으로 학습에서 제외한 단일 고정 홀드아웃이라고 설명하지 않는다. 이전 정규화 과정에서 전체 기간을 파싱했을 가능성과 당시 사람의 열람 여부 미확인도 보존한다.
++
++<a id="reading-level-3"></a>
++
++## LEVEL 3 Practitioner
++
++[English at this level](../en/16차/README.md#user-content-reading-level-3)
++
++| 고정 범위 | 선언값 | 확인할 산출물 |
++|---|---|---|
++| 모델 | 평균, Ridge, Elastic Net, HGB, Random Forest, Extra Trees, MLP; 총 17후보 | 개발 후보 17개 비교표 |
++| 학습 예산 | 개발 272 + 보정 176 + 평가 66 = 514회 | 신규/복원 카운터 및 514개 작업 영수증 |
++| 예측 맥락 | 기본 계열과 특징·창·시드 변형을 합한 42맥락 | 점 예측·구간·산업·날짜별 표 |
++| 정책 비교 | 9정책 × 비용 0/1/5/10/25bp × 주기 1/5/21일 및 선언 맥락 | 전체 5,670행; 중복 경로 alias 명시 |
++| 주 설정 | 비용 5bp, 거래주기 5일, 구간 alpha 0.1 | 주 비교와 민감도 표 |
++| 통계 | 주 효과 3개, 블록 20일, 9,999회; 보조 10/40일 | 가족 보정 및 부호·단위 검산 |
++
++현재 실행을 재현하겠다는 이유로 완료된 학습을 중복 시작하지 않는다. 실행 명령·입력 취득·권리·런타임·저장 복원 방법은 아래 공개 코드 범위와 재현 한계에 명시한다. 로컬 경로나 비공개 파일을 공개 저장소에서 이용할 수 있는 링크처럼 표시하지 않는다.
++
++<a id="reading-level-4"></a>
++
++## LEVEL 4 Advanced
++
++[English at this level](../en/16차/README.md#user-content-reading-level-4)
++
++| 구성 | 핵심 계약 | 별도로 검토할 실패 경계 |
++|---|---|---|
++| 시점 | 신호 i → 체결 i+1 → 정답 수익률 i+2 | 아직 성숙하지 않은 정답의 학습·보정 유입 |
++| 전처리 | 모델별 선언에 따른 학습 자료 전용 스케일러 | 평가 자료를 이용한 재학습·선택 |
++| 회계 | 거래비용 암묵식과 비용 후 자기금융 | 현금·위험자산·비용·파산 처리 불일치 |
++| 정책 | 신호 시점에 거래 허용을 판단하고 체결 시점에 수량·비용 반영 | 미래 체결 가격으로 신호 판단을 바꾸는 오류 |
++| 체크포인트 | 같은 입력·모델·설정일 때 복원하고 fit 생략 | 진행 숫자를 모델 복원 증거로 취급하는 오류 |
++| 경고 | 저장된 원문·범주·학습 경계를 그대로 전사 | 경고가 없다는 사실을 수렴이나 실제 반복수 검증으로 확대 |
++
++산업 변동성의 표준편차와 시장 변동성 하위집단의 표준편차는 정의가 다르다. 구간 정규화는 산업 21일 표준편차 ddof=1을 사용하며, 하위집단은 동일가중 시장 21개 관측의 ddof=0을 사용한다. 코드 설명과 원고에서 둘을 섞지 않는다.
++
++<a id="reading-level-5"></a>
++
++## LEVEL 5 Expert
++
++[English at this level](../en/16차/README.md#user-content-reading-level-5)
++
++| 주장 또는 증거 | 허용되는 해석 | 확대하지 않는 범위 |
++|---|---|---|
++| 514회 학습 | 선언된 실제 외부 fit 호출의 완결성 | 모델 내부 반복수나 연구 완료율 |
++| 5,670행 | 선언된 정책·맥락·민감도 조합의 보고 완결성 | 독립적인 확인적 가설 5,670개 |
++| 잔차 기반 구간 | 저장된 포함률·폭·구간점수의 실측 비교 | 비정상 시계열·49산업의 동시 포함 보장 |
++| 블록 부트스트랩 | 저장된 고정 경로에 조건부인 불확실성 | 모델 선택·재학습 전 과정의 불확실성 |
++| 현재 빈티지 자료 | 자료의 경제적 날짜에 따른 시점 계약 | 실제 과거 공표시각·당시 이용 가능성의 PIT 인증 |
++| 단일 종합 논문 | 선언한 유한 범위를 빠짐없이 보고 | 존재 가능한 모든 모델·전략의 전수 탐색 |
++
++원자료 재배포 권리는 별도 확인하며 현재 빈티지의 연구 포트폴리오를 실제 투자상품과 동일시하지 않는다. 같은 자료와 많은 모델을 비교한다는 사실 자체로 독창성을 주장하지 않는다. 검증 결과에 따라 효과 크기와 불확실성, 무효 또는 불리한 결과를 같은 버전에 보고한다.
++
++
++## 실제 결과와 판정
++
++| 주 효과 | 추정값 | 가족 보정 조건부 구간 | 사전 조건 |
++|---|---:|---:|---|
++| Band − AI 일평균 순수익 | −0.733 bp/일 | [−2.756, 0.927] bp/일 | 양의 차이 근거 미충족 |
++| AI − Band ES95 | −6.740 bp | [−23.835, 2.083] bp | Band 위험 감소 근거 미충족 |
++| 포함률 − 90% | −0.641 %p | [−2.922, 1.528] %p | 전체 구간이 (−2, 2)%p 안에 있는 동등성 조건 미충족 |
++
++주 모델은 개발 단계에서 평균 기준을 제외한 기계학습 계열 중 선택한 Extra Trees이며, 정책 강도는 λ=0.05다. 주 설정은 비용 5bp·재조정 주기 5거래일·normalized252 구간이다. 단순 평균 기준이 개발 MAE에서 더 낮았다는 사실도 보존한다. 세 조건의 미충족은 차이가 정확히 0이라는 증명이나 모든 정책의 열등성 판정이 아니다. 반올림 표시는 원래 판정을 바꾸지 않는다.
++
++514회는 모두 신규 외부 fit이며, 복원 재사용은 0회다. 5,670행은 4,380개 고유 회계 경로와 42개 예측 맥락을 사용한다. 514개 영수증 중 경고 103건(Elastic Net 49건, MLP 54건)을 보존했다. 저장 수치 검산의 225,795개 대조와 11개 비공개 CSV 부록의 668,421셀 전사 대조는 각각 범위가 다른 검사다. 숫자 일치는 실제 주문·하드웨어·원자료의 PIT·권리를 인증하지 않는다.
++
++## 공개 코드 범위와 재현 한계
++
++| 공개 대상 | 위치 | 경계 |
++|---|---|---|
++| 연구 구현 | [bandlab](bandlab/), [기초 모듈](baseline15/) | 이번 동결 실행과 동일한 원문 코드 |
++| 진입점 | [run_comprehensive.py](run_comprehensive.py), [prepare_inputs.py](prepare_inputs.py) | 입력·런타임·소스 지문이 맞는 별도 검토 동결 명세가 필요함 |
++| 회귀·경계 검사 소스 | [tests](tests/) | 실제 시장 자료 재학습과 별개 |
++| 직전 연구와의 차이 | [comparison.md](comparison.md) | 다른 기간·설계를 단순 성능 순위로 합치지 않음 |
++| 원고·전체 결과 | 로컬 비공개 보존 | 미게재 본문·PDF·원자료·모델은 이 공개 묶음에 포함하지 않음 |
++
++실제 환경은 Python 3.12.16, NumPy 2.2.6, scikit-learn 1.7.2, SciPy 1.18.1, joblib 1.6.0이었다. 공개 코드는 원본 실행의 보존본이며, 데이터와 실행 동결 명세를 제외한 이 폴더만으로 원 실험을 즉시 재실행할 수 있다고 주장하지 않는다. 자료는 [49 Industry Portfolios](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_49_ind_port.html)와 [Fama/French Factors](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_factors.html)의 공식 설명을 참고한다. 제공자의 접근·사용 조건은 별도로 확인해야 한다.
++
++검산 도중 binary64 연산 순서와 합 보정의 불연속 경계에서 감사기 불일치가 발견됐다. 원 실패를 보존하고 원 연구 코드·엄격 거래 조건을 바꾸지 않은 채 감사기의 원시 비중 대조와 합 보정 대조를 분리해 검토했다. 최종 저장 수치 감사는 종료 코드 0으로 완료됐다. 이는 모든 기계·런타임에서 엄격 경계의 거래 결정을 비트 단위로 보장한다는 뜻이 아니다.
++
++원고의 작성·검토 완료 여부와 실제 학술지 제출·게재는 구분한다. 저자 정보·이해상충·연구비·자료 권리·제출 동의는 저자의 별도 확인 대상이며 실제 제출은 하지 않았다. 미게재 원고는 비공개로 보존한다.
++
++## 논문 상태
++
++작성은 완료하였으나 아직 게재 예정에 있습니다. 국문31쪽·영문32쪽 원고와 전체11개 CSV부록은 로컬 비공개로 보존하며, 실제 투고·게재는 수행·확인하지 않았습니다. 저자정보와 투고 동의는 별도 확인 대상입니다. 이번 연구 후 추가 실험은 종료합니다.
+diff --git "a/16\354\260\250/bandlab/__init__.py" "b/16\354\260\250/bandlab/__init__.py"
+new file mode 100644
+index 0000000..e69de29
+diff --git "a/16\354\260\250/bandlab/all_results.py" "b/16\354\260\250/bandlab/all_results.py"
+new file mode 100644
+index 0000000..accf7eb
+--- /dev/null
++++ "b/16\354\260\250/bandlab/all_results.py"
+@@ -0,0 +1,207 @@
++"""All declared rows, development-only policy selection, and one primary hypothesis family."""
++from pathlib import Path
++import hashlib,io,json,math,os
++import numpy as np
++from .plan import FAMILIES,evaluation_cells
++from .engine import atomic_json
++from .metrics import point_metrics,interval_metrics,calibrated_widths,portfolio_metrics,conditional_intervals
++from .portfolio import simulate_band
++from baseline15.checkpoint import canonical,guard_path
++
++LAMBDAS={'band_0':0.,'band_001':.01,'band_005':.05,'band_01':.1}
++
++def choose_lambda(scores):
++    if set(scores)!={0.,.01,.05,.1} or not all(math.isfinite(v) for v in scores.values()):
++        raise ValueError('Complete finite development policy scores required')
++    return min(scores,key=lambda value:(-scores[value],value))
++
++def policy_targets(policy,pred,halfwidth):
++    p=np.asarray(pred,dtype=float);h=np.asarray(halfwidth,dtype=float)
++    if p.ndim!=2 or p.shape!=h.shape or not p.size or not np.isfinite(p).all() or not np.isfinite(h).all() or (h<0).any():
++        raise ValueError('Invalid policy prediction panels')
++    if policy in ('equal_weight','buy_hold'):
++        weights=np.full_like(p,1/p.shape[1])
++    else:
++        z=np.clip(p/.002,-5,5)
++        if policy=='penalty':z=z-h/.02
++        elif policy=='risk_only':z=-h/.02
++        elif policy!='ai' and policy not in LAMBDAS:raise ValueError('Undeclared policy')
++        z=z-z.max(axis=1,keepdims=True);weights=np.exp(z);weights/=weights.sum(axis=1,keepdims=True)
++    # Floating quotients must not introduce leverage; preserve relative weights
++    # except for the representable-ULP decrease needed by the exact cost engine.
++    for row in weights:
++        while math.fsum(map(float,row))>1:
++            index=int(np.argmax(row));row[index]=math.nextafter(float(row[index]),0.)
++    return weights
++
++def resolved_cell(cell,primary_family):
++    result=dict(cell)
++    family=primary_family if cell['family']=='selected_primary' else cell['family']
++    series=family if cell['group']=='auxiliary' else cell['series']
++    if cell['policy'] in ('equal_weight','buy_hold'):family_key=series_key='shared'
++    else:family_key,series_key=family,series
++    interval='none' if cell['policy'] in ('equal_weight','buy_hold','ai') else cell['interval']
++    cadence=1 if cell['policy']=='buy_hold' else cell['every']
++    result.update(resolved_family=family,resolved_series=series,
++        canonical_key='|'.join(map(str,(family_key,series_key,interval,cell['period'],cell['policy'],cell['cost_bps'],cadence))))
++    return result
++
++def period_mask(dates,indices,period,first_calibration_target):
++    days=np.asarray(dates);ix=np.asarray(indices)
++    if period=='development_trade':return (days>='20210101')&(days<'20240101')&(ix<=first_calibration_target-2)
++    if period=='calibration':return (days>='20240101')&(days<='20251231')
++    if period=='test':return (days>='20260101')&(days<='20260930')
++    raise ValueError('Undeclared evaluation period')
++
++def combine(packets):
++    ordered=sorted(packets,key=lambda p:int(p['target_indices'][0]))
++    keys=('target_indices','target_dates','origin_indices','pred','y','sigma','rf_origin')
++    out={key:np.concatenate([p[key] for p in ordered]) for key in keys}
++    if (out['target_indices'][1:]<=out['target_indices'][:-1]).any():raise ValueError('Overlapping prediction packet dates')
++    return out
++
++def _store_arrays(folder,key,arrays,identity):
++    folder=guard_path(folder);folder.mkdir(parents=True,exist_ok=True)
++    name=hashlib.sha256(key.encode('utf8')).hexdigest();path=folder/(name+'.npz');receipt=path.with_suffix('.json')
++    if path.exists() or receipt.exists():
++        if not path.is_file() or not receipt.is_file():raise ValueError('Partial evaluation output requires review')
++        record=json.loads(receipt.read_text(encoding='utf8'));raw=path.read_bytes()
++        if record.get('identity')!=identity or record.get('sha256')!=hashlib.sha256(raw).hexdigest():raise ValueError('Evaluation identity/hash mismatch')
++        with np.load(io.BytesIO(raw),allow_pickle=False) as previous:
++            if set(previous.files)!=set(arrays) or any(not np.array_equal(previous[k],arrays[k]) for k in arrays):
++                raise ValueError('Completed evaluation does not match deterministic recomputation')
++        return dict(path=str(path),sha256=record['sha256'])
++    buffer=io.BytesIO();np.savez_compressed(buffer,**arrays);raw=buffer.getvalue()
++    with path.open('xb') as f:f.write(raw);f.flush();os.fsync(f.fileno())
++    record=dict(identity=identity,sha256=hashlib.sha256(raw).hexdigest())
++    atomic_json(receipt,record)
++    return dict(path=str(path),sha256=record['sha256'])
++
++def evaluate_all(collected,selection,dates,returns,rf,output,control,assets=None):
++    if assets is None or len(assets)!=49 or len(set(map(str,assets)))!=49 or any(not str(name).strip() for name in assets):
++        raise ValueError('Exact 49-industry names are required for the full appendix')
++    output=guard_path(output);identity=json.loads((output/'run_identity.json').read_text(encoding='utf8'))
++    first_cal=int(np.flatnonzero(dates>='20240101')[0]);primary=selection['primary_family']
++    base={f:combine(collected[selection['selected'][f]]+collected['selected_'+f]) for f in FAMILIES}
++    variant={name:combine(packets) for name,packets in collected.items() if name.startswith(('feature_','window_')) or '_seed_' in name}
++    contexts={};paths={};point_rows=[]
++    market=np.asarray(returns).mean(axis=1)
++    def signal_vol(ix):return np.array([market[int(j)-22:int(j)-1].std(ddof=0) for j in ix])
++    reference=base[primary];development=reference['target_indices'][(reference['target_dates']>='20200101')&(reference['target_dates']<'20240101')&(reference['target_indices']<=first_cal-2)]
++    thresholds=np.quantile(signal_vol(development),[1/3,2/3],method='linear')
++    def context(series,interval,period):
++        key=(series,interval,period)
++        if key in contexts:return contexts[key]
++        source=variant[series] if series in variant else base[series]
++        mask=period_mask(source['target_dates'],source['target_indices'],period,first_cal)
++        target=source['target_indices'][mask]
++        if not len(target):raise ValueError('Declared result context has no observations')
++        window=252 if interval=='absolute252' else int(interval.removeprefix('normalized'))
++        widths=calibrated_widths(source['target_indices'],source['y'],source['pred'],source['sigma'],target,window=window,normalized=interval!='absolute252')
++        pred=source['pred'][mask];truth=source['y'][mask]
++        mean_source=base['mean'];mean_lookup={int(i):j for j,i in enumerate(mean_source['target_indices'])}
++        mean_prediction=mean_source['pred'][[mean_lookup[int(i)] for i in target]]
++        ctx=dict(indices=target,days=source['target_dates'][mask],pred=pred,y=truth,widths=widths,
++            rf_origin=source['rf_origin'][mask],returns=np.asarray(returns)[target],rf=np.asarray(rf)[target],
++            interval_summary=interval_metrics(truth,pred,widths),volatility=signal_vol(target))
++        ctx['point_zero']=point_metrics(truth,pred,np.zeros_like(pred))
++        ctx['point_mean']=point_metrics(truth,pred,mean_prediction)
++        forecast_groups=[]
++        for label,group_mask in [('vol_low',ctx['volatility']<=thresholds[0]),
++                ('vol_middle',(ctx['volatility']>thresholds[0])&(ctx['volatility']<=thresholds[1])),
++                ('vol_high',ctx['volatility']>thresholds[1])]:
++            count=int(group_mask.sum())
++            forecast_groups.append(dict(group=label,dates=count,under_30_dates=count<30,confirmatory_test=False,
++                point_zero=point_metrics(truth[group_mask],pred[group_mask],np.zeros_like(pred[group_mask])) if count else None,
++                intervals=interval_metrics(truth[group_mask],pred[group_mask],widths[group_mask]) if count else None))
++        industry_rows=[]
++        for index,name in enumerate(assets):
++            intervals=interval_metrics(truth[:,index],pred[:,index],widths[:,index])
++            intervals.pop('date_coverage')
++            industry_rows.append(dict(industry=str(name),dates=len(target),
++                point_zero=point_metrics(truth[:,index],pred[:,index],np.zeros(len(target))),
++                point_mean=point_metrics(truth[:,index],pred[:,index],mean_prediction[:,index]),intervals=intervals,
++                confirmatory_test=False))
++        ctx['stored']=_store_arrays(output/'interval_panels','|'.join(key),
++            dict(target_indices=target,pred=pred,y=truth,halfwidth=widths,observed_sigma=source['sigma'][mask]),dict(identity,context=list(key)))
++        contexts[key]=ctx
++        point_rows.append(dict(series=series,interval=interval,period=period,point_zero=ctx['point_zero'],point_mean=ctx['point_mean'],
++            intervals=ctx['interval_summary'],forecast_groups=forecast_groups,industries=industry_rows,
++            date_metrics=dict(dates=ctx['days'].tolist(),mae=np.abs(truth-pred).mean(axis=1).tolist(),
++                rmse=np.sqrt(((truth-pred)**2).mean(axis=1)).tolist()),source=ctx['stored']))
++        return ctx
++    def account(cell):
++        key=cell['canonical_key']
++        if key in paths:return paths[key]
++        if control() is not True:raise RuntimeError('User control blocks accounting')
++        ctx=context(cell['resolved_series'],cell['interval'],cell['period'])
++        policy=cell['policy'];target=policy_targets(policy,ctx['pred'],ctx['widths'])
++        mode='band' if policy in LAMBDAS else 'buy_hold' if policy=='buy_hold' else 'periodic'
++        path=simulate_band(ctx['returns'],ctx['rf'],target,ctx['pred'],ctx['widths'],ctx['rf_origin'],
++            cost_rate=cell['cost_bps']/10000,every=cell['every'],penalty=LAMBDAS.get(policy,0.),control=control,mode=mode)
++        stats=portfolio_metrics(path,ctx['rf'])
++        stats['skips']=sum(bool(d.get('scheduled')) and not d['trade'] and not d.get('bankrupt',False) for d in path['decisions']) if mode=='band' else 0
++        arrays={k:path[k] for k in ('wealth','net_returns','gross_returns','fees','turnover')}
++        arrays.update(target_indices=ctx['indices'],trade_flags=np.array([d['trade'] for d in path['decisions']]),
++            expected_gain=np.array([d.get('expected_gain',0.) if mode=='band' else 0. for d in path['decisions']]),
++            risk_margin=np.array([d.get('risk_margin',0.) if mode=='band' else 0. for d in path['decisions']]))
++        stored=_store_arrays(output/'accounting_paths',key,arrays,dict(identity,canonical_key=key))
++        group_rows=[]
++        groups={f'vol_{state}':mask for state,mask in [('low',ctx['volatility']<=thresholds[0]),
++            ('middle',(ctx['volatility']>thresholds[0])&(ctx['volatility']<=thresholds[1])),('high',ctx['volatility']>thresholds[1])]}
++        for year_quarter in sorted({day[:4]+'Q'+str((int(day[4:6])-1)//3+1) for day in ctx['days']}):
++            groups[year_quarter]=np.array([day[:4]+'Q'+str((int(day[4:6])-1)//3+1)==year_quarter for day in ctx['days']])
++        for label,mask in groups.items():
++            count=int(mask.sum());group_rows.append(dict(group=label,dates=count,under_30_dates=count<30,
++                net_mean=float(path['net_returns'][mask].mean()) if count else None,
++                confirmatory_test=False))
++        record=dict(metrics=stats,path=stored,canonical_key=key,descriptive_groups=group_rows)
++        paths[key]=record
++        return record
++    lambda_selection={}
++    for family in FAMILIES:
++        scores={};references={}
++        for policy,value in LAMBDAS.items():
++            cell=resolved_cell(dict(group='base',series=family,family=family,interval='normalized252',period='development_trade',policy=policy,cost_bps=5,every=5),primary)
++            record=account(cell);scores[value]=record['metrics']['net_mean']-.05*record['metrics']['es95'];references[policy]=record['path']
++        lambda_selection[family]=dict(selected_lambda=choose_lambda(scores),development_scores={str(k):v for k,v in scores.items()},
++            development_paths=references,selection_cutoff=first_cal-2,reselected_on_calibration_or_test=False)
++    atomic_json(output/'development_lambda_selection.json',lambda_selection)
++    rows=[];cells=evaluation_cells()
++    for n,template in enumerate(cells,1):
++        cell=resolved_cell(template,primary);record=account(cell)
++        rows.append(dict(cell,selected_lambda=lambda_selection[cell['resolved_family']]['selected_lambda'],**record))
++        if n%25==0 or n==len(cells):atomic_json(output/'evaluation_progress.json',dict(status='evaluating_all_declared_cells',completed=n,expected=5670,unique_paths=len(paths),research_complete=False))
++    if len(rows)!=5670 or {r['id'] for r in rows}!={c['id'] for c in cells}:raise ValueError('Missing, duplicate, or undeclared comparison rows')
++    selected_policy=next(p for p,v in LAMBDAS.items() if v==lambda_selection[primary]['selected_lambda'])
++    def primary_path(policy):
++        cell=resolved_cell(dict(group='base',series=primary,family=primary,interval='normalized252',period='test',policy=policy,cost_bps=5,every=5),primary)
++        record=paths[cell['canonical_key']];raw=Path(record['path']['path']).read_bytes()
++        if hashlib.sha256(raw).hexdigest()!=record['path']['sha256']:raise ValueError('Primary saved path SHA changed')
++        with np.load(io.BytesIO(raw),allow_pickle=False) as data:return data['net_returns'].copy(),record['path']
++    band,band_file=primary_path(selected_policy);ai,ai_file=primary_path('ai')
++    cov=np.asarray(context(primary,'normalized252','test')['interval_summary']['date_coverage'])
++    inference={str(block):conditional_intervals(band,ai,cov,block=block,control=control) for block in (20,10,40)}
++    atomic_json(output/'primary_inference.json',dict(primary_family=primary,selected_policy=selected_policy,
++        primary_block='20',sensitivity_blocks=['10','40'],conditional=inference,band=band_file,ai=ai_file,
++        conformal_alpha=.1,confidence_family_error=.05,family=3))
++    atomic_json(output/'all_comparison_rows.json',dict(rows=rows,visible_rows=5670,unique_paths=len(paths),
++        selected_lambda_alias=True,initial_and_terminal_costs_included=True))
++    development_metrics=[]
++    for cid in sorted(selection['mae']):
++        candidate=combine(collected[cid]);mask=(candidate['target_dates']>='20200101')&(candidate['target_dates']<'20240101')&(candidate['target_indices']<=first_cal-2)
++        mean_lookup={int(i):j for j,i in enumerate(base['mean']['target_indices'])}
++        mean_pred=base['mean']['pred'][[mean_lookup[int(i)] for i in candidate['target_indices'][mask]]]
++        development_metrics.append(dict(candidate=cid,dates=int(mask.sum()),selection_cutoff=first_cal-2,
++            point_zero=point_metrics(candidate['y'][mask],candidate['pred'][mask],np.zeros_like(candidate['pred'][mask])),
++            point_mean=point_metrics(candidate['y'][mask],candidate['pred'][mask],mean_pred)))
++    atomic_json(output/'all_prediction_metrics.json',dict(contexts=point_rows,development_candidates=development_metrics,zero_forecast_scope='point_metrics_only',
++        zero_forecast=[dict(period=p,metrics=point_metrics(base['mean']['y'][period_mask(base['mean']['target_dates'],base['mean']['target_indices'],p,first_cal)],
++            np.zeros_like(base['mean']['y'][period_mask(base['mean']['target_dates'],base['mean']['target_indices'],p,first_cal)]),
++            base['mean']['pred'][period_mask(base['mean']['target_dates'],base['mean']['target_indices'],p,first_cal)])) for p in ('development_trade','calibration','test')]))
++    return dict(primary_family=primary,lambda_selection=lambda_selection,visible_comparison_rows=5670,
++        unique_accounting_paths=len(paths),point_interval_contexts=len(contexts),
++        volatility_thresholds=thresholds.tolist(),primary_inference=inference['20'],
++        full_table='all_comparison_rows.json',all_prediction_metrics='all_prediction_metrics.json',
++        limitations=['revised_research_portfolios_not_tradable_ETFs','prior_parser_2026_exposure_possible',
++        'short_2026_period','conditional_fixed_paths_not_selection_or_refit_uncertainty'])
+diff --git "a/16\354\260\250/bandlab/engine.py" "b/16\354\260\250/bandlab/engine.py"
+new file mode 100644
+index 0000000..10bc01f
+--- /dev/null
++++ "b/16\354\260\250/bandlab/engine.py"
+@@ -0,0 +1,143 @@
++"""One-model-at-a-time fit ledger, durable forecasts, explicit same-contract restoration."""
++from pathlib import Path
++import hashlib,io,json,os,time,uuid
++import numpy as np
++from .plan import candidates,fit_jobs
++from .workflow import resolve_job,materialize_job,select_candidates
++from .models import fit_checkpointed,checkpoint_key
++from datetime import datetime
++import re
++from baseline15.checkpoint import canonical,array_digest,guard_path
++
++def atomic_json(path,value):
++    path=guard_path(path);temporary=path.with_name(path.name+'.tmp.'+uuid.uuid4().hex)
++    payload=json.dumps(value,ensure_ascii=False,sort_keys=True,indent=2,allow_nan=False)
++    with temporary.open('x',encoding='utf8') as f:f.write(payload);f.flush();os.fsync(f.fileno())
++    os.replace(temporary,path)
++
++def read_control(path):
++    try:
++        s=json.loads(Path(path).read_text(encoding='utf-8-sig'))
++        return (s.get('status')=='running' and s.get('targets')==[] and s.get('intent') is None
++                and not any(s.get(k) for k in ('paused','stop_requested','mirror_stop','recovery_required')))
++    except (OSError,ValueError,TypeError,AttributeError):return False
++
++def validate_resume(previous,current):
++    if any(previous.get(k)!=current.get(k) for k in ('run_id','freeze_sha','runtime')):
++        raise ValueError('Resume run/code/runtime identity mismatch')
++
++def checked_packet(packet):
++    dates=np.asarray(packet['target_indices']);origin=np.asarray(packet['origin_indices'])
++    if dates.ndim!=1 or dates.dtype.kind not in 'iu' or not len(dates) or (dates<64).any() or (dates>1_000_000).any() or (dates[1:]<=dates[:-1]).any():
++        raise ValueError('Invalid absolute packet targets')
++    if origin.shape!=dates.shape or origin.dtype.kind not in 'iu' or not np.array_equal(origin.astype('i8'),dates.astype('i8')-2):
++        raise ValueError('Forecast origins do not precede targets by two dates')
++    for name in ('pred','y','sigma'):
++        array=np.asarray(packet[name])
++        if array.shape!=(len(dates),49) or not np.isfinite(array).all():raise ValueError('Invalid packet '+name)
++    if (packet['sigma']<.0001).any() or (packet['y']<-1).any():raise ValueError('Invalid packet return/sigma domain')
++    cash=np.asarray(packet.get('rf_origin'));calendar=np.asarray(packet.get('target_dates'))
++    fingerprint=np.asarray(packet.get('test_features_sha'))
++    if cash.shape!=dates.shape or cash.dtype.kind not in 'fiu' or not np.isfinite(cash).all() or (cash<-1).any():raise ValueError('Invalid packet origin RF')
++    if calendar.shape!=dates.shape or calendar.dtype.kind!='U' or (calendar[1:]<=calendar[:-1]).any():raise ValueError('Invalid packet calendar')
++    for day in calendar:
++        if not re.fullmatch(r'\d{8}',str(day)):raise ValueError('Invalid packet calendar day')
++        datetime.strptime(str(day),'%Y%m%d')
++    if fingerprint.shape!=() or fingerprint.dtype.kind!='U' or not re.fullmatch(r'[0-9a-f]{64}',str(fingerprint)):
++        raise ValueError('Invalid packet feature fingerprint')
++    return packet
++
++def _save_packet(path,packet,identity):
++    path=guard_path(path);receipt=path.with_suffix('.json')
++    if path.exists() or receipt.exists():raise ValueError('Partial or existing forecast is not overwritten')
++    buffer=io.BytesIO();np.savez_compressed(buffer,**packet);payload=buffer.getvalue()
++    temporary=path.with_name(path.name+'.tmp.'+uuid.uuid4().hex)
++    with temporary.open('xb') as f:f.write(payload);f.flush();os.fsync(f.fileno())
++    os.replace(temporary,path)
++    atomic_json(receipt,dict(status='complete',sha256=hashlib.sha256(payload).hexdigest(),identity=identity))
++
++def _load_packet(path,identity):
++    receipt=path.with_suffix('.json')
++    if not path.is_file() or not receipt.is_file():raise ValueError('Incomplete saved forecast: no automatic regeneration')
++    record=json.loads(guard_path(receipt).read_text(encoding='utf8'));raw=guard_path(path).read_bytes()
++    if record.get('status')!='complete' or record.get('identity')!=identity or hashlib.sha256(raw).hexdigest()!=record.get('sha256'):
++        raise ValueError('Saved forecast contract/hash mismatch')
++    with np.load(io.BytesIO(raw),allow_pickle=False) as saved:packet={name:saved[name].copy() for name in saved.files}
++    return checked_packet(packet)
++
++def _selection(collected,dates):
++    catalog=candidates();forecasts={};truth=None;targets=None
++    for candidate in catalog:
++        packets=sorted(collected[candidate['id']],key=lambda p:int(p['target_indices'][0]))
++        d=np.concatenate([p['target_indices'] for p in packets]);y=np.concatenate([p['y'] for p in packets])
++        if targets is None:targets,truth=d,y
++        elif not np.array_equal(d,targets) or not np.array_equal(y,truth):raise ValueError('Development candidate dates/truth differ')
++        forecasts[candidate['id']]=np.concatenate([p['pred'] for p in packets])
++    first_cal=int(np.flatnonzero(np.asarray(dates)>='20240101')[0])
++    return select_candidates(catalog,targets,truth,forecasts,first_cal)
++
++def run_predictions(dates,returns,rf,cube,first_training_target,output,contract,control):
++    output=guard_path(output);forecast_dir=output/'forecasts';forecast_dir.mkdir(exist_ok=True)
++    (output/'fit_receipts').mkdir(exist_ok=True)
++    counters=dict(new_fits=0,reused_fits=0);collected={};selection=None;completed=0
++    catalog={c['id']:c for c in candidates()}
++    for template in fit_jobs():
++        if control() is not True:raise RuntimeError('User control blocks next model')
++        if template['phase']=='development':
++            job=dict(template,candidate=catalog[template['candidate']],features='full',window=None)
++        else:
++            if selection is None:
++                selection=_selection(collected,dates);atomic_json(output/'development_selection.json',selection)
++            job=resolve_job(template,selection)
++        packet_path=forecast_dir/(job['id']+'.npz')
++        if list(packet_path.parent.glob(packet_path.name+'.tmp.*')):
++            raise ValueError('Interrupted forecast temporary file requires review before any fit')
++        material=materialize_job(job,dates,returns,cube,first_training_target)
++        bound=dict(contract,job=job,train_first=material['train_first'],train_last=material['train_last'])
++        identity=hashlib.sha256(canonical(bound)).hexdigest()
++        feature_sha=array_digest(material['predict_X'])
++        saved_packet=None
++        if packet_path.exists() or packet_path.with_suffix('.json').exists():
++            saved_packet=_load_packet(packet_path,identity)
++            target=material['target_indices']
++            expected=dict(target_indices=target,origin_indices=target-2,target_dates=np.asarray(dates)[target],
++                y=np.asarray(returns)[target],sigma=material['sigma'],rf_origin=np.asarray(rf)[target-2])
++            if str(saved_packet['test_features_sha'])!=feature_sha or any(not np.array_equal(saved_packet[k],v) for k,v in expected.items()):
++                raise ValueError('Saved forecast differs from current features/dates/truth/sigma/RF')
++            model_folder=guard_path(output/'models'/checkpoint_key(bound,job['candidate'],job['seed'],material['X'],material['y']))
++            if not (model_folder/'receipt.json').is_file() or not (model_folder/'model.joblib').is_file():
++                raise ValueError('Completed forecast has no matching model checkpoint; no automatic refit')
++        start=time.perf_counter()
++        atomic_json(output/'progress.json',dict(status='fitting_or_restoring',expected=514,completed_fits=completed,
++            **counters,current_job=job['id'],family=job['family'],pid=os.getpid(),research_complete=False))
++        with (output/'fit_events.jsonl').open('a',encoding='utf8') as f:
++            f.write(json.dumps(dict(event='started',job=job['id'],pid=os.getpid(),unix=time.time()))+'\n');f.flush();os.fsync(f.fileno())
++        model,warning_records=fit_checkpointed(output/'models',bound,job['candidate'],job['seed'],
++            material['X'],material['y'],counters,control)
++        if saved_packet is not None:
++            packet=saved_packet
++        else:
++            if control() is not True:raise RuntimeError('User control blocks prediction')
++            target=material['target_indices']
++            pred=np.asarray(model.predict(material['predict_X']),dtype=float).reshape(len(target),49)
++            packet=checked_packet(dict(target_indices=target,origin_indices=target-2,
++                target_dates=np.asarray(dates)[target],pred=pred,y=np.asarray(returns)[target],sigma=material['sigma'],
++                rf_origin=np.asarray(rf)[target-2],test_features_sha=np.array(feature_sha)))
++            if control() is not True:raise RuntimeError('User control blocks forecast publication')
++            _save_packet(packet_path,packet,identity)
++        if control() is not True:raise RuntimeError('User control blocks fit completion publication')
++        collected.setdefault(job['series'],[]).append(packet)
++        completed+=1
++        record=dict(job=job['id'],family=job['family'],phase=job['phase'],elapsed_seconds=time.perf_counter()-start,
++            warnings=warning_records,train_first=material['train_first'],train_last=material['train_last'],
++            forecast=str(packet_path),contract_sha256=identity,**counters)
++        atomic_json(output/'fit_receipts'/ (job['id']+'.json'),record)
++        with (output/'fit_events.jsonl').open('a',encoding='utf8') as f:
++            f.write(json.dumps(dict(event='completed',**record),ensure_ascii=False)+'\n');f.flush();os.fsync(f.fileno())
++        del model,material
++    if completed!=514 or sum(counters.values())!=514:raise ValueError('Actual fit accounting differs from frozen budget')
++    if control() is not True:raise RuntimeError('User control blocks final fit completion')
++    atomic_json(output/'progress.json',dict(status='fits_complete_evaluation_pending',expected=514,
++        completed_fits=completed,**counters,pid=os.getpid(),research_complete=False))
++    if control() is not True:raise RuntimeError('User control blocks evaluation handoff')
++    return collected,selection,counters
+diff --git "a/16\354\260\250/bandlab/inputs.py" "b/16\354\260\250/bandlab/inputs.py"
+new file mode 100644
+index 0000000..91cee3b
+--- /dev/null
++++ "b/16\354\260\250/bandlab/inputs.py"
+@@ -0,0 +1,57 @@
++"""Read-once extension helpers. No filesystem I/O or data acquisition at import."""
++import csv
++from datetime import datetime
++import hashlib
++import io
++import math
++import zipfile
++
++def checked_member(data,expected_sha,member):
++    if hashlib.sha256(data).hexdigest()!=expected_sha:
++        raise ValueError('Cached source SHA mismatch')
++    with zipfile.ZipFile(io.BytesIO(data)) as archive:
++        entries=archive.infolist()
++        if len(entries)!=1 or entries[0].filename!=member or entries[0].file_size>40_000_000:
++            raise ValueError('Unexpected cached ZIP member')
++        return archive.read(member).decode('ascii')
++
++def parse_extension(text,marker,columns,start='20260101',end='20260930'):
++    lines=text.splitlines()
++    if marker is not None:
++        matches=[i for i,line in enumerate(lines) if line.strip()==marker]
++        if len(matches)!=1:raise ValueError('Expected unique declared weighting block')
++        pos=matches[0]+1
++        while pos<len(lines) and not lines[pos].strip():pos+=1
++    else:
++        matches=[i for i,line in enumerate(lines) if [v.strip() for v in next(csv.reader([line]))]==['','Mkt-RF','SMB','HML','RF']]
++        if len(matches)!=1:raise ValueError('Expected unique RF header')
++        pos=matches[0]
++    header=[s.strip() for s in next(csv.reader([lines[pos]]))]
++    if len(header)!=columns+1 or header[0]!='' or len(set(header[1:]))!=columns or any(not x for x in header[1:]):
++        raise ValueError('Unexpected source header')
++    dates=[];values=[];previous=None
++    for line in lines[pos+1:]:
++        row=[s.strip() for s in next(csv.reader([line]))]
++        if not row or not any(row):break
++        if len(row)==1 and row[0].startswith('Average '):break
++        if len(row[0])!=8 or not row[0].isdigit():
++            raise ValueError('Malformed daily observation inside declared block')
++        day=row[0]
++        try:datetime.strptime(day,'%Y%m%d')
++        except ValueError:raise ValueError('Invalid calendar date') from None
++        if previous is not None and day<=previous:raise ValueError('Duplicate or unordered source date')
++        previous=day
++        if day>end:raise ValueError('Source period exceeds frozen extension end')
++        # Historical values are not reparsed: consume original normalized prefix.
++        if day<start:continue
++        if len(row)!=columns+1:raise ValueError('Wrong source field count')
++        parsed=[]
++        for token in row[1:]:
++            try:value=float(token)
++            except ValueError:raise ValueError('Nonnumeric source value') from None
++            if not math.isfinite(value) or value in (-99.99,-999.) or value < -100:
++                raise ValueError('Missing or invalid source simple return')
++            parsed.append(value/100.)
++        dates.append(day);values.append(parsed)
++    if not dates:raise ValueError('No extension observations')
++    return dates,header[1:],values
+diff --git "a/16\354\260\250/bandlab/metrics.py" "b/16\354\260\250/bandlab/metrics.py"
+new file mode 100644
+index 0000000..b7a161b
+--- /dev/null
++++ "b/16\354\260\250/bandlab/metrics.py"
+@@ -0,0 +1,84 @@
++"""Frozen unit/sign/maturation definitions; no candidate or strategy selection here."""
++import math
++import numpy as np
++from baseline15.evaluation import expected_shortfall, circular_block_indices
++
++def paired(*arrays):
++    values=[np.asarray(x,dtype=float) for x in arrays]
++    if not values or not values[0].size or any(x.shape!=values[0].shape or not np.isfinite(x).all() for x in values):
++        raise ValueError('Finite same-shape nonempty arrays required')
++    return values
++
++def point_metrics(truth,pred,baseline):
++    y,p,b=paired(truth,pred,baseline)
++    error=p-y;mse=float(np.mean(error**2));base_mse=float(np.mean((b-y)**2))
++    return dict(mae=float(np.mean(abs(error))),rmse=math.sqrt(mse),mse=mse,
++                mse_difference=mse-base_mse,r2_baseline=None if base_mse==0 else 1-mse/base_mse)
++
++def interval_metrics(truth,pred,halfwidth,alpha=.1):
++    y,p,h=paired(truth,pred,halfwidth)
++    if (h<0).any() or not 0<alpha<1:raise ValueError('Invalid interval domain')
++    lower=p-h;upper=p+h;covered=(y>=lower)&(y<=upper)
++    score=2*h+(2/alpha)*(np.maximum(lower-y,0)+np.maximum(y-upper,0))
++    return dict(coverage=float(covered.mean()),width=float((2*h).mean()),
++        interval_score=float(score.mean()),date_coverage=covered.mean(axis=1).tolist() if y.ndim==2 else covered.astype(float).tolist())
++
++def calibrated_widths(dates,truth,pred,sigma,evaluation_targets,window=252,alpha=.1,normalized=True):
++    d=np.asarray(dates);y,p,s=paired(truth,pred,sigma);targets=np.asarray(evaluation_targets)
++    if d.ndim!=1 or d.dtype.kind not in 'iu' or y.ndim!=2 or len(d)!=len(y) or (d[1:]<=d[:-1]).any() or (s<0).any():
++        raise ValueError('Invalid residual panel')
++    if targets.ndim!=1 or targets.dtype.kind not in 'iu' or (targets[1:]<=targets[:-1]).any() or not np.isin(targets,d).all():
++        raise ValueError('Invalid evaluation targets')
++    if isinstance(window,bool) or not isinstance(window,int) or window<1 or not 0<alpha<1:
++        raise ValueError('Invalid calibration parameters')
++    s=np.maximum(s,.0001)
++    residual=abs(y-p)/(s if normalized else 1.)
++    lookup={int(day):i for i,day in enumerate(d)};out=[]
++    for target in targets:
++        ix=np.flatnonzero(d<=int(target)-2)[-window:]
++        if len(ix)!=window:raise ValueError('Insufficient matured date pool')
++        values=residual[ix].ravel();rank=math.ceil((len(values)+1)*(1-alpha))
++        if rank>len(values):raise ValueError('Unavailable conformal rank')
++        radius=float(np.partition(values,rank-1)[rank-1])
++        out.append(radius*s[lookup[int(target)]] if normalized else np.full(y.shape[1],radius))
++    return np.asarray(out)
++
++def primary_effects(band,ai,coverage):
++    b,a,c=paired(band,ai,coverage)
++    if b.ndim!=1 or (b<-1).any() or (a<-1).any() or (c<0).any() or (c>1).any():raise ValueError('Invalid primary arrays')
++    return np.array([(b-a).mean(),expected_shortfall(a)-expected_shortfall(b),c.mean()-.9])
++
++def conditional_intervals(band,ai,coverage,repetitions=9999,block=20,seed=16001,control=None):
++    b,a,c=paired(band,ai,coverage);point=primary_effects(b,a,c)
++    if isinstance(repetitions,bool) or not isinstance(repetitions,int) or repetitions<1:raise ValueError('Invalid draw count')
++    draws=np.empty((repetitions,3));rng=np.random.default_rng(seed)
++    for i in range(repetitions):
++        if control is not None and control() is not True:raise RuntimeError('User control blocks inference')
++        ix=circular_block_indices(len(b),block,rng)
++        draws[i]=primary_effects(b[ix],a[ix],c[ix])
++    tail=.05/6;limits=np.quantile(draws,[tail,1-tail],axis=0,method='linear').T
++    return dict(effects=point.tolist(),intervals=limits.tolist(),tail=tail,family=3,
++        repetitions=repetitions,block=block,seed=seed,conditional_on_fixed_paths=True,
++        model_selection_repeated=False,support=[bool(limits[0,0]>0),bool(limits[1,0]>0),bool(limits[2,0]>-.02 and limits[2,1]<.02)])
++
++def portfolio_metrics(path,rf):
++    daily,cash=paired(path['net_returns'],rf)
++    _,gross=paired(daily,path['gross_returns'])
++    if daily.ndim!=1 or (daily<-1).any():raise ValueError('Invalid daily returns')
++    wealth=np.asarray(path['wealth'],dtype=float)
++    if wealth.shape!=daily.shape or not np.isfinite(wealth).all() or (wealth<0).any():raise ValueError('Invalid wealth path')
++    anchored=np.r_[1.,wealth];peak=np.maximum.accumulate(anchored)
++    excess=daily-cash;sd=float(excess.std(ddof=1)) if len(daily)>1 else 0.
++    fee=np.asarray(path['fees'],dtype=float);turnover=np.asarray(path['turnover'],dtype=float)
++    if fee.shape!=daily.shape or turnover.shape!=daily.shape or not np.isfinite(fee).all() or not np.isfinite(turnover).all() or (fee<0).any() or (turnover<0).any():
++        raise ValueError('Invalid accounting ledger')
++    return dict(terminal_wealth=float(wealth[-1]),net_mean=float(daily.mean()),
++        gross_mean=float(gross.mean()),cagr=float(wealth[-1]**(252/len(daily))-1),
++        annual_volatility=float(daily.std(ddof=1)*math.sqrt(252)) if len(daily)>1 else None,
++        rf_sharpe=None if sd==0 else float(math.sqrt(252)*excess.mean()/sd),
++        es95=expected_shortfall(daily),mdd=float(np.max(1-anchored/peak)),
++        cost_amount=float(fee.sum()),turnover_sum=float(turnover.sum()),
++        turnover_daily_mean=float(turnover.mean()),turnover_annualized=float(turnover.mean()*252),
++        trades=sum(t['kind']=='rebalance' for t in path['trades']),
++        entries=sum(t['kind']=='entry' for t in path['trades']),
++        liquidations=sum(t['kind']=='liquidation' for t in path['trades']))
+diff --git "a/16\354\260\250/bandlab/models.py" "b/16\354\260\250/bandlab/models.py"
+new file mode 100644
+index 0000000..6e4231e
+--- /dev/null
++++ "b/16\354\260\250/bandlab/models.py"
+@@ -0,0 +1,75 @@
++"""Declared estimators, train-only transforms, and actual per-fit checkpoint hook."""
++import warnings
++import numpy as np
++from sklearn.base import BaseEstimator, RegressorMixin
++from sklearn.compose import TransformedTargetRegressor
++from sklearn.pipeline import Pipeline
++from sklearn.preprocessing import StandardScaler
++from sklearn.linear_model import Ridge, ElasticNet
++from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor, ExtraTreesRegressor
++from sklearn.neural_network import MLPRegressor
++from threadpoolctl import threadpool_limits
++from baseline15.checkpoint import fit_or_restore,canonical,array_digest
++import hashlib
++
++class WarningRecordedTargetRegressor(TransformedTargetRegressor):
++    """Fit warnings become durable model state before the checkpoint is published."""
++    def fit(self,X,y,**params):
++        with warnings.catch_warnings(record=True) as events:
++            warnings.simplefilter('always')
++            super().fit(X,y,**params)
++        self.fit_warning_records_=[dict(source='fit',category=e.category.__name__,message=str(e.message)) for e in events]
++        return self
++
++class IndustryMean(RegressorMixin,BaseEstimator):
++    def fit(self,X,y):
++        X=np.asarray(X,dtype=float);y=np.asarray(y,dtype=float)
++        if X.ndim!=2 or X.shape[1]!=61 or y.shape!=(len(X),) or not np.isfinite(X).all() or not np.isfinite(y).all():
++            raise ValueError('Mean baseline requires finite full 61-column features')
++        codes=X[:,-49:]
++        if not np.isin(codes,[0.,1.]).all() or not np.equal(codes.sum(axis=1),1.).all():
++            raise ValueError('Invalid industry one-hot codes')
++        counts=codes.sum(axis=0)
++        if (counts==0).any():raise ValueError('Missing training industry')
++        self.means_=codes.T@y/counts
++        self.n_features_in_=61
++        return self
++    def predict(self,X):
++        X=np.asarray(X,dtype=float)
++        if X.ndim!=2 or X.shape[1]!=61 or not np.isfinite(X).all():raise ValueError('Invalid prediction features')
++        return X[:,-49:]@self.means_
++
++def build_model(candidate,seed):
++    family=candidate['family'];params=dict(candidate['params'])
++    if family=='mean':estimator=IndustryMean()
++    elif family=='ridge':estimator=Ridge(**params)
++    elif family=='elastic':estimator=ElasticNet(**params,random_state=seed)
++    elif family=='hgb':estimator=HistGradientBoostingRegressor(**params,random_state=seed)
++    elif family=='rf':estimator=RandomForestRegressor(**params,random_state=seed)
++    elif family=='extra':estimator=ExtraTreesRegressor(**params,random_state=seed)
++    elif family=='mlp':
++        params['hidden_layer_sizes']=tuple(params['hidden_layer_sizes'])
++        estimator=MLPRegressor(**params,random_state=seed)
++    else:raise ValueError('Undeclared model family')
++    if family in ('ridge','elastic','mlp'):
++        estimator=Pipeline([('train_only_X_scaler',StandardScaler()),('estimator',estimator)])
++    return WarningRecordedTargetRegressor(regressor=estimator,transformer=StandardScaler(),check_inverse=True)
++
++def checkpoint_contract(contract,candidate,seed):
++    return dict(contract,candidate=candidate,seed=seed,target_transform='train_only_StandardScaler_inverse',
++        X_transform='train_only_StandardScaler' if candidate['family'] in ('ridge','elastic','mlp') else 'none')
++
++def checkpoint_key(contract,candidate,seed,X,y):
++    payload=dict(contract=checkpoint_contract(contract,candidate,seed),X_sha256=array_digest(X),y_sha256=array_digest(y),format_version=1)
++    return hashlib.sha256(canonical(payload)).hexdigest()
++
++def fit_checkpointed(store,contract,candidate,seed,X,y,counters,control=None,factory_override=None):
++    bound=checkpoint_contract(contract,candidate,seed)
++    factory=factory_override if factory_override is not None else lambda:build_model(candidate,seed)
++    with warnings.catch_warnings(record=True) as events,threadpool_limits(limits=2):
++        warnings.simplefilter('always')
++        model=fit_or_restore(store,bound,factory,X,y,counters,control)
++    if not hasattr(model,'fit_warning_records_'):
++        raise ValueError('Checkpoint does not preserve original fit warning state')
++    records=list(model.fit_warning_records_)+[dict(source='checkpoint',category=e.category.__name__,message=str(e.message)) for e in events]
++    return model,records
+diff --git "a/16\354\260\250/bandlab/plan.py" "b/16\354\260\250/bandlab/plan.py"
+new file mode 100644
+index 0000000..397f073
+--- /dev/null
++++ "b/16\354\260\250/bandlab/plan.py"
+@@ -0,0 +1,90 @@
++"""Finite pre-outcome experiment ledger. Selected IDs are resolved from development only."""
++from itertools import product
++
++FAMILIES=('mean','ridge','elastic','hgb','rf','extra','mlp')
++POLICIES=('ai','penalty','risk_only','equal_weight','buy_hold','band_0','band_001','band_005','band_01')
++COST_BPS=(0,1,5,10,25)
++EVERY=(1,5,21)
++
++def candidates():
++    out=[dict(id='mean',family='mean',params={})]
++    def add(family,tag,**params):
++        out.append(dict(id=family+'_'+tag,family=family,params=params))
++    for a in (1,10,100):add('ridge',str(a),alpha=a)
++    for a,l in product((.00001,.0001),(.1,.9)):
++        add('elastic',str(a)+'_'+str(l),alpha=a,l1_ratio=l,max_iter=2000,tol=1e-5)
++    for leaf in (7,15,31):
++        add('hgb',str(leaf),max_leaf_nodes=leaf,max_iter=60,learning_rate=.1,
++            min_samples_leaf=50,max_bins=32,l2_regularization=1,early_stopping=False)
++    for family in ('rf','extra'):
++        for leaf in (50,200):
++            p=dict(min_samples_leaf=leaf,n_estimators=64,max_depth=12,
++                   max_leaf_nodes=63,max_features=.5,n_jobs=2,bootstrap=family=='rf')
++            if family=='rf':p['max_samples']=.7
++            add(family,str(leaf),**p)
++    for hidden in (32,64):
++        add('mlp',str(hidden),hidden_layer_sizes=[hidden],solver='adam',max_iter=80,
++            batch_size=4096,learning_rate_init=.001,alpha=.001,early_stopping=False,shuffle=True)
++    return out
++
++def feature_indices():
++    full=list(range(61))
++    return dict(full=full,no_industry=list(range(12)),
++                no_common=[i for i in full if i not in (9,10,11)],
++                no_volatility=[i for i in full if i not in (5,6)],
++                no_rolling=[i for i in full if i not in range(2,9)],
++                lag_industry=[0,1]+list(range(12,61)))
++
++def variants():
++    out=[dict(id='feature_'+name,family='selected_primary',features=name,window=None,seed=42)
++         for name in feature_indices() if name!='full']
++    out.extend(dict(id='window_'+str(w),family='selected_primary',features='full',window=w,seed=42) for w in (1260,2520))
++    out.extend(dict(id=f'{f}_seed_{s}',family=f,features='full',window=None,seed=s)
++               for f,s in product(('hgb','rf','extra','mlp'),(7,2026)))
++    return out
++
++def fit_jobs():
++    out=[]
++    def add(series,family,year,quarter,**extra):
++        phase='development' if year<2024 else 'calibration' if year<2026 else 'test'
++        out.append(dict(id=f'{series}_{year}Q{quarter}',series=series,family=family,
++            year=year,quarter=quarter,phase=phase,**extra))
++    # Observe each family in the first quarter to ground elapsed-time estimates.
++    # Independent fits retain exactly the same IDs, arrays, seeds and parameters.
++    for year,q,candidate in product(range(2020,2024),range(1,5),candidates()):
++        add(candidate['id'],candidate['family'],year,q,candidate=candidate['id'],seed=42)
++    periods=[(y,q) for y in (2024,2025,2026) for q in range(1,5) if (y,q)<=(2026,3)]
++    for f,(year,q) in product(FAMILIES,periods):
++        add('selected_'+f,f,year,q,candidate='development_selected:'+f,seed=42)
++    for v,(year,q) in product(variants(),periods):
++        add(v['id'],v['family'],year,q,candidate='development_selected:'+v['family'],
++            seed=v['seed'],features=v['features'],window=v['window'])
++    return out
++
++def evaluation_cells():
++    series=[dict(group='base',series=f,family=f,interval='normalized252',period=p)
++            for f,p in product(FAMILIES,('development_trade','calibration','test'))]
++    series.extend(dict(group='auxiliary',series='selected_primary',family='selected_primary',interval=i,period=p)
++                  for i,p in product(('normalized63','normalized126','absolute252'),('calibration','test')))
++    series.extend(dict(group='variant',series=v['id'],family=v['family'],interval='normalized252',period='test')
++                  for v in variants())
++    out=[]
++    for s,policy,cost,every in product(series,POLICIES,COST_BPS,EVERY):
++        canonical_family='shared' if policy in ('equal_weight','buy_hold') else s['family']
++        canonical_every=1 if policy=='buy_hold' else every
++        # Family/interval-invariant EW rows and cadence-invariant buyhold rows
++        # remain visible but point at one canonical accounting calculation.
++        canonical_series='shared' if policy in ('equal_weight','buy_hold') else s['series']
++        canonical_interval='none' if policy in ('equal_weight','buy_hold','ai') else s['interval']
++        fields=(s['group'],s['series'],s['interval'],s['period'],policy,str(cost),str(every))
++        out.append(dict(**s,id='|'.join(fields),policy=policy,cost_bps=cost,every=every,
++            canonical_key='|'.join(map(str,(canonical_family,canonical_series,canonical_interval,s['period'],policy,cost,canonical_every))),
++            lambda_source='base_family_development'))
++    return out
++
++def manifest():
++    return dict(status='DRAFT_NOT_EXECUTION_APPROVAL',research_fits=514,candidates=candidates(),
++        feature_indices=feature_indices(),fit_jobs=fit_jobs(),evaluation_cells=evaluation_cells(),
++        selected_lambda_is_alias=True,zero_forecast_scope='point_metrics_only',
++        deliberately_unmeasured=[dict(series=v['id'],period='calibration',reason='residual_warmup_only') for v in variants()],
++        new_research_fits=0,automatic_retries=0)
+diff --git "a/16\354\260\250/bandlab/policy.py" "b/16\354\260\250/bandlab/policy.py"
+new file mode 100644
+index 0000000..491ab08
+--- /dev/null
++++ "b/16\354\260\250/bandlab/policy.py"
+@@ -0,0 +1,40 @@
++"""Signal-time trade decision. Candidate holdings are estimates, not execution orders."""
++import math
++import numbers
++from baseline15.costs import rebalance
++
++def _scalar(value, name):
++    if isinstance(value, bool) or not isinstance(value, numbers.Real) or not math.isfinite(value):
++        raise ValueError(name + ' must be a finite real scalar')
++    return float(value)
++
++def _vector(values, name):
++    try:
++        result = [_scalar(value, name) for value in values]
++    except (TypeError, OverflowError):
++        raise ValueError(name + ' must be a one-dimensional numeric vector') from None
++    if not result:
++        raise ValueError(name + ' must not be empty')
++    return result
++
++def decide_rebalance(wealth,current,target,mu,halfwidth,rf,cost_rate,penalty):
++    wealth = _scalar(wealth, 'wealth')
++    rf = _scalar(rf, 'rf')
++    cost_rate = _scalar(cost_rate, 'cost_rate')
++    penalty = _scalar(penalty, 'penalty')
++    if wealth <= 0 or rf < -1 or not 0 <= cost_rate < 1 or penalty < 0:
++        raise ValueError('Invalid scalar domain')
++    u, v, forecast, width = [_vector(x, n) for x, n in
++        [(current,'current'),(target,'target'),(mu,'mu'),(halfwidth,'halfwidth')]]
++    if len({len(x) for x in (u,v,forecast,width)}) != 1 or any(x < 0 for x in width):
++        raise ValueError('Invalid vector dimensions or interval widths')
++    candidate = rebalance(wealth, u, v, cost_rate)
++    k = candidate['cost_fraction']
++    delta = [(1-k)*w-old for w,old in zip(v,u)]
++    cash_delta = (1-k)*(1-math.fsum(v))-(1-math.fsum(u))
++    gain = math.fsum([-k, cash_delta*rf, *[d*m for d,m in zip(delta,forecast)]])
++    margin = penalty*math.fsum(w*abs(d) for w,d in zip(width,delta))
++    if not math.isfinite(gain) or not math.isfinite(margin):
++        raise ValueError('Nonfinite policy calculation')
++    return dict(trade=gain>margin, expected_gain=gain, risk_margin=margin,
++                fee_fraction=k, candidate_trade=candidate)
+diff --git "a/16\354\260\250/bandlab/portfolio.py" "b/16\354\260\250/bandlab/portfolio.py"
+new file mode 100644
+index 0000000..7eb0376
+--- /dev/null
++++ "b/16\354\260\250/bandlab/portfolio.py"
+@@ -0,0 +1,73 @@
++"""Two-clock accounting: signal j-2 fixes gate; execution j-1 prices quantities."""
++import math
++import numpy as np
++from baseline15.costs import rebalance, mark_to_market
++from baseline15.portfolio import current_weights
++from .policy import decide_rebalance
++
++def simulate_band(returns,rf,targets,mu,halfwidth,rf_origin,cost_rate=.0005,every=5,penalty=.05,control=None,mode='band'):
++    r=np.asarray(returns,dtype=float);cash_returns=np.asarray(rf,dtype=float)
++    w=np.asarray(targets,dtype=float);m=np.asarray(mu,dtype=float);h=np.asarray(halfwidth,dtype=float)
++    origin_rf=np.asarray(rf_origin,dtype=float)
++    if r.ndim!=2 or not r.size or any(x.shape!=r.shape for x in (w,m,h)) or any(x.shape!=(len(r),) for x in (cash_returns,origin_rf)):
++        raise ValueError('Invalid panel dimensions')
++    if any(not np.isfinite(x).all() for x in (r,cash_returns,w,m,h,origin_rf)) or (r<-1).any() or (cash_returns<-1).any() or (origin_rf<-1).any() or (h<0).any():
++        raise ValueError('Invalid panel values')
++    if isinstance(every,bool) or not isinstance(every,int) or every<1:
++        raise ValueError('Invalid schedule')
++    if mode not in ('band','periodic','buy_hold'):raise ValueError('Undeclared policy mode')
++    # Validate every forecast/target before changing any holdings.
++    for t in range(len(r)):
++        decide_rebalance(1.,[0.]*r.shape[1],w[t],m[t],h[t],origin_rf[t],cost_rate,penalty)
++    risky=[0.]*r.shape[1];cash=wealth=1.
++    signal_history=[];decisions=[];trades=[]
++    paths=[];net=[];gross=[];fees=[];turnover=[]
++    for t in range(len(r)):
++        if control is not None and control() is not True:
++            raise RuntimeError('User control blocks portfolio accounting')
++        start=wealth;daily_fee=daily_turnover=0.
++        before_risky=list(risky)
++        if wealth==0:
++            paths.append(0.);net.append(0.);gross.append(0.);fees.append(0.);turnover.append(0.)
++            signal_history.append([0.]*r.shape[1]);decisions.append(dict(target_index=t,trade=False,bankrupt=True))
++            continue
++        execution_weights=current_weights(risky,cash,wealth)
++        scheduled=t%every==0
++        if t==0:
++            signal_weights=[0.]*r.shape[1]
++        else:
++            # At signal close j-2, the previously submitted order for j-1
++            # has executed already, but return r[j-1] has not occurred.
++            signal_weights=list(signal_history[t-1])
++        decision=decide_rebalance(1.,signal_weights,w[t],m[t],h[t],origin_rf[t],cost_rate,penalty)
++        do_trade=t==0 or (scheduled and (mode=='periodic' or (mode=='band' and decision['trade'])))
++        if do_trade:
++            actual=rebalance(float(wealth),execution_weights,list(map(float,w[t])),float(cost_rate))
++            risky,cash=actual['risky'],actual['cash'];daily_fee+=actual['fee']
++            daily_turnover+=actual['risky_turnover_fraction']
++            trades.append(dict(target_index=t,kind='entry' if t==0 else 'rebalance',fee=actual['fee'],
++                pre_trade_wealth=wealth,turnover_fraction=actual['risky_turnover_fraction']))
++        # Store actual post-execution holdings BEFORE marking this target's return.
++        signal_wealth=math.fsum(risky)+cash
++        signal_history.append(current_weights(risky,cash,signal_wealth))
++        decisions.append(dict(target_index=t,signal_origin_index=t-2,scheduled=scheduled,
++            trade=do_trade,forced_entry=t==0,signal_gate=decision['trade'],
++            signal_weights=signal_weights,execution_weights=execution_weights,
++            expected_gain=decision['expected_gain'],risk_margin=decision['risk_margin'],
++            estimated_fee_fraction=decision['fee_fraction'],
++            before_trade_risky=before_risky,after_trade_risky=list(risky)))
++        marked=mark_to_market(risky,cash,list(map(float,r[t])),float(cash_returns[t]))
++        risky,cash,wealth=marked['risky'],marked['cash'],marked['wealth']
++        if t==len(r)-1 and wealth>0:
++            actual=rebalance(float(wealth),current_weights(risky,cash,wealth),[0.]*len(risky),float(cost_rate))
++            trades.append(dict(target_index=t,kind='liquidation',fee=actual['fee'],
++                pre_trade_wealth=wealth,turnover_fraction=actual['risky_turnover_fraction']))
++            risky,cash,wealth=actual['risky'],actual['cash'],actual['wealth_after_cost']
++            daily_fee+=actual['fee'];daily_turnover+=actual['risky_turnover_fraction']
++        daily_net=wealth/start-1
++        if not math.isfinite(daily_net) or daily_net < -1:
++            raise ValueError('Invalid accounted return')
++        paths.append(wealth);net.append(daily_net);gross.append(daily_net+daily_fee/start)
++        fees.append(daily_fee);turnover.append(daily_turnover)
++    return dict(wealth=np.array(paths),net_returns=np.array(net),gross_returns=np.array(gross),
++        fees=np.array(fees),turnover=np.array(turnover),trades=trades,decisions=decisions)
+diff --git "a/16\354\260\250/bandlab/workflow.py" "b/16\354\260\250/bandlab/workflow.py"
+new file mode 100644
+index 0000000..fc942d7
+--- /dev/null
++++ "b/16\354\260\250/bandlab/workflow.py"
+@@ -0,0 +1,73 @@
++"""Development-only model selection and absolute-date fit materialization."""
++import numpy as np
++from .plan import FAMILIES,candidates,feature_indices
++from baseline15.features import features_at,training_targets
++
++def quarter_targets(dates,year,quarter):
++    if isinstance(year,bool) or not isinstance(year,int) or not isinstance(quarter,int) or not 1<=quarter<=4:
++        raise ValueError('Invalid quarter')
++    d=np.asarray(dates)
++    if d.ndim!=1 or d.dtype.kind!='U' or (d[1:]<=d[:-1]).any():raise ValueError('Invalid calendar dates')
++    first=f'{year}{3*quarter-2:02d}01';last=f'{year}{3*quarter:02d}31'
++    result=np.flatnonzero((d>=first)&(d<=last))
++    if not len(result):raise ValueError('Declared quarter has no dates')
++    return result
++
++def training_indices(first_target,first_training_target,window):
++    ix=training_targets(first_target,first_training_target)
++    if window is not None:
++        if isinstance(window,bool) or not isinstance(window,int) or window<1 or len(ix)<window:
++            raise ValueError('Unavailable declared training window')
++        ix=ix[-window:]
++    return ix
++
++def select_candidates(catalog,dates,truth,forecasts,first_calibration_target):
++    d=np.asarray(dates);y=np.asarray(truth,dtype=float)
++    if d.ndim!=1 or d.dtype.kind not in 'iu' or y.ndim!=2 or len(d)!=len(y) or (d[1:]<=d[:-1]).any() or not np.isfinite(y).all():
++        raise ValueError('Invalid development predictions')
++    if set(forecasts)!={c['id'] for c in catalog}:raise ValueError('Incomplete development candidates')
++    cutoff=int(first_calibration_target)-2;mask=d<=cutoff
++    if not mask.any():raise ValueError('No matured development labels')
++    scores={}
++    for c in catalog:
++        pred=np.asarray(forecasts[c['id']],dtype=float)
++        if pred.shape!=y.shape or not np.isfinite(pred).all():raise ValueError('Invalid development prediction shape')
++        scores[c['id']]=float(abs(pred[mask]-y[mask]).mean())
++    selected={f:min((c['id'] for c in catalog if c['family']==f),key=lambda cid:(scores[cid],cid)) for f in FAMILIES}
++    primary=min((f for f in FAMILIES if f!='mean'),key=lambda f:(scores[selected[f]],selected[f]))
++    return dict(selected=selected,primary_family=primary,mae=scores,
++        max_selection_target=int(d[mask][-1]),selection_cutoff=cutoff,selection_uses_test=False)
++
++def resolve_job(job,selection):
++    catalog={c['id']:c for c in candidates()}
++    selected=selection['selected'];primary=selection['primary_family']
++    if set(selected)!=set(FAMILIES) or primary not in FAMILIES or primary=='mean':raise ValueError('Invalid frozen family selection')
++    if any(cid not in catalog or catalog[cid]['family']!=f for f,cid in selected.items()):
++        raise ValueError('Candidate selection crosses family boundary')
++    family=primary if job['family']=='selected_primary' else job['family']
++    cid=job['candidate'] if job['phase']=='development' else selected[family]
++    if cid not in catalog or catalog[cid]['family']!=family:raise ValueError('Undeclared job candidate')
++    return dict(job,family=family,candidate=catalog[cid],features=job.get('features','full'),window=job.get('window'))
++
++def build_feature_cube(returns,rf,first_target,control=None):
++    r=np.asarray(returns,dtype=float)
++    if r.ndim!=2 or r.shape[1]!=49 or first_target<64:raise ValueError('49-industry feature contract')
++    out=np.empty((len(r)-first_target,49,61),dtype=float)
++    for offset,target in enumerate(range(first_target,len(r))):
++        if control is not None and control() is not True:raise RuntimeError('User control blocks feature preparation')
++        out[offset]=features_at(r,rf,target-2)
++    return out
++
++def materialize_job(job,dates,returns,cube,first_training_target):
++    target=quarter_targets(dates,job['year'],job['quarter'])
++    train=training_indices(int(target[0]),first_training_target,job.get('window'))
++    cols=feature_indices()[job.get('features','full')]
++    if cube.shape!=(len(dates)-first_training_target,49,61):raise ValueError('Feature cube does not match absolute target origin')
++    X=cube[train-first_training_target][:,:,cols].reshape(-1,len(cols))
++    y=np.asarray(returns)[train].reshape(-1)
++    predict_X=cube[target-first_training_target][:,:,cols].reshape(-1,len(cols))
++    # The calibration scale always uses the original observed 21-day own sigma,
++    # even when that column is removed from the estimator's feature subset.
++    sigma=np.maximum(cube[target-first_training_target,:,5],.0001)
++    return dict(X=X,y=y,predict_X=predict_X,target_indices=target,
++                sigma=sigma,train_first=int(train[0]),train_last=int(train[-1]))
+diff --git "a/16\354\260\250/baseline15/__init__.py" "b/16\354\260\250/baseline15/__init__.py"
+new file mode 100644
+index 0000000..9f971b0
+--- /dev/null
++++ "b/16\354\260\250/baseline15/__init__.py"
+@@ -0,0 +1 @@
++"""Round15 finance research. Separate from the round14 housing population."""
+diff --git "a/16\354\260\250/baseline15/checkpoint.py" "b/16\354\260\250/baseline15/checkpoint.py"
+new file mode 100644
+index 0000000..48f850a
+--- /dev/null
++++ "b/16\354\260\250/baseline15/checkpoint.py"
+@@ -0,0 +1,62 @@
++"""Actual fit hook. A validated completed checkpoint skips factory and fit entirely."""
++from pathlib import Path
++import hashlib,json,os,time,uuid,stat
++import joblib
++import numpy as np
++
++class ControlBlocked(RuntimeError):pass
++
++def guard_path(path,store=None):
++ path=Path(path).absolute()
++ for item in (path,*path.parents):
++  try:info=item.lstat()
++  except FileNotFoundError:continue
++  if stat.S_ISLNK(info.st_mode) or getattr(info,'st_file_attributes',0)&stat.FILE_ATTRIBUTE_REPARSE_POINT:
++   raise ValueError('Checkpoint symlink/junction/reparse path refused')
++ if store is not None and not path.resolve().is_relative_to(Path(store).resolve()):
++  raise ValueError('Checkpoint path escapes store')
++ return path
++def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf8')
++def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
++def array_digest(value):
++ a=np.asarray(value)
++ if a.dtype.kind not in 'fiu' or not np.isfinite(a).all():raise ValueError('Finite numeric fit arrays required')
++ h=hashlib.sha256(canonical({'shape':list(a.shape),'dtype':str(a.dtype)}));h.update(np.ascontiguousarray(a).view(np.uint8));return h.hexdigest()
++def check(control):
++ if control is not None and control() is not True:raise ControlBlocked('User pause/stop or execution gate blocks fit and reuse')
++def fit_or_restore(store,contract,factory,X,y,counters,control=None):
++ check(control);store=guard_path(store);store.mkdir(parents=True,exist_ok=True);guard_path(store)
++ if np.ndim(X)!=2 or np.ndim(y)!=1 or len(X)!=len(y) or len(y)==0:raise ValueError('Invalid fit dimensions')
++ payload={'contract':contract,'X_sha256':array_digest(X),'y_sha256':array_digest(y),'format_version':1}
++ key=hashlib.sha256(canonical(payload)).hexdigest();folder=store/key;lock=store/(key+'.lock');token=uuid.uuid4().hex
++ guard_path(folder,store);guard_path(lock,store)
++ with lock.open('x',encoding='utf8') as f:
++  json.dump({'pid':os.getpid(),'token':token,'created_unix':time.time(),'key':key},f);f.flush();os.fsync(f.fileno())
++ temporary=None
++ try:
++  check(control)
++  if folder.exists():
++   receipt=folder/'receipt.json';model_file=folder/'model.joblib'
++   guard_path(receipt,store);guard_path(model_file,store)
++   if not receipt.is_file() or not model_file.is_file():raise ValueError('Incomplete checkpoint: no automatic refit')
++   record=json.loads(receipt.read_text(encoding='utf8'))
++   if record.get('key')!=key or record.get('payload')!=payload or record.get('status')!='complete' or digest(model_file)!=record.get('model_sha256'):
++    raise ValueError('Checkpoint integrity mismatch: no automatic refit')
++   check(control);model=joblib.load(model_file);check(control)
++   counters['reused_fits']+=1;return model
++  if list(store.glob(key+'.tmp.*')):raise ValueError('Interrupted checkpoint exists: inspect before any new fit')
++  check(control);model=factory();model.fit(X,y);counters['new_fits']+=1
++  temporary=store/(key+'.tmp.'+token);guard_path(temporary,store);temporary.mkdir()
++  model_file=temporary/'model.joblib'
++  with model_file.open('wb') as f:joblib.dump(model,f,compress=3);f.flush();os.fsync(f.fileno())
++  record={'status':'complete','key':key,'payload':payload,'model_sha256':digest(model_file),'fit_returned':True}
++  with (temporary/'receipt.json').open('x',encoding='utf8') as f:json.dump(record,f,ensure_ascii=False,sort_keys=True,allow_nan=False);f.flush();os.fsync(f.fileno())
++  # Preserve an already returned fit before honoring a newly arrived stop.
++  guard_path(temporary,store);guard_path(folder,store);os.replace(temporary,folder);temporary=None;check(control)
++  return model
++ finally:
++  # Preserve incomplete directories for inspection; remove only this process's lock.
++  try:
++   own=json.loads(lock.read_text(encoding='utf8'))
++   if own.get('token')==token:lock.unlink()
++  except (OSError,ValueError):pass
+diff --git "a/16\354\260\250/baseline15/costs.py" "b/16\354\260\250/baseline15/costs.py"
+new file mode 100644
+index 0000000..4ce6b83
+--- /dev/null
++++ "b/16\354\260\250/baseline15/costs.py"
+@@ -0,0 +1,37 @@
++"""Long-only exact self-financing proportional risky-asset transaction costs."""
++import math
++def require(ok,message):
++ if not ok:raise ValueError(message)
++def finite(x):return type(x) in (int,float) and math.isfinite(x)
++def weights(values):
++ require(len(values)>0 and all(finite(x) and x>=0 for x in values),'Nonnegative finite risky weights required')
++ require(math.fsum(values)<=1,'Leverage not allowed, including positive rounding excess')
++def rebalance(wealth,current,target,cost_rate):
++ require(finite(wealth) and wealth>0,'Positive finite pre-trade wealth required')
++ require(len(current)==len(target),'Weight dimensions differ');weights(current);weights(target)
++ require(finite(cost_rate) and 0<=cost_rate<1,'Cost rate must be in [0,1)')
++ def turnover(k):return math.fsum(abs((1-k)*w-u) for w,u in zip(target,current))
++ initial=turnover(0.)
++ if cost_rate==0 or initial==0:k=0.
++ else:
++  lo,hi=0.,1.
++  for _ in range(64):
++   mid=(lo+hi)/2
++   if mid-cost_rate*turnover(mid)>0:hi=mid
++   else:lo=mid
++  # Lower bracket stays strictly below one even at the last binary float <1.
++  k=lo
++ net=wealth*(1-k);risky=[net*w for w in target];cash=net*(1-math.fsum(target));fee=wealth*k
++ require(0<=k<1 and net>0,'Unable to represent a positive post-cost remainder')
++ require(all(math.isfinite(x) for x in [net,cash,fee,*risky]),'Nonfinite holdings')
++ require(math.isclose(math.fsum(risky)+cash+fee,wealth,rel_tol=1e-11,abs_tol=1e-10),'Wealth conservation failed')
++ actual_fee=cost_rate*math.fsum(abs(new-wealth*u) for new,u in zip(risky,current))
++ require(math.isclose(fee,actual_fee,rel_tol=1e-10,abs_tol=1e-10),'Implicit cost identity failed')
++ return {'wealth_after_cost':net,'risky':risky,'cash':cash,'fee':fee,'cost_fraction':k,'risky_turnover_fraction':turnover(k)}
++def mark_to_market(risky,cash,returns,rf):
++ require(len(risky)==len(returns) and len(risky)>0,'Holdings dimensions differ')
++ require(all(finite(x) and x>=0 for x in [cash,*risky]),'Invalid holdings')
++ require(all(finite(x) and x>=-1 for x in [rf,*returns]),'Simple returns must be finite and >=-1')
++ updated=[h*(1+r) for h,r in zip(risky,returns)];cash_after=cash*(1+rf);wealth=math.fsum(updated)+cash_after
++ require(math.isfinite(wealth) and wealth>=0,'Invalid marked wealth')
++ return {'risky':updated,'cash':cash_after,'wealth':wealth}
+diff --git "a/16\354\260\250/baseline15/evaluation.py" "b/16\354\260\250/baseline15/evaluation.py"
+new file mode 100644
+index 0000000..266eaae
+--- /dev/null
++++ "b/16\354\260\250/baseline15/evaluation.py"
+@@ -0,0 +1,50 @@
++"""Protocol1 descriptive and conditional paired-date uncertainty calculations."""
++import math
++import numpy as np
++from .features import matured_residual_targets
++
++def conformal_radius(target_dates, normalized_residuals, origin, window=252, alpha=.1):
++    dates=np.asarray(target_dates); errors=np.asarray(normalized_residuals,dtype=float)
++    if errors.ndim!=2 or len(errors)!=len(dates) or not errors.shape[1] or not 0<alpha<1:
++        raise ValueError('invalid calibration dimensions')
++    selected=matured_residual_targets(dates,origin,window)
++    values=errors[np.isin(dates,selected)].ravel()
++    if not len(values) or not np.isfinite(values).all() or (values<0).any():
++        raise ValueError('no valid matured calibration pool')
++    rank=math.ceil((len(values)+1)*(1-alpha))
++    if rank>len(values):raise ValueError('finite calibration rank unavailable')
++    return float(np.partition(values,rank-1)[rank-1])
++
++def expected_shortfall(returns):
++    losses=-np.asarray(returns,dtype=float)
++    count=math.ceil(.05*len(losses))
++    return float(np.sort(losses)[-count:].mean())
++
++def primary_effects(ai,ew,penalized,coverage):
++    arrays=[np.asarray(x,dtype=float) for x in (ai,ew,penalized,coverage)]
++    if any(a.ndim!=1 or not len(a) or not np.isfinite(a).all() for a in arrays) or any(a.shape!=arrays[0].shape for a in arrays):
++        raise ValueError('paired finite same-date arrays required')
++    a,e,p,c=arrays
++    if (c<0).any() or (c>1).any() or any((x < -1).any() for x in (a,e,p)):
++        raise ValueError('return/coverage domain')
++    return np.array([(a-e).mean(),expected_shortfall(a)-expected_shortfall(p),c.mean()-.9])
++
++def circular_block_indices(n,block,rng):
++    if n<1 or block<1:raise ValueError('positive date and block counts required')
++    starts=rng.integers(0,n,size=math.ceil(n/block))
++    return ((starts[:,None]+np.arange(block))%n).ravel()[:n]
++
++def conditional_intervals(ai,ew,penalized,coverage,repetitions=9999,block=20,seed=20261203,control=None):
++    point=primary_effects(ai,ew,penalized,coverage)
++    arrays=[np.asarray(x,dtype=float) for x in (ai,ew,pen

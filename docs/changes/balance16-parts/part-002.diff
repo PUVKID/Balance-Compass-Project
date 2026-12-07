@@ -1,0 +1,1236 @@
+alized,coverage)]
++    if repetitions<1:raise ValueError('positive bootstrap count required')
++    draws=np.empty((repetitions,3));rng=np.random.default_rng(seed)
++    for b in range(repetitions):
++        if control is not None and control() is not True:raise RuntimeError('user control blocks bootstrap')
++        ix=circular_block_indices(len(arrays[0]),block,rng)
++        draws[b]=primary_effects(*(a[ix] for a in arrays))
++    tail=.05/(2*3)
++    limits=np.quantile(draws,[tail,1-tail],axis=0,method='linear')
++    return {'effects':point.tolist(),'intervals':limits.T.tolist(),'family':3,'tail':tail,
++            'repetitions':repetitions,'block':block,'seed':seed,
++            'conditional_on_fixed_paths':True,'model_selection_repeated':False}
+diff --git "a/16\354\260\250/baseline15/features.py" "b/16\354\260\250/baseline15/features.py"
+new file mode 100644
+index 0000000..37bc4d6
+--- /dev/null
++++ "b/16\354\260\250/baseline15/features.py"
+@@ -0,0 +1,39 @@
++"""Protocol1 features at close i; target return is i+2, never i+1."""
++import numpy as np
++
++def integer(value,minimum=0):
++    return isinstance(value,(int,np.integer)) and not isinstance(value,(bool,np.bool_)) and value>=minimum
++
++def features_at(returns, rf, origin):
++    r=np.asarray(returns,dtype=float); cash=np.asarray(rf,dtype=float)
++    if r.ndim!=2 or r.shape[1]<1 or cash.shape!=(len(r),):
++        raise ValueError('panel/RF dimensions')
++    if not integer(origin,62) or origin>=len(r):
++        raise ValueError('63 observed trading dates required')
++    # Validate only the observable window; never inspect future outcomes here.
++    past=r[origin-62:origin+1]
++    if not np.isfinite(past).all() or (past < -1).any() or not np.isfinite(cash[origin]) or cash[origin]<-1:
++        raise ValueError('nonfinite or invalid observed returns')
++    market=past.mean(axis=1)
++    columns=[past[-1],past[-2]]
++    columns.extend(past[-w:].mean(axis=0) for w in (5,21,63))
++    columns.extend(past[-w:].std(axis=0,ddof=1) for w in (21,63))
++    columns.extend(np.prod(1+past[-w:],axis=0)-1 for w in (5,21))
++    columns.extend(np.full(r.shape[1],value) for value in (market[-21:].mean(),market[-21:].std(ddof=1),cash[origin]))
++    out=np.column_stack(columns+[np.eye(r.shape[1])])
++    if not np.isfinite(out).all(): raise ValueError('nonfinite features')
++    return out
++
++def training_targets(first_target, first_training_target):
++    """Quarter first signal is first_target-2; labels must have matured then."""
++    if not integer(first_training_target,64) or not integer(first_target,66) or first_target<first_training_target+2:
++        raise ValueError('invalid training target boundaries')
++    return np.arange(first_training_target,first_target-1,dtype=np.int64)
++
++def matured_residual_targets(available_targets, origin, window=252):
++    targets=np.asarray(available_targets)
++    if targets.ndim!=1 or not np.issubdtype(targets.dtype,np.integer) or (targets<0).any() or not integer(origin) or not integer(window,1):
++        raise ValueError('invalid residual dates')
++    if len(targets)>1 and (np.diff(targets)<=0).any():
++        raise ValueError('residual target dates must be unique and increasing')
++    return targets[targets<=origin][-window:]
+diff --git "a/16\354\260\250/baseline15/portfolio.py" "b/16\354\260\250/baseline15/portfolio.py"
+new file mode 100644
+index 0000000..527137f
+--- /dev/null
++++ "b/16\354\260\250/baseline15/portfolio.py"
+@@ -0,0 +1,48 @@
++"""Daily accounting. targets[t] was signalled at t-2, executed at t-1 close."""
++import math
++import numpy as np
++from .costs import rebalance, mark_to_market
++
++def current_weights(risky,cash,wealth):
++    if wealth<=0 or cash<0 or any(h<0 or not math.isfinite(h) for h in risky) or not math.isfinite(cash) or not math.isfinite(wealth):
++        raise ValueError('invalid marked holdings')
++    if math.fsum(risky)+cash!=wealth:raise ValueError('wealth must equal actual marked holdings')
++    w=[float(h/wealth) for h in risky]
++    # Each quotient is rounded independently; a sum one ULP above1 is possible.
++    # Only decrease the largest quotient by representable ULPs. Dollar holdings
++    # and wealth remain untouched, and the cost engine checks conservation.
++    while math.fsum(w)>1:
++        largest=max(range(len(w)),key=w.__getitem__);w[largest]=math.nextafter(w[largest],0.)
++    return w
++
++def simulate(returns, rf, targets, cost_rate=.0005, every=5, control=None):
++    r=np.asarray(returns,dtype=float); riskfree=np.asarray(rf,dtype=float); w=np.asarray(targets,dtype=float)
++    if r.ndim!=2 or not r.size or w.shape!=r.shape or riskfree.shape!=(len(r),):
++        raise ValueError('panel dimensions')
++    if not np.isfinite(r).all() or (r < -1).any() or not np.isfinite(riskfree).all() or (riskfree < -1).any():
++        raise ValueError('simple returns domain')
++    if not isinstance(every,int) or every<1 or not 0<=cost_rate<1 or not math.isfinite(cost_rate):
++        raise ValueError('invalid cost or rebalance schedule')
++    if not np.isfinite(w).all() or (w<0).any() or any(math.fsum(map(float,row))>1 for row in w):
++        raise ValueError('invalid target weights')
++    risky=[0.]*r.shape[1]; cash=1.; wealth=1.; path=[]; daily=[]; fees=[]; trades=[]
++    for t in range(len(r)):
++        if control is not None and control() is not True:raise RuntimeError('user control blocks portfolio accounting')
++        before=wealth; fee=0.
++        if wealth==0:
++            path.append(0.); daily.append(0.); fees.append(0.); continue
++        if t%every==0:
++            current=current_weights(risky,cash,wealth)
++            trade=rebalance(float(wealth),current,list(map(float,w[t])),float(cost_rate))
++            risky=trade['risky']; cash=trade['cash']; fee+=trade['fee']
++            trades.append({'target_index':t,'kind':'rebalance','fee':trade['fee']})
++        marked=mark_to_market(risky,cash,list(map(float,r[t])),float(riskfree[t]))
++        risky,cash,wealth=marked['risky'],marked['cash'],marked['wealth']
++        if t==len(r)-1 and wealth>0:
++            trade=rebalance(float(wealth),current_weights(risky,cash,wealth),[0.]*len(risky),float(cost_rate))
++            risky,cash,wealth=trade['risky'],trade['cash'],trade['wealth_after_cost']
++            fee+=trade['fee']; trades.append({'target_index':t,'kind':'liquidation','fee':trade['fee']})
++        net=wealth/before-1
++        if not math.isfinite(net) or net < -1: raise ValueError('invalid net return')
++        path.append(wealth); daily.append(net); fees.append(fee)
++    return {'wealth':np.array(path),'net_returns':np.array(daily),'fees':np.array(fees),'trades':trades}
+diff --git "a/16\354\260\250/baseline15/protocol.py" "b/16\354\260\250/baseline15/protocol.py"
+new file mode 100644
+index 0000000..e02ed53
+--- /dev/null
++++ "b/16\354\260\250/baseline15/protocol.py"
+@@ -0,0 +1,51 @@
++"""Frozen-candidate preparation; no returns or performance inspected here."""
++import math
++import numpy as np
++
++CANDIDATES={
++ 'ridge_001':{'family':'ridge','alpha':1.},
++ 'ridge_010':{'family':'ridge','alpha':10.},
++ 'ridge_100':{'family':'ridge','alpha':100.},
++ 'hgb_07':{'family':'hgb','max_leaf_nodes':7},
++ 'hgb_15':{'family':'hgb','max_leaf_nodes':15},
++}
++
++def quarter_plan():
++    output=[]
++    for stage,first,last in (('validation',2010,2014),('calibration',2015,2019),('test',2020,2025)):
++        for year in range(first,last+1):
++            for q in range(1,5):
++                output.append({'stage':stage,'year':year,'quarter':q,
++                    'candidates':list(CANDIDATES) if stage=='validation' else ['selected_ridge','selected_hgb']})
++    return output
++
++def selection_mask(target_indices,first_calibration_target):
++    return np.asarray(target_indices)<=first_calibration_target-2
++
++def allocation(mu,sigma,q,mode):
++    mu=np.asarray(mu,dtype=float);sigma=np.asarray(sigma,dtype=float)
++    if mu.ndim!=1 or not len(mu) or sigma.shape!=mu.shape or not np.isfinite(mu).all() or not np.isfinite(sigma).all() or (sigma<0).any() or not math.isfinite(q) or q<0:
++        raise ValueError('invalid forecast or uncertainty vector')
++    score=np.clip(mu/.002,-5,5)
++    penalty=q*np.maximum(sigma,.0001)/.02
++    if mode=='penalized':score=score-penalty
++    elif mode=='risk_only':score=-penalty
++    elif mode=='equal':score=np.zeros_like(mu)
++    elif mode!='ai':raise ValueError('unknown allocation')
++    raw=np.exp(score-score.max());w=raw/math.fsum(map(float,raw))
++    # Represent full risky exposure conservatively; never rely on cost-engine clipping.
++    while math.fsum(map(float,w))>1:
++        largest=int(np.argmax(w));w[largest]=np.nextafter(w[largest],0.)
++    return w
++
++def model_factory(candidate):
++    params=CANDIDATES[candidate]
++    if params['family']=='ridge':
++        from sklearn.pipeline import make_pipeline
++        from sklearn.preprocessing import StandardScaler
++        from sklearn.linear_model import Ridge
++        return make_pipeline(StandardScaler(),Ridge(alpha=params['alpha']))
++    from sklearn.ensemble import HistGradientBoostingRegressor
++    return HistGradientBoostingRegressor(max_iter=60,learning_rate=.1,
++        max_leaf_nodes=params['max_leaf_nodes'],min_samples_leaf=50,max_bins=32,
++        l2_regularization=1.,early_stopping=False,random_state=42)
+diff --git "a/16\354\260\250/comparison.md" "b/16\354\260\250/comparison.md"
+new file mode 100644
+index 0000000..554729f
+--- /dev/null
++++ "b/16\354\260\250/comparison.md"
+@@ -0,0 +1,20 @@
++# 직전 금융 연구와 16차의 비교
++
++| 항목 | 15차 | 16차 | 해석 |
++|---|---|---|---|
++| 연구 범위 | 이전 금융 예측·비용 후 배분 연구 | 7계열·17후보·구간·정책·비용·주기·특징·창·시드의 유한 종합 비교 | 작은 유리한 결과별로 논문을 나누지 않음 |
++| 실제 외부 fit | 신규188·재사용0 | 신규514·재사용0 | 호출 수는 내부 반복수나 성능 개선이 아님 |
++| 평가 시점 | 이전 동결 설계 | 2026Q1–Q3 순차 평가 | 기간과 설계가 달라 성과를 단순 합산·순위화하지 않음 |
++| 완결 범위 | 해당 연구 국·영문 원고 각15쪽 비공개 보존 | 같은 연구의 양언어 종합 원고와 전체 선언 비교 부록 | 원고·실제 제출·공식 게재는 구분 |
++| 검증 | 이전 독립 저장 결과 검산 보존 | 514영수증·42맥락·5670행·4380고유경로의 별도 검산 | 과거 검사를 이번 실행으로 재계산했다고 쓰지 않음 |
++
++## 실제 추가·수정·제외
++
++| 종류 | 범위 | 이유 |
++|---|---|---|
++| 추가 | bandlab 연구 엔진, 전체 후보와 정책 행렬, 경계 검사 소스 | 예측부터 비용 후 장부·고정 경로 추론까지 같은 시간 계약으로 연결 |
++| 수정 | 학습 전용 스케일링·경고 영수증·체크포인트·정책 시점의 명시적 연결 | 진행 숫자와 모델 복원, 정보 시점과 체결 시점의 혼동 방지 |
++| 보존 | 기초 모듈은 baseline15 아래 고정 복사본으로 사용 | 이전 연구 파일을 새 결과로 덮어쓰지 않음 |
++| 공개 제외 | 미게재 본문/PDF·원자료·정규화 배열·모델·원시 예측·운영 기록 | 원고 비공개 및 권리·운영정보 경계 |
++
++16차의 주 세 조건은 충족되지 않았다. 이 결과를 다른 비교에서 유리한 항목을 골라 대체하지 않는다. 현재 연구와 논문을 마친 뒤 추가 실험은 시작하지 않는다.
+diff --git "a/16\354\260\250/docs/\354\260\250\354\210\230\354\204\244\353\252\205.md" "b/16\354\260\250/docs/\354\260\250\354\210\230\354\204\244\353\252\205.md"
+new file mode 100644
+index 0000000..9824f5a
+--- /dev/null
++++ "b/16\354\260\250/docs/\354\260\250\354\210\230\354\204\244\353\252\205.md"
+@@ -0,0 +1,131 @@
++# 금융 예측과 비용 후 포트폴리오의 종합 비교
++
++[LEVEL 1](#user-content-reading-level-1) · [LEVEL 2](#user-content-reading-level-2) · [LEVEL 3](#user-content-reading-level-3) · [LEVEL 4](#user-content-reading-level-4) · [LEVEL 5](#user-content-reading-level-5)
++
++실제 완료한 16차 단일 종합 연구의 방법과 독립 검산된 저장 결과를 설명한다. 국문31쪽·영문32쪽의 모든 페이지를 시각 검토하고 PDF 표시4,174셀을 별도 대조했다. 공개 묶음의 검토와 실제 원격 반영은 구분한다. 한 금융 주제의 선언된 모델·예측구간·거래정책·민감도를 같은 자료와 시간 계약으로 비교한다. 결과를 보고 후보를 추가하거나 유리한 결과만 별도 논문으로 분리하지 않는다.
++
++현재 연구와 논문을 마친 뒤 연구 작업을 종료하며, 이후 새 실험은 시작하지 않는다. [English](../../en/16차/README.md)은 같은 연구 범위와 해석 한계를 사용한다.
++
++<a id="reading-level-1"></a>
++
++## LEVEL 1 - Beginner
++
++[LEVEL 1 · 프로젝트 안내](../../docs/읽기안내/레벨1.md)
++
++[English at this level](../../en/16차/README.md#user-content-reading-level-1)
++
++| 질문 | 연구에서 하는 일 | 해석 범위 |
++|---|---|---|
++| 무엇을 예측하는가 | 49개 산업 연구 포트폴리오의 일별 총수익률 | 개별 주식이나 직접 거래 가능한 ETF의 체결 자료가 아니다 |
++| 무엇을 비교하는가 | 7개 모델 계열의 예측과 비용을 반영한 자산 배분 | 예측 오차가 작다고 비용 후 성과까지 좋아지는 것은 아니다 |
++| 왜 구간을 쓰는가 | 예측 중심과 함께 불확실성의 폭을 측정한다 | 미래 수익이나 손실 한도를 보장하지 않는다 |
++| 어떻게 끝내는가 | 전체 결과를 독립 검산하고 하나의 양언어 논문과 같은 연구의 부록으로 묶는다 | 학습 완료와 논문·검증 완료는 별개다 |
++
++모델은 과거 자료로 학습하고 이후 날짜를 예측한다. 정책은 예측과 불확실성을 보고 자산 비중을 정하지만, 비용을 지불한 뒤의 현금과 위험자산이 실제 장부상 자산과 일치하는지도 따로 확인한다. 좋은 결과뿐 아니라 비용에 민감한 결과, 부정적 비교, 수렴 경고도 함께 보고한다.
++
++<a id="reading-level-2"></a>
++
++## LEVEL 2 - Explorer
++
++[LEVEL 2 · 프로젝트 안내](../../docs/읽기안내/레벨2.md)
++
++[English at this level](../../en/16차/README.md#user-content-reading-level-2)
++
++| 단계 | 입력과 처리 | 출력 |
++|---|---|---|
++| 개발 | 2020–2023년의 17개 후보를 분기별 비교 | 계열별 후보와 주 모델 선택 |
++| 보정 | 2024–2025년 예측과 성숙한 잔차를 시간 순서대로 처리 | 선택된 모델·변형의 예측구간 준비 |
++| 평가 | 2026년 1–3분기의 사전 선언된 비교 | 예측·포트폴리오·비용·강건성 표 |
++| 독립 검토 | 저장 결과와 별도 수치 계산 대조 | 채택 또는 구체적인 불일치 기록 |
++
++2026년 이전 분기의 정답은 충분히 성숙한 뒤 후속 분기 학습에 들어갈 수 있다. 따라서 2026년 전체를 영구적으로 학습에서 제외한 단일 고정 홀드아웃이라고 설명하지 않는다. 이전 정규화 과정에서 전체 기간을 파싱했을 가능성과 당시 사람의 열람 여부 미확인도 보존한다.
++
++<a id="reading-level-3"></a>
++
++## LEVEL 3 - Practitioner
++
++[LEVEL 3 · 프로젝트 안내](../../docs/읽기안내/레벨3.md)
++
++[English at this level](../../en/16차/README.md#user-content-reading-level-3)
++
++| 고정 범위 | 선언값 | 확인할 산출물 |
++|---|---|---|
++| 모델 | 평균, Ridge, Elastic Net, HGB, Random Forest, Extra Trees, MLP; 총 17후보 | 개발 후보 17개 비교표 |
++| 학습 예산 | 개발 272 + 보정 176 + 평가 66 = 514회 | 신규/복원 카운터 및 514개 작업 영수증 |
++| 예측 맥락 | 기본 계열과 특징·창·시드 변형을 합한 42맥락 | 점 예측·구간·산업·날짜별 표 |
++| 정책 비교 | 9정책 × 비용 0/1/5/10/25bp × 주기 1/5/21일 및 선언 맥락 | 전체 5,670행; 중복 경로 alias 명시 |
++| 주 설정 | 비용 5bp, 거래주기 5일, 구간 alpha 0.1 | 주 비교와 민감도 표 |
++| 통계 | 주 효과 3개, 블록 20일, 9,999회; 보조 10/40일 | 가족 보정 및 부호·단위 검산 |
++
++현재 실행을 재현하겠다는 이유로 완료된 학습을 중복 시작하지 않는다. 실행 명령·입력 취득·권리·런타임·저장 복원 방법은 아래 공개 코드 범위와 재현 한계에 명시한다. 로컬 경로나 비공개 파일을 공개 저장소에서 이용할 수 있는 링크처럼 표시하지 않는다.
++
++<a id="reading-level-4"></a>
++
++## LEVEL 4 - Advanced
++
++[LEVEL 4 · 프로젝트 안내](../../docs/읽기안내/레벨4.md)
++
++[English at this level](../../en/16차/README.md#user-content-reading-level-4)
++
++| 구성 | 핵심 계약 | 별도로 검토할 실패 경계 |
++|---|---|---|
++| 시점 | 신호 i → 체결 i+1 → 정답 수익률 i+2 | 아직 성숙하지 않은 정답의 학습·보정 유입 |
++| 전처리 | 모델별 선언에 따른 학습 자료 전용 스케일러 | 평가 자료를 이용한 재학습·선택 |
++| 회계 | 거래비용 암묵식과 비용 후 자기금융 | 현금·위험자산·비용·파산 처리 불일치 |
++| 정책 | 신호 시점에 거래 허용을 판단하고 체결 시점에 수량·비용 반영 | 미래 체결 가격으로 신호 판단을 바꾸는 오류 |
++| 체크포인트 | 같은 입력·모델·설정일 때 복원하고 fit 생략 | 진행 숫자를 모델 복원 증거로 취급하는 오류 |
++| 경고 | 저장된 원문·범주·학습 경계를 그대로 전사 | 경고가 없다는 사실을 수렴이나 실제 반복수 검증으로 확대 |
++
++산업 변동성의 표준편차와 시장 변동성 하위집단의 표준편차는 정의가 다르다. 구간 정규화는 산업 21일 표준편차 ddof=1을 사용하며, 하위집단은 동일가중 시장 21개 관측의 ddof=0을 사용한다. 코드 설명과 원고에서 둘을 섞지 않는다.
++
++<a id="reading-level-5"></a>
++
++## LEVEL 5 - Expert
++
++[LEVEL 5 · 프로젝트 안내](../../docs/읽기안내/레벨5.md)
++
++[English at this level](../../en/16차/README.md#user-content-reading-level-5)
++
++| 주장 또는 증거 | 허용되는 해석 | 확대하지 않는 범위 |
++|---|---|---|
++| 514회 학습 | 선언된 실제 외부 fit 호출의 완결성 | 모델 내부 반복수나 연구 완료율 |
++| 5,670행 | 선언된 정책·맥락·민감도 조합의 보고 완결성 | 독립적인 확인적 가설 5,670개 |
++| 잔차 기반 구간 | 저장된 포함률·폭·구간점수의 실측 비교 | 비정상 시계열·49산업의 동시 포함 보장 |
++| 블록 부트스트랩 | 저장된 고정 경로에 조건부인 불확실성 | 모델 선택·재학습 전 과정의 불확실성 |
++| 현재 빈티지 자료 | 자료의 경제적 날짜에 따른 시점 계약 | 실제 과거 공표시각·당시 이용 가능성의 PIT 인증 |
++| 단일 종합 논문 | 선언한 유한 범위를 빠짐없이 보고 | 존재 가능한 모든 모델·전략의 전수 탐색 |
++
++원자료 재배포 권리는 별도 확인하며 현재 빈티지의 연구 포트폴리오를 실제 투자상품과 동일시하지 않는다. 같은 자료와 많은 모델을 비교한다는 사실 자체로 독창성을 주장하지 않는다. 검증 결과에 따라 효과 크기와 불확실성, 무효 또는 불리한 결과를 같은 버전에 보고한다.
++
++
++## 실제 결과와 판정
++
++| 주 효과 | 추정값 | 가족 보정 조건부 구간 | 사전 조건 |
++|---|---:|---:|---|
++| Band − AI 일평균 순수익 | −0.733 bp/일 | [−2.756, 0.927] bp/일 | 양의 차이 근거 미충족 |
++| AI − Band ES95 | −6.740 bp | [−23.835, 2.083] bp | Band 위험 감소 근거 미충족 |
++| 포함률 − 90% | −0.641 %p | [−2.922, 1.528] %p | 전체 구간이 (−2, 2)%p 안에 있는 동등성 조건 미충족 |
++
++주 모델은 개발 단계에서 평균 기준을 제외한 기계학습 계열 중 선택한 Extra Trees이며, 정책 강도는 λ=0.05다. 주 설정은 비용 5bp·재조정 주기 5거래일·normalized252 구간이다. 단순 평균 기준이 개발 MAE에서 더 낮았다는 사실도 보존한다. 세 조건의 미충족은 차이가 정확히 0이라는 증명이나 모든 정책의 열등성 판정이 아니다. 반올림 표시는 원래 판정을 바꾸지 않는다.
++
++514회는 모두 신규 외부 fit이며, 복원 재사용은 0회다. 5,670행은 4,380개 고유 회계 경로와 42개 예측 맥락을 사용한다. 514개 영수증 중 경고 103건(Elastic Net 49건, MLP 54건)을 보존했다. 저장 수치 검산의 225,795개 대조와 11개 비공개 CSV 부록의 668,421셀 전사 대조는 각각 범위가 다른 검사다. 숫자 일치는 실제 주문·하드웨어·원자료의 PIT·권리를 인증하지 않는다.
++
++## 공개 코드 범위와 재현 한계
++
++| 공개 대상 | 위치 | 경계 |
++|---|---|---|
++| 연구 구현 | [bandlab](../bandlab), [기초 모듈](../baseline15) | 이번 동결 실행과 동일한 원문 코드 |
++| 진입점 | [run_comprehensive.py](../run_comprehensive.py), [prepare_inputs.py](../prepare_inputs.py) | 입력·런타임·소스 지문이 맞는 별도 검토 동결 명세가 필요함 |
++| 회귀·경계 검사 소스 | [tests](../tests) | 실제 시장 자료 재학습과 별개 |
++| 직전 연구와의 차이 | [comparison.md](../comparison.md) | 다른 기간·설계를 단순 성능 순위로 합치지 않음 |
++| 원고·전체 결과 | 로컬 비공개 보존 | 미게재 본문·PDF·원자료·모델은 이 공개 묶음에 포함하지 않음 |
++
++실제 환경은 Python 3.12.16, NumPy 2.2.6, scikit-learn 1.7.2, SciPy 1.18.1, joblib 1.6.0이었다. 공개 코드는 원본 실행의 보존본이며, 데이터와 실행 동결 명세를 제외한 이 폴더만으로 원 실험을 즉시 재실행할 수 있다고 주장하지 않는다. 자료는 [49 Industry Portfolios](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/det_49_ind_port.html)와 [Fama/French Factors](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_factors.html)의 공식 설명을 참고한다. 제공자의 접근·사용 조건은 별도로 확인해야 한다.
++
++검산 도중 binary64 연산 순서와 합 보정의 불연속 경계에서 감사기 불일치가 발견됐다. 원 실패를 보존하고 원 연구 코드·엄격 거래 조건을 바꾸지 않은 채 감사기의 원시 비중 대조와 합 보정 대조를 분리해 검토했다. 최종 저장 수치 감사는 종료 코드 0으로 완료됐다. 이는 모든 기계·런타임에서 엄격 경계의 거래 결정을 비트 단위로 보장한다는 뜻이 아니다.
++
++원고의 작성·검토 완료 여부와 실제 학술지 제출·게재는 구분한다. 저자 정보·이해상충·연구비·자료 권리·제출 동의는 저자의 별도 확인 대상이며 실제 제출은 하지 않았다. 미게재 원고는 비공개로 보존한다.
++
++## 논문 상태
++
++작성은 완료하였으나 아직 게재 예정에 있습니다. 국문31쪽·영문32쪽 원고와 전체11개 CSV부록은 로컬 비공개로 보존하며, 실제 투고·게재는 수행·확인하지 않았습니다. 저자정보와 투고 동의는 별도 확인 대상입니다. 이번 연구 후 추가 실험은 종료합니다.
+diff --git "a/16\354\260\250/prepare_inputs.py" "b/16\354\260\250/prepare_inputs.py"
+new file mode 100644
+index 0000000..6bdc070
+--- /dev/null
++++ "b/16\354\260\250/prepare_inputs.py"
+@@ -0,0 +1,113 @@
++"""One-shot cached-source extension. Requires a separately reviewed execution freeze."""
++from pathlib import Path
++import argparse,hashlib,io,json,os,sys,importlib.metadata
++import numpy as np
++from bandlab.inputs import checked_member,parse_extension
++from baseline15.checkpoint import guard_path
++
++ROOT=Path(__file__).resolve().parent
++OLD=ROOT.parent/'15차'
++INPUTS={
++ 'industry':dict(path=OLD/'data/raw/49_Industry_Portfolios_daily_CSV.zip',
++    sha='b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520',
++    member='49_Industry_Portfolios_Daily.csv',marker='Average Value Weighted Returns -- Daily',columns=49),
++ 'rf':dict(path=OLD/'data/raw/F-F_Research_Data_Factors_daily_CSV.zip',
++    sha='96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89',
++    member='F-F_Research_Data_Factors_daily.csv',marker=None,columns=4)}
++PREFIX_SHA='4c6948e42b75e76416d461aeed962bf4ff6ad502be024c44ee8628d054e63a04'
++
++def sha(data):return hashlib.sha256(data).hexdigest()
++
++def runtime_fingerprint():
++    return dict(python=sys.version,executable=sys.executable,executable_sha=sha(Path(sys.executable).read_bytes()),
++        base_executable_sha=sha(Path(sys._base_executable).read_bytes()),
++        packages={key:importlib.metadata.version(package) for key,package in
++            [('numpy','numpy'),('sklearn','scikit-learn'),('scipy','scipy'),('joblib','joblib')]})
++
++def check_freeze(path):
++    path=guard_path(path);freeze_bytes=path.read_bytes();freeze=json.loads(freeze_bytes.decode('utf-8-sig'))
++    if freeze.get('status')!='READY_FOR_SINGLE_ACTUAL_RUN' or freeze.get('fit_budget')!=514:
++        raise ValueError('Independent execution freeze required before real extension')
++    if freeze.get('prior_evaluation_exposure')!='prior_parser_exposure_possible_not_used_in_fit_or_selection':
++        raise ValueError('Evaluation exposure disclosure is required')
++    for item in freeze.get('source_files',[]):
++        file=guard_path(ROOT/item['relative_path'],ROOT)
++        if sha(file.read_bytes())!=item['sha256']:raise ValueError('Frozen code bytes changed')
++    bound={x['relative_path'] for x in freeze.get('source_files',[])}
++    required={p.relative_to(ROOT).as_posix() for folder in ('bandlab','baseline15') for p in (ROOT/folder).glob('*.py')}
++    required.update({'prepare_inputs.py','bandlab/inputs.py','bandlab/plan.py','bandlab/all_results.py','bandlab/engine.py',
++        'run_comprehensive.py','docs/16차_종합연구_설계.md','docs/16차_기계판독_비교원장_초안.json'})
++    if len(bound)!=len(freeze.get('source_files',[])) or not required<=bound:
++        raise ValueError('Missing required frozen entry points')
++    if freeze.get('independent_code_gate') is not True or freeze.get('user_stop_gate_preserved') is not True:
++        raise ValueError('Missing independent code/control gate')
++    if freeze.get('independent_method_gate') is not True or freeze.get('comparison_rows')!=5670 or freeze.get('runtime')!=runtime_fingerprint():
++        raise ValueError('Incomplete method/matrix/runtime execution gate')
++    gate_path=guard_path(ROOT/freeze.get('independent_gate_report',''),ROOT)
++    if not gate_path.is_file():raise ValueError('Missing independent execution gate report')
++    gate_bytes=gate_path.read_bytes()
++    if sha(gate_bytes)!=freeze.get('independent_gate_report_sha256'):raise ValueError('Independent gate report SHA mismatch')
++    report=json.loads(gate_bytes.decode('utf-8-sig'))
++    source_manifest_sha=sha(json.dumps(freeze['source_files'],ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False).encode('utf8'))
++    if report.get('status')!='PASS_EXECUTION_CONTRACT_ONLY' or report.get('reviewed_source_manifest_sha256')!=source_manifest_sha or report.get('reviewed_runtime')!=freeze['runtime']:
++        raise ValueError('Independent gate is not bound to current code/runtime')
++    return freeze,sha(freeze_bytes)
++
++def prepare(freeze_path,control=None,owner_token=None):
++    freeze,freeze_sha=check_freeze(freeze_path)
++    from bandlab.engine import read_control
++    if '..' in Path(freeze['output']).parts:raise ValueError('Parent traversal in approved output refused')
++    approved_output=guard_path(Path(freeze['output']))
++    allowed=(ROOT.parents[1]/'실제 실험/16차').absolute()
++    if not approved_output.is_relative_to(allowed) or approved_output==allowed:raise ValueError('Invalid approved output')
++    owner=json.loads(guard_path(allowed/'owner.lock').read_text(encoding='utf8'))
++    if owner_token is None or owner.get('token')!=owner_token or owner.get('pid')!=os.getpid() or Path(owner.get('output','')).absolute()!=approved_output:
++        raise ValueError('Input preparation requires the official runner owner lock')
++    def permitted():return read_control(approved_output/'control.json') and (control is None or control() is True)
++    if not permitted():raise RuntimeError('User control blocks input preparation')
++    dest=guard_path(ROOT/'data/normalized');output=dest/'industry49_vw_daily_1989_2026Q3.npz'
++    receipt=guard_path(ROOT/'docs/16차_자료확장_영수증.json')
++    if output.exists() or receipt.exists():raise ValueError('Extension already exists: no automatic repeat')
++    prefix_path=guard_path(OLD/'data/normalized/industry49_vw_daily_1989_2025.npz')
++    prefix=prefix_path.read_bytes()
++    if sha(prefix)!=PREFIX_SHA:raise ValueError('Old normalized prefix SHA mismatch')
++    with np.load(io.BytesIO(prefix),allow_pickle=False) as data:
++        if set(data.files)!={'dates','assets','returns','rf'}:raise ValueError('Prefix schema changed')
++        dates=data['dates'].copy();assets=data['assets'].copy();returns=data['returns'].copy();rf=data['rf'].copy()
++    if dates.dtype.kind!='U' or dates[-1]>'20251231' or returns.shape!=(len(dates),49) or rf.shape!=(len(dates),):
++        raise ValueError('Unexpected normalized prefix')
++    parsed={};read_receipts=[]
++    for role,item in INPUTS.items():
++        if not permitted():raise RuntimeError('User control blocks next cached source')
++        raw=guard_path(item['path']).read_bytes()
++        text=checked_member(raw,item['sha'],item['member'])
++        parsed[role]=parse_extension(text,item['marker'],item['columns'])
++        read_receipts.append(dict(role=role,path=str(item['path']),sha256=item['sha'],bytes=len(raw),buffer_reads=1))
++    newdates,names,newreturns=parsed['industry'];rfdates,rfnames,rfvalues=parsed['rf']
++    if names!=assets.tolist() or rfnames!=['Mkt-RF','SMB','HML','RF'] or rfdates!=newdates:
++        raise ValueError('Industry/RF name or date alignment mismatch')
++    if newdates[-1]!='20260930':raise ValueError('Declared extension end is absent')
++    appended_r=np.asarray(newreturns,dtype=returns.dtype);appended_rf=np.asarray(rfvalues,dtype=rf.dtype)[:,3]
++    combined=dict(dates=np.concatenate([dates,np.asarray(newdates,dtype=dates.dtype)]),assets=assets,
++        returns=np.concatenate([returns,appended_r]),rf=np.concatenate([rf,appended_rf]))
++    if not np.isfinite(combined['returns']).all() or not np.isfinite(combined['rf']).all() or (np.diff(combined['dates'].astype('i8'))<=0).any():
++        raise ValueError('Invalid combined normalized panel')
++    if combined['returns'][:len(dates)].tobytes()!=returns.tobytes() or combined['rf'][:len(dates)].tobytes()!=rf.tobytes():
++        raise ValueError('Historical numeric prefix changed')
++    if not permitted():raise RuntimeError('User control blocks normalized publication')
++    dest.mkdir(parents=True,exist_ok=True);guard_path(dest)
++    buffer=io.BytesIO();np.savez_compressed(buffer,**combined);output_bytes=buffer.getvalue()
++    with output.open('xb') as file:file.write(output_bytes);file.flush();os.fsync(file.fileno())
++    if not permitted():raise RuntimeError('User control blocks normalization receipt')
++    record=dict(status='STRUCTURAL_EXTENSION_ONLY_NOT_SCIENTIFIC_SUCCESS',output=str(output),
++        output_sha256=sha(output_bytes),prefix_sha256=PREFIX_SHA,prefix_arrays_byte_preserved=True,
++        source_reads=read_receipts,extension_dates=len(newdates),extension_first=newdates[0],extension_last=newdates[-1],
++        source_vintage='202609',pit_certified=False,tradable_instruments=False,redistribution_authorized=False,
++        research_fits=0,automatic_retries=0,pid=os.getpid(),python=sys.executable,
++        freeze_sha256=freeze_sha)
++    with receipt.open('x',encoding='utf8') as file:json.dump(record,file,ensure_ascii=False,indent=2);file.flush();os.fsync(file.fileno())
++    return record
++
++if __name__=='__main__':
++    parser=argparse.ArgumentParser();parser.add_argument('--freeze',required=True);args=parser.parse_args()
++    print(json.dumps(prepare(args.freeze),ensure_ascii=False))
+diff --git "a/16\354\260\250/run_comprehensive.py" "b/16\354\260\250/run_comprehensive.py"
+new file mode 100644
+index 0000000..c998039
+--- /dev/null
++++ "b/16\354\260\250/run_comprehensive.py"
+@@ -0,0 +1,133 @@
++"""Single frozen comprehensive run. No schedule, package changes, or automatic retry."""
++import argparse,faulthandler,hashlib,io,json,os,shutil,sys,time,traceback,uuid
++from pathlib import Path
++
++ROOT=Path(__file__).resolve().parent
++PROJECT=ROOT.parents[1]
++THREAD_ENV=('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS')
++
++def digest(data):return hashlib.sha256(data).hexdigest()
++
++def _run(args,token,state):
++    faulthandler.enable(all_threads=True)
++    for name in THREAD_ENV:os.environ[name]='2'
++    provisional_bytes=args.freeze.read_bytes();provisional=json.loads(provisional_bytes.decode('utf-8-sig'))
++    output=Path(provisional['output']).absolute();allowed=(PROJECT/'실제 실험/16차').absolute()
++    if '..' in output.parts or '..' in allowed.parts:raise ValueError('Parent traversal in output path refused')
++    if not output.is_relative_to(allowed) or output==allowed:raise ValueError('Output must be a new round16 experiment directory')
++    for p in (output,*output.parents):
++        if p.is_symlink() or (p.exists() and p.is_junction()):raise ValueError('Reparse output path refused')
++    resume=args.resume_authorization is not None
++    if output.exists() and not resume:raise ValueError('Existing experiment is never automatically restarted')
++    if resume and not output.is_dir():raise ValueError('Explicit resume requires existing experiment')
++    if shutil.disk_usage(ROOT).free<20*1024**3:raise ValueError('20GiB free disk required')
++    allowed.mkdir(parents=True,exist_ok=True)
++    lock=allowed/'owner.lock'
++    with lock.open('x',encoding='utf8') as f:
++        json.dump(dict(pid=os.getpid(),token=token,created_unix=time.time(),output=str(output)),f);f.flush();os.fsync(f.fileno())
++    state['lock']=lock
++    output.mkdir(parents=True,exist_ok=resume)
++    state['output']=output
++    try:
++        with (output/'fatal_native.log').open('a',encoding='utf8') as fatal:
++            faulthandler.enable(file=fatal,all_threads=True)
++            import numpy as np,sklearn,scipy,joblib
++            from prepare_inputs import check_freeze,prepare
++            from bandlab.engine import atomic_json,read_control,validate_resume,run_predictions
++            from bandlab.workflow import build_feature_cube
++            from baseline15.checkpoint import guard_path
++            freeze,freeze_sha=check_freeze(args.freeze)
++            if freeze_sha!=digest(provisional_bytes):raise ValueError('Freeze changed during startup')
++            required={p.relative_to(ROOT).as_posix() for folder in ('bandlab','baseline15') for p in (ROOT/folder).glob('*.py')}
++            required.update({'prepare_inputs.py','run_comprehensive.py','docs/16차_종합연구_설계.md','docs/16차_기계판독_비교원장_초안.json'})
++            if not required<={x['relative_path'] for x in freeze['source_files']}:raise ValueError('Incomplete scientific source freeze')
++            versions=dict(numpy=np.__version__,sklearn=sklearn.__version__,scipy=scipy.__version__,joblib=joblib.__version__)
++            actual_runtime=dict(python=sys.version,executable=sys.executable,executable_sha=digest(Path(sys.executable).read_bytes()),
++                base_executable_sha=digest(Path(sys._base_executable).read_bytes()),packages=versions)
++            if freeze.get('runtime')!=actual_runtime:raise ValueError('Unapproved runtime fingerprint')
++            if freeze.get('independent_method_gate') is not True or freeze.get('comparison_rows')!=5670:
++                raise ValueError('Independent method and full matrix gates required')
++            identity=dict(run_id=freeze['run_id'],freeze_sha=freeze_sha,runtime=actual_runtime)
++            control=output/'control.json'
++            if resume:
++                authorization=json.loads(guard_path(args.resume_authorization).read_text(encoding='utf-8-sig'))
++                if authorization.get('status')!='EXPLICIT_REVIEWED_RESUME' or authorization.get('run_id')!=freeze['run_id'] or authorization.get('freeze_sha')!=freeze_sha or authorization.get('failure_reviewed') is not True:
++                    raise ValueError('Explicit failure review and same-contract resume authorization required')
++                validate_resume(json.loads((output/'run_identity.json').read_text(encoding='utf8')),identity)
++            else:
++                if control.exists():raise ValueError('Existing user control is never overwritten')
++                atomic_json(control,dict(status='running',targets=[],intent=None))
++                atomic_json(output/'run_identity.json',identity)
++            def permitted():
++                return read_control(control) and shutil.disk_usage(ROOT).free>=20*1024**3
++            if not permitted():raise RuntimeError('User control/disk blocks input extension')
++            receipt_path=ROOT/'docs/16차_자료확장_영수증.json'
++            if not receipt_path.exists():prepare(args.freeze,control=permitted,owner_token=token)
++            if not permitted():raise RuntimeError('User control/disk blocks prepared input consumption')
++            receipt=json.loads(receipt_path.read_text(encoding='utf8'))
++            if receipt.get('freeze_sha256')!=freeze_sha:raise ValueError('Prepared input belongs to another frozen contract')
++            data_path=guard_path(receipt['output'],ROOT)
++            if not permitted():raise RuntimeError('User control/disk blocks normalized bytes read')
++            data_bytes=data_path.read_bytes()
++            if digest(data_bytes)!=receipt['output_sha256']:raise ValueError('Normalized input SHA mismatch')
++            with np.load(io.BytesIO(data_bytes),allow_pickle=False) as data:
++                if set(data.files)!={'dates','assets','returns','rf'}:raise ValueError('Unexpected normalized schema')
++                dates,assets,returns,rf=(data[k].copy() for k in ('dates','assets','returns','rf'))
++            del data_bytes
++            if returns.shape!=(len(dates),49) or rf.shape!=(len(dates),) or assets.shape!=(49,) or dates[0]!='19890103' or dates[-1]!='20260930' or (dates[1:]<=dates[:-1]).any() or not np.isfinite(returns).all() or not np.isfinite(rf).all() or (returns<-1).any() or (rf<-1).any():
++                raise ValueError('Normalized panel shape/domain mismatch')
++            first_training=int(np.flatnonzero(dates>='19900101')[0])
++            atomic_json(output/'progress.json',dict(status='feature_preparation',completed_fits=0,expected=514,new_fits=0,reused_fits=0,pid=os.getpid(),research_complete=False))
++            cube=build_feature_cube(returns,rf,first_training,permitted)
++            contract=dict(identity,data_sha256=receipt['output_sha256'],source_files=freeze['source_files'])
++            collected,selection,counters=run_predictions(dates,returns,rf,cube,first_training,output,contract,permitted)
++            if not permitted():raise RuntimeError('User control/disk blocks result evaluation')
++            from bandlab.all_results import evaluate_all
++            summary=evaluate_all(collected,selection,dates,returns,rf,output,permitted,assets=assets)
++            if not permitted():raise RuntimeError('User control/disk blocks final result publication')
++            summary.update(status='OUTPUTS_READY_FOR_INDEPENDENT_VALIDATION',research_complete=False,
++                run_id=freeze['run_id'],actual_fits=514,**counters)
++            atomic_json(output/'summary.json',summary)
++            if not permitted():raise RuntimeError('User control/disk blocks final progress publication')
++            atomic_json(output/'progress.json',dict(status='outputs_ready_for_independent_validation',completed_fits=514,
++                expected=514,**counters,pid=os.getpid(),research_complete=False))
++            if not permitted():raise RuntimeError('User control/disk blocks final handoff')
++    except BaseException as error:
++        failure=dict(status='FAILED_OR_USER_CONTROL_BLOCKED',type=type(error).__name__,message=str(error),
++            traceback=traceback.format_exc(),automatic_retry=False,pid=os.getpid(),unix=time.time())
++        # Standard-library fallback also preserves failures before numerical imports finish.
++        name=output/('failure_'+token+'.json')
++        with name.open('x',encoding='utf8') as f:json.dump(failure,f,ensure_ascii=False,indent=2);f.flush();os.fsync(f.fileno())
++        raise
++    finally:
++        try:
++            if json.loads(lock.read_text(encoding='utf8')).get('token')==token:lock.unlink()
++        except (OSError,ValueError):pass
++
++def main():
++    parser=argparse.ArgumentParser()
++    parser.add_argument('--freeze',type=Path,required=True)
++    parser.add_argument('--resume-authorization',type=Path)
++    args=parser.parse_args();token=uuid.uuid4().hex;state={}
++    try:
++        _run(args,token,state)
++    except BaseException as error:
++        folder=state.get('output',ROOT/'docs')
++        name=folder/('failure_'+token+'.json')
++        try:
++            if not name.exists():
++                with name.open('x',encoding='utf8') as f:
++                    json.dump(dict(status='STARTUP_OR_RUN_FAILED',type=type(error).__name__,message=str(error),
++                        traceback=traceback.format_exc(),pid=os.getpid(),automatic_retry=False),f,ensure_ascii=False,indent=2)
++                    f.flush();os.fsync(f.fileno())
++        except OSError as record_error:
++            print('Failure record unavailable: '+str(record_error),file=sys.stderr)
++        raise
++    finally:
++        lock=state.get('lock')
++        if lock is not None:
++            try:
++                if json.loads(lock.read_text(encoding='utf8')).get('token')==token:lock.unlink()
++            except (OSError,ValueError):pass
++
++if __name__=='__main__':main()
+diff --git "a/16\354\260\250/tests/test_engine_boundary.py" "b/16\354\260\250/tests/test_engine_boundary.py"
+new file mode 100644
+index 0000000..55818a7
+--- /dev/null
++++ "b/16\354\260\250/tests/test_engine_boundary.py"
+@@ -0,0 +1,27 @@
++import tempfile,unittest
++from pathlib import Path
++import numpy as np
++from bandlab.engine import atomic_json,read_control,checked_packet,validate_resume
++
++class EngineBoundaries(unittest.TestCase):
++    def test_stop_intent_and_malformed_control_fail_closed(self):
++        with tempfile.TemporaryDirectory() as directory:
++            p=Path(directory)/'control.json'
++            self.assertFalse(read_control(p))
++            atomic_json(p,dict(status='running',targets=[],intent=None));self.assertTrue(read_control(p))
++            for change in ({'status':'paused'},{'intent':'stop'},{'targets':[12]},{'mirror_stop':True}):
++                atomic_json(p,dict(dict(status='running',targets=[],intent=None),**change));self.assertFalse(read_control(p))
++            p.write_text('{',encoding='utf8');self.assertFalse(read_control(p))
++    def test_resume_contract_changes_never_allow_factory(self):
++        previous=dict(run_id='a',freeze_sha='b',runtime={'numpy':'2'})
++        validate_resume(previous,previous)
++        for change in ({'run_id':'new'},{'freeze_sha':'changed'},{'runtime':{'numpy':'3'}}):
++            with self.assertRaises(ValueError):validate_resume(previous,dict(previous,**change))
++    def test_prediction_packet_checks_absolute_target_and_shape(self):
++        p=dict(target_indices=np.array([100,101]),origin_indices=np.array([98,99]),pred=np.zeros((2,49)),y=np.zeros((2,49)),sigma=np.ones((2,49)),
++            rf_origin=np.zeros(2),target_dates=np.array(['20200102','20200103']),test_features_sha=np.array('0'*64))
++        checked_packet(p)
++        with self.assertRaises(ValueError):checked_packet(dict(p,origin_indices=np.array([99,100])))
++        with self.assertRaises(ValueError):checked_packet(dict(p,pred=np.zeros((2,48))))
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_execution_order.py" "b/16\354\260\250/tests/test_execution_order.py"
+new file mode 100644
+index 0000000..55cfdba
+--- /dev/null
++++ "b/16\354\260\250/tests/test_execution_order.py"
+@@ -0,0 +1,13 @@
++import unittest
++from bandlab.plan import candidates,fit_jobs,FAMILIES
++
++class EarlyTimingCoverage(unittest.TestCase):
++    def test_first_quarter_observes_all_families_before_moving_to_next_quarter(self):
++        jobs=fit_jobs();initial=jobs[:17]
++        self.assertEqual({j['family'] for j in initial},set(FAMILIES))
++        self.assertEqual({j['candidate'] for j in initial},{c['id'] for c in candidates()})
++        self.assertTrue(all(j['year']==2020 and j['quarter']==1 for j in initial))
++        self.assertEqual({j['id'] for j in jobs[:272]},
++            {f"{c['id']}_{y}Q{q}" for c in candidates() for y in range(2020,2024) for q in range(1,5)})
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_full_fit_wiring_mock.py" "b/16\354\260\250/tests/test_full_fit_wiring_mock.py"
+new file mode 100644
+index 0000000..503b43a
+--- /dev/null
++++ "b/16\354\260\250/tests/test_full_fit_wiring_mock.py"
+@@ -0,0 +1,53 @@
++import tempfile,unittest
++from pathlib import Path
++from unittest.mock import patch
++import numpy as np
++from bandlab import engine
++from bandlab.plan import candidates,fit_jobs,FAMILIES
++
++class DummyPredictor:
++    def predict(self,X):return np.zeros(len(X))
++
++class CompleteWiringWithoutFits(unittest.TestCase):
++    def selection(self):
++        return dict(selected={f:next(c['id'] for c in candidates() if c['family']==f) for f in FAMILIES},primary_family='ridge')
++    def material(self,*args):
++        return dict(X=np.zeros((2,61)),y=np.zeros(2),predict_X=np.zeros((49,61)),
++            target_indices=np.array([100]),sigma=np.full((1,49),.0001),train_first=64,train_last=98)
++    def test_all_514_hook_calls_and_selection_boundary_are_wired_without_real_fit(self):
++        calls=[];publications=[]
++        def fake_fit(store,bound,candidate,seed,X,y,counters,control):
++            calls.append(bound['job']);counters['new_fits']+=1
++            return DummyPredictor(),[]
++        def selection_after_development(*args):
++            self.assertEqual(len(calls),272);return self.selection()
++        with tempfile.TemporaryDirectory() as directory,patch.object(engine,'materialize_job',side_effect=self.material),\
++                patch.object(engine,'fit_checkpointed',side_effect=fake_fit),\
++                patch.object(engine,'_selection',side_effect=selection_after_development) as selector,\
++                patch.object(engine,'atomic_json',side_effect=lambda p,v:publications.append((Path(p).name,v))),\
++                patch.object(engine,'_save_packet') as save:
++            collected,selection,counters=engine.run_predictions(np.full(200,'20200102'),np.zeros((200,49)),np.zeros(200),None,64,Path(directory),{'mock_only':True},lambda:True)
++            self.assertEqual(counters,dict(new_fits=514,reused_fits=0))
++            self.assertEqual(len(calls),514);self.assertEqual(save.call_count,514);self.assertEqual(selector.call_count,1)
++            self.assertEqual(sum(j['phase']=='development' for j in calls),272)
++            self.assertEqual(sum(j['phase']=='calibration' for j in calls),176)
++            self.assertEqual(sum(j['phase']=='test' for j in calls),66)
++            self.assertEqual(publications[-1][1]['status'],'fits_complete_evaluation_pending')
++            self.assertFalse(publications[-1][1]['research_complete'])
++
++    def test_stop_during_predict_prevents_forecast_and_final_publication(self):
++        running=[True]
++        class StopPredictor:
++            def predict(self,X):running[0]=False;return np.zeros(len(X))
++        def fake_fit(store,bound,candidate,seed,X,y,counters,control):
++            counters['new_fits']+=1;return StopPredictor(),[]
++        with tempfile.TemporaryDirectory() as directory,patch.object(engine,'fit_jobs',return_value=fit_jobs()[:1]),\
++                patch.object(engine,'materialize_job',side_effect=self.material),\
++                patch.object(engine,'fit_checkpointed',side_effect=fake_fit),patch.object(engine,'_save_packet') as save,\
++                patch.object(engine,'atomic_json') as publish:
++            with self.assertRaisesRegex(RuntimeError,'forecast publication'):
++                engine.run_predictions(np.full(200,'20200102'),np.zeros((200,49)),np.zeros(200),None,64,Path(directory),{'mock_only':True},lambda:running[0])
++            self.assertEqual(save.call_count,0)
++            self.assertFalse(any(call.args[1].get('status')=='fits_complete_evaluation_pending' for call in publish.call_args_list))
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_full_results_mock.py" "b/16\354\260\250/tests/test_full_results_mock.py"
+new file mode 100644
+index 0000000..40aa6fe
+--- /dev/null
++++ "b/16\354\260\250/tests/test_full_results_mock.py"
+@@ -0,0 +1,55 @@
++import hashlib,io,json,tempfile,unittest
++from pathlib import Path
++from unittest.mock import patch
++import numpy as np
++from bandlab import all_results as results
++from bandlab.plan import FAMILIES,candidates,variants
++
++class FullResultMatrixMock(unittest.TestCase):
++    def test_5670_rows_42_contexts_industries_and_three_inference_calls_without_real_fit(self):
++        all_days=np.arange(np.datetime64('2019-01-01'),np.datetime64('2026-10-01'))
++        days=all_days[np.is_busday(all_days)];dates=np.char.replace(days.astype('U10'),'-','')
++        returns=np.zeros((len(dates),49));rf=np.zeros(len(dates))
++        def packet(mask):
++            ix=np.flatnonzero(mask)
++            return dict(target_indices=ix,origin_indices=ix-2,target_dates=dates[ix],
++                pred=returns[ix].copy(),y=returns[ix].copy(),sigma=np.full((len(ix),49),.01),rf_origin=np.zeros(len(ix)))
++        dev=packet((dates>='20200101')&(dates<'20240101'))
++        later=packet(dates>='20240101')
++        catalog=candidates();collected={c['id']:[dev] for c in catalog}
++        selected={family:next(c['id'] for c in catalog if c['family']==family) for family in FAMILIES}
++        collected.update({'selected_'+family:[later] for family in FAMILIES})
++        collected.update({v['id']:[later] for v in variants()})
++        selection=dict(selected=selected,primary_family='ridge',mae={c['id']:0. for c in catalog})
++        publications={};calls=[]
++        def fake_account(r,rf,target,mu,width,origin_rf,**kwargs):
++            n=len(r)
++            return dict(wealth=np.ones(n),net_returns=np.zeros(n),gross_returns=np.zeros(n),fees=np.zeros(n),turnover=np.zeros(n),
++                trades=[dict(kind='entry'),dict(kind='liquidation')],
++                decisions=[dict(trade=i==0,scheduled=i%kwargs['every']==0,expected_gain=0.,risk_margin=0.) for i in range(n)])
++        with tempfile.TemporaryDirectory() as directory:
++            output=Path(directory);(output/'run_identity.json').write_text(json.dumps({'mock_only':True}),encoding='utf8')
++            needed={'ridge|ridge|normalized252|test|band_0|5|5','ridge|ridge|none|test|ai|5|5'}
++            def fake_store(folder,key,arrays,identity):
++                calls.append((Path(folder).name,key));buffer=io.BytesIO();np.savez(buffer,net_returns=arrays.get('net_returns',np.zeros(1)))
++                raw=buffer.getvalue();path=output/(hashlib.sha256(key.encode()).hexdigest()+'.npz')
++                if key in needed:path.write_bytes(raw)
++                return dict(path=str(path),sha256=hashlib.sha256(raw).hexdigest())
++            with patch.object(results,'simulate_band',side_effect=fake_account),patch.object(results,'_store_arrays',side_effect=fake_store),\
++                    patch.object(results,'atomic_json',side_effect=lambda p,v:publications.__setitem__(Path(p).name,v)),\
++                    patch.object(results,'conditional_intervals',side_effect=lambda *a,**k:dict(mock_only=True,block=k['block'])) as inference:
++                summary=results.evaluate_all(collected,selection,dates,returns,rf,output,lambda:True,assets=[f'Industry{i}' for i in range(49)])
++            self.assertEqual(summary['visible_comparison_rows'],5670)
++            self.assertEqual(summary['point_interval_contexts'],42)
++            self.assertEqual(inference.call_count,3)
++            self.assertEqual([c.kwargs['block'] for c in inference.call_args_list],[20,10,40])
++            rows=publications['all_comparison_rows.json']['rows']
++            self.assertEqual(len({r['id'] for r in rows}),5670)
++            self.assertTrue(all(r['selected_lambda']==0. for r in rows))
++            metrics=publications['all_prediction_metrics.json']
++            self.assertEqual(len(metrics['development_candidates']),17)
++            self.assertTrue(all(len(ctx['industries'])==49 for ctx in metrics['contexts']))
++            self.assertTrue(all(len(ctx['date_metrics']['dates'])==len(ctx['date_metrics']['mae']) for ctx in metrics['contexts']))
++            self.assertFalse(any('coverage' in g for r in rows for g in r['descriptive_groups']))
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_input_corruption.py" "b/16\354\260\250/tests/test_input_corruption.py"
+new file mode 100644
+index 0000000..df660f0
+--- /dev/null
++++ "b/16\354\260\250/tests/test_input_corruption.py"
+@@ -0,0 +1,9 @@
++import unittest
++from bandlab.inputs import parse_extension
++
++class DailyBlockCorruption(unittest.TestCase):
++    def test_invalid_date_inside_data_is_not_silent_end_of_block(self):
++        text='Average Value Weighted Returns -- Daily\n,A,B\n20260102,1,2\n2026010X,3,4\n20260106,5,6\n'
++        with self.assertRaises(ValueError):parse_extension(text,'Average Value Weighted Returns -- Daily',2)
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_input_extension.py" "b/16\354\260\250/tests/test_input_extension.py"
+new file mode 100644
+index 0000000..d40a703
+--- /dev/null
++++ "b/16\354\260\250/tests/test_input_extension.py"
+@@ -0,0 +1,25 @@
++import hashlib,io,unittest,zipfile
++from bandlab.inputs import parse_extension, checked_member
++
++class ExtensionBoundaries(unittest.TestCase):
++    def text(self,rows='20260102,1,-100\n20260105,2,3\n'):
++        return 'notes\nAverage Value Weighted Returns -- Daily\n,A,B\n20251231,999,999\n'+rows+'\nAverage Equal Weighted Returns -- Daily\n,A,B\n20260102,88,88\n'
++    def test_only_declared_block_and_new_dates_percent_units(self):
++        dates,names,r=parse_extension(self.text(),'Average Value Weighted Returns -- Daily',2)
++        self.assertEqual(dates,['20260102','20260105']);self.assertEqual(names,['A','B'])
++        self.assertEqual(r,[[.01,-1.],[.02,.03]])
++    def test_duplicates_missing_invalid_calendar_and_future_fail(self):
++        for rows in ('20260102,1,2\n20260102,2,3\n','20260102,-99.99,2\n','20260230,1,2\n','20261001,1,2\n','20260102,-101,2\n'):
++            with self.subTest(rows=rows),self.assertRaises(ValueError):parse_extension(self.text(rows),'Average Value Weighted Returns -- Daily',2)
++    def test_header_and_block_are_unique(self):
++        for text in (self.text().replace(',A,B',',A,A'),self.text()+self.text(),self.text().replace('Average Value Weighted Returns -- Daily','other')):
++            with self.assertRaises(ValueError):parse_extension(text,'Average Value Weighted Returns -- Daily',2)
++    def test_zip_bytes_hash_and_member_are_bound_before_decode(self):
++        buffer=io.BytesIO()
++        with zipfile.ZipFile(buffer,'w') as z:z.writestr('expected.csv',self.text())
++        data=buffer.getvalue();sha=hashlib.sha256(data).hexdigest()
++        self.assertEqual(checked_member(data,sha,'expected.csv'),self.text())
++        with self.assertRaises(ValueError):checked_member(data,'0'*64,'expected.csv')
++        with self.assertRaises(ValueError):checked_member(data,sha,'other.csv')
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_materialization.py" "b/16\354\260\250/tests/test_materialization.py"
+new file mode 100644
+index 0000000..0456b1c
+--- /dev/null
++++ "b/16\354\260\250/tests/test_materialization.py"
+@@ -0,0 +1,31 @@
++import unittest
++import numpy as np
++from bandlab.workflow import build_feature_cube,materialize_job
++
++class ActualArrayClock(unittest.TestCase):
++    def fixture(self):
++        rng=np.random.default_rng(81);r=rng.normal(0.,.01,(200,49));rf=np.zeros(200)
++        days=np.datetime64('2019-12-01')+np.arange(200).astype('timedelta64[D]')
++        dates=np.char.replace(days.astype('U10'),'-','')
++        return dates,r,rf
++    def test_rolling_training_and_prediction_rows_have_two_date_gap(self):
++        dates,r,rf=self.fixture();cube=build_feature_cube(r,rf,64)
++        job=dict(year=2020,quarter=2,features='no_industry',window=5)
++        m=materialize_job(job,dates,r,cube,64);first=int(m['target_indices'][0])
++        self.assertEqual(m['train_last'],first-2)
++        self.assertEqual(m['train_first'],first-6)
++        self.assertEqual(m['X'].shape,(5*49,12))
++        np.testing.assert_array_equal(m['predict_X'][:49,0],r[first-2])
++        np.testing.assert_array_equal(m['y'],r[first-6:first-1].ravel())
++    def test_future_price_perturbation_cannot_change_first_prediction_features_or_scale(self):
++        dates,r,rf=self.fixture();cube=build_feature_cube(r,rf,64)
++        job=dict(year=2020,quarter=2,features='no_volatility',window=5)
++        before=materialize_job(job,dates,r,cube,64);first=int(before['target_indices'][0])
++        changed=r.copy();changed[first-1:]=.5
++        after=materialize_job(job,dates,changed,build_feature_cube(changed,rf,64),64)
++        np.testing.assert_array_equal(before['X'],after['X'])
++        np.testing.assert_array_equal(before['predict_X'][:49],after['predict_X'][:49])
++        np.testing.assert_array_equal(before['sigma'][0],after['sigma'][0])
++        self.assertEqual(before['predict_X'].shape[1],59)
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_metrics.py" "b/16\354\260\250/tests/test_metrics.py"
+new file mode 100644
+index 0000000..8a5130b
+--- /dev/null
++++ "b/16\354\260\250/tests/test_metrics.py"
+@@ -0,0 +1,26 @@
++import unittest
++import numpy as np
++from bandlab.metrics import point_metrics, interval_metrics, calibrated_widths, primary_effects
++
++class NumericalContracts(unittest.TestCase):
++    def test_point_baseline_sign_and_zero_denominator(self):
++        got=point_metrics(np.array([[1.,3.]]),np.array([[0.,1.]]),np.zeros((1,2)))
++        self.assertAlmostEqual(got['mae'],1.5);self.assertAlmostEqual(got['rmse'],np.sqrt(2.5))
++        self.assertAlmostEqual(got['mse_difference'], -2.5);self.assertAlmostEqual(got['r2_baseline'],.5)
++        self.assertIsNone(point_metrics(np.zeros((1,2)),np.ones((1,2)),np.zeros((1,2)))['r2_baseline'])
++    def test_interval_score_positive_part_not_signed_error(self):
++        got=interval_metrics(np.array([[0.,3.]]),np.array([[0.,0.]]),np.ones((1,2)))
++        self.assertEqual(got['coverage'],.5);self.assertEqual(got['width'],2.)
++        self.assertEqual(got['interval_score'],22.)
++    def test_pool_uses_matured_date_window_and_not_future_errors(self):
++        dates=np.arange(100,106);truth=np.array([[1.],[2.],[3.],[4.],[999.],[999.]])
++        pred=np.zeros_like(truth);sigma=np.ones_like(truth)
++        # target105 has origin103: residual dates102,103, never104.
++        got=calibrated_widths(dates,truth,pred,sigma,[105],window=2,alpha=.5)
++        self.assertEqual(got.tolist(),[[4.]])
++        with self.assertRaises(ValueError):calibrated_widths(dates,truth,pred,sigma,[101],window=2,alpha=.5)
++    def test_primary_gain_and_loss_signs(self):
++        out=primary_effects(np.array([-.1,.1]),np.array([-.2,.0]),np.array([.9,.9]))
++        np.testing.assert_allclose(out,[.1,.1,0.],atol=1e-15)
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_metrics_boundaries.py" "b/16\354\260\250/tests/test_metrics_boundaries.py"
+new file mode 100644
+index 0000000..bc0eddd
+--- /dev/null
++++ "b/16\354\260\250/tests/test_metrics_boundaries.py"
+@@ -0,0 +1,17 @@
++import unittest
++import numpy as np
++from bandlab.metrics import calibrated_widths,portfolio_metrics
++
++class IndependentBoundaryRegressions(unittest.TestCase):
++    def test_unsigned_dates_are_checked_without_subtraction_underflow(self):
++        with self.assertRaises(ValueError):
++            calibrated_widths(np.array([103,102,104],dtype='uint64'),np.ones((3,1)),np.zeros((3,1)),np.ones((3,1)),[104],window=1,alpha=.5)
++    def test_sigma_floor_applies_to_pool_and_target(self):
++        got=calibrated_widths(np.arange(100,104),np.ones((4,1)),np.zeros((4,1)),np.array([[1e-8],[1e-8],[.0001],[.0001]]),[103],window=2,alpha=.5)
++        self.assertEqual(got.tolist(),[[1.]])
++    def test_gross_nan_or_wrong_shape_is_rejected(self):
++        for gross in ([float('nan')],[0.,0.]):
++            with self.subTest(gross=gross),self.assertRaises(ValueError):
++                portfolio_metrics(dict(net_returns=[0.],gross_returns=gross,wealth=[1.],fees=[0.],turnover=[0.],trades=[]),[0.])
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_models.py" "b/16\354\260\250/tests/test_models.py"
+new file mode 100644
+index 0000000..c372a84
+--- /dev/null
++++ "b/16\354\260\250/tests/test_models.py"
+@@ -0,0 +1,43 @@
++import tempfile,unittest,warnings
++import numpy as np
++from bandlab.models import build_model, fit_checkpointed
++from bandlab.plan import candidates
++
++class ActualModelHooks(unittest.TestCase):
++    def fixture(self):
++        rng=np.random.default_rng(11)
++        x=np.column_stack([rng.normal(size=(98,12)),np.tile(np.eye(49),(2,1))])
++        y=np.tile(np.arange(49)*.0001,2)+np.repeat([-.001,.001],49)
++        return x,y
++
++    def test_industry_mean_is_original_unit_group_mean(self):
++        x,y=self.fixture();model=build_model(candidates()[0],42)
++        model.fit(x,y)
++        np.testing.assert_allclose(model.predict(x),np.tile(np.arange(49)*.0001,2),atol=1e-16)
++
++    def test_each_family_predicts_original_units_and_actual_restore_skips_factory(self):
++        x,y=self.fixture()
++        seen=set()
++        for candidate in candidates():
++            if candidate['family'] in seen:continue
++            seen.add(candidate['family'])
++            with self.subTest(family=candidate['family']),tempfile.TemporaryDirectory() as directory:
++                counters=dict(new_fits=0,reused_fits=0)
++                model,events=fit_checkpointed(directory,{'toy':True,'runtime':'fixture'},candidate,42,x,y,counters)
++                before=model.predict(x[:3])
++                self.assertEqual(counters,dict(new_fits=1,reused_fits=0))
++                restored,events2=fit_checkpointed(directory,{'toy':True,'runtime':'fixture'},candidate,42,x,y,counters,
++                    factory_override=lambda:(_ for _ in ()).throw(AssertionError('restore called factory')))
++                np.testing.assert_array_equal(restored.predict(x[:3]),before)
++                self.assertEqual(counters,dict(new_fits=1,reused_fits=1))
++                self.assertTrue(np.isfinite(before).all())
++                self.assertLess(np.max(np.abs(before)),.1)
++                self.assertEqual([e for e in events2 if e['source']=='fit'],[e for e in events if e['source']=='fit'])
++
++    def test_target_inverse_transform_returns_constant_not_standardized_zero(self):
++        x,y=self.fixture();y[:]=.017
++        ridge=next(c for c in candidates() if c['family']=='ridge')
++        model=build_model(ridge,42);model.fit(x,y)
++        np.testing.assert_allclose(model.predict(x[:2]),.017,atol=1e-15)
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_plan.py" "b/16\354\260\250/tests/test_plan.py"
+new file mode 100644
+index 0000000..d7f748e
+--- /dev/null
++++ "b/16\354\260\250/tests/test_plan.py"
+@@ -0,0 +1,30 @@
++import unittest
++from bandlab.plan import candidates, fit_jobs, feature_indices, evaluation_cells
++
++class FrozenMatrix(unittest.TestCase):
++    def test_candidate_and_fit_budgets_are_explicit(self):
++        self.assertEqual(len(candidates()),17)
++        self.assertEqual(len({x['id'] for x in candidates()}),17)
++        jobs=fit_jobs()
++        self.assertEqual(len(jobs),514)
++        self.assertEqual(len({x['id'] for x in jobs}),514)
++        self.assertEqual(sum(x['phase']=='development' for x in jobs),272)
++        self.assertEqual(sum(x['phase']=='calibration' for x in jobs),176)
++        self.assertEqual(sum(x['phase']=='test' for x in jobs),66)
++
++    def test_feature_ablation_has_actual_source_indices(self):
++        sets=feature_indices()
++        self.assertEqual([len(sets[x]) for x in ['full','no_industry','no_common','no_volatility','no_rolling','lag_industry']], [61,12,58,59,54,51])
++        self.assertNotIn(5,sets['no_volatility']);self.assertNotIn(6,sets['no_volatility'])
++        self.assertIn(7,sets['no_volatility'])
++        self.assertEqual(sets['lag_industry'],[0,1]+list(range(12,61)))
++
++    def test_evaluation_cartesian_cells_and_maturation_periods(self):
++        cells=evaluation_cells()
++        # base7*3 periods + auxiliary3*2 periods + variants15*1 period, each135.
++        self.assertEqual(len(cells),(21+6+15)*9*5*3)
++        self.assertEqual(len({x['id'] for x in cells}),len(cells))
++        self.assertFalse(any(x['group']=='variant' and x['period']!='test' for x in cells))
++        self.assertTrue(all(x['lambda_source']=='base_family_development' for x in cells))
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_policy.py" "b/16\354\260\250/tests/test_policy.py"
+new file mode 100644
+index 0000000..a377bd7
+--- /dev/null
++++ "b/16\354\260\250/tests/test_policy.py"
+@@ -0,0 +1,62 @@
++import math,unittest
++import numpy as np
++from bandlab.policy import decide_rebalance
++
++class PolicyHandCases(unittest.TestCase):
++    def case(self,**changes):
++        args=dict(wealth=100.,current=[.5,.5],target=[.75,.25],mu=[.01,0.],halfwidth=[.02,.02],rf=0.,cost_rate=0.,penalty=.1)
++        args.update(changes);return decide_rebalance(**args)
++
++    def test_zero_cost_gain_and_box_margin_handcalculation(self):
++        r=self.case();self.assertTrue(r['trade'])
++        self.assertAlmostEqual(r['expected_gain'],.0025)
++        self.assertAlmostEqual(r['risk_margin'],.001)
++
++    def test_large_uncertainty_blocks_positive_point_gain(self):
++        r=self.case(penalty=.5);self.assertFalse(r['trade'])
++        self.assertAlmostEqual(r['risk_margin'],.005)
++
++    def test_implicit_fee_is_in_gain_once(self):
++        r=self.case(cost_rate=.01,penalty=0.)
++        k=.005/1.005
++        self.assertAlmostEqual(r['fee_fraction'],k)
++        self.assertAlmostEqual(r['expected_gain'],.0025-1.0075*k)
++        self.assertFalse(r['trade'])
++
++    def test_wealth_scale_does_not_change_fraction_decision(self):
++        a=self.case(wealth=1.,cost_rate=.001);b=self.case(wealth=10000.,cost_rate=.001)
++        self.assertEqual(a['trade'],b['trade'])
++        self.assertAlmostEqual(a['expected_gain'],b['expected_gain'])
++        self.assertAlmostEqual(a['candidate_trade']['fee']*10000,b['candidate_trade']['fee'])
++
++    def test_identical_current_target_is_no_trade_not_positive_ulp_gain(self):
++        r=self.case(current=[.75,.25],cost_rate=.001,penalty=0.)
++        self.assertFalse(r['trade']);self.assertEqual(r['expected_gain'],0.)
++
++    def test_cash_opportunity_return_is_observable_rf(self):
++        r=self.case(current=[0.,0.],target=[1.,0.],mu=[.001,0.],rf=.02,penalty=0.)
++        self.assertFalse(r['trade']);self.assertAlmostEqual(r['expected_gain'],-.019)
++
++    def test_comparison_uses_post_cost_dollar_changes(self):
++        r=self.case(cost_rate=.001,penalty=.1)
++        k=r['fee_fraction'];expected=.1*.02*(abs((1-k)*.75-.5)+abs((1-k)*.25-.5))
++        self.assertAlmostEqual(r['risk_margin'],expected)
++
++    def test_return_forecast_is_not_silently_clipped(self):
++        r=self.case(mu=[-2.,0.],penalty=0.)
++        self.assertAlmostEqual(r['expected_gain'],-.5)
++
++    def test_invalid_domains_fail_closed(self):
++        cases=[{'mu':[math.nan,0.]},{'mu':[1.]},{'halfwidth':[-.1,.1]},
++               {'halfwidth':[.1,math.inf]},{'penalty':-.1},{'penalty':True},
++               {'rf':-1.01},{'rf':math.nan},{'wealth':0.},{'wealth':True},
++               {'current':[-.1,1.1]},{'target':[.75,.2500000001]},
++               {'cost_rate':1.},{'cost_rate':True},{'mu':[[.01,0.]]}]
++        for change in cases:
++            with self.subTest(change=change),self.assertRaises(ValueError):self.case(**change)
++
++    def test_finite_numpy_numeric_vectors_are_supported(self):
++        r=self.case(mu=np.array([.01,0.]),halfwidth=np.array([.02,.02]))
++        self.assertTrue(r['trade'])
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_policy_modes.py" "b/16\354\260\250/tests/test_policy_modes.py"
+new file mode 100644
+index 0000000..58b4c12
+--- /dev/null
++++ "b/16\354\260\250/tests/test_policy_modes.py"
+@@ -0,0 +1,18 @@
++import unittest
++import numpy as np
++from bandlab.portfolio import simulate_band
++
++class ComparisonPolicyModes(unittest.TestCase):
++    def test_periodic_orders_ignore_band_gain_and_buyhold_keeps_quantity(self):
++        args=(np.array([[0.,0.],[1.,0.],[0.,0.]]),np.zeros(3),np.full((3,2),.5),
++              np.zeros((3,2)),np.ones((3,2)),np.zeros(3))
++        periodic=simulate_band(*args,cost_rate=0.,every=1,mode='periodic')
++        hold=simulate_band(*args,cost_rate=0.,every=1,mode='buy_hold')
++        self.assertEqual(periodic['decisions'][2]['after_trade_risky'],[.75,.75])
++        self.assertEqual(hold['decisions'][2]['after_trade_risky'],[1.,.5])
++        self.assertEqual(sum(x['kind']=='rebalance' for x in periodic['trades']),2)
++        self.assertEqual(sum(x['kind']=='rebalance' for x in hold['trades']),0)
++    def test_undeclared_mode_is_rejected(self):
++        with self.assertRaises(ValueError):simulate_band(np.zeros((1,1)),np.zeros(1),np.ones((1,1)),np.zeros((1,1)),np.ones((1,1)),np.zeros(1),mode='invented')
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_portfolio.py" "b/16\354\260\250/tests/test_portfolio.py"
+new file mode 100644
+index 0000000..af1f0a4
+--- /dev/null
++++ "b/16\354\260\250/tests/test_portfolio.py"
+@@ -0,0 +1,52 @@
++import unittest
++import numpy as np
++from bandlab.portfolio import simulate_band
++
++class SignalExecutionClocks(unittest.TestCase):
++    def run_case(self,execution_return=0.,penalty=0.):
++        r=np.zeros((4,2));r[1,0]=execution_return
++        targets=np.array([[.5,.5],[.5,.5],[.6,.4],[.6,.4]])
++        return simulate_band(r,np.zeros(4),targets,
++            np.tile([.002*np.log(1.5),0.],(4,1)),np.full((4,2),.02),
++            np.zeros(4),cost_rate=0.,every=1,penalty=penalty)
++
++    def test_execution_day_return_cannot_change_already_fixed_gate(self):
++        a=self.run_case();b=self.run_case(1.)
++        ga=a['decisions'][2];gb=b['decisions'][2]
++        self.assertTrue(ga['trade']);self.assertTrue(gb['trade'])
++        self.assertEqual(ga['signal_weights'],gb['signal_weights'])
++        self.assertEqual(ga['signal_origin_index'],0)
++        self.assertAlmostEqual(gb['execution_weights'][0],2/3)
++        self.assertAlmostEqual(gb['after_trade_risky'][0],1.5*.6)
++
++    def test_skip_preserves_actual_dollars_until_price_mark(self):
++        out=self.run_case(1.,penalty=1.)
++        self.assertFalse(out['decisions'][2]['trade'])
++        self.assertEqual(out['decisions'][2]['before_trade_risky'],out['decisions'][2]['after_trade_risky'])
++        self.assertEqual(out['decisions'][2]['after_trade_risky'],[1.,.5])
++
++    def test_signal_close_includes_previous_order_executed_at_that_close(self):
++        out=simulate_band(np.zeros((3,2)),np.zeros(3),np.array([[.5,.5],[.9,.1],[.6,.4]]),
++            np.array([[0.,0.],[.1,0.],[0.,.01]]),np.zeros((3,2)),np.zeros(3),cost_rate=0.,every=1,penalty=0.)
++        self.assertTrue(out['decisions'][1]['trade'])
++        self.assertEqual(out['decisions'][2]['signal_weights'],[.9,.1])
++        self.assertTrue(out['decisions'][2]['trade'])
++        self.assertAlmostEqual(out['decisions'][2]['expected_gain'],.003)
++
++    def test_entry_and_liquidation_addback_uses_same_daily_denominator(self):
++        out=simulate_band(np.zeros((1,1)),np.zeros(1),np.ones((1,1)),
++            np.zeros((1,1)),np.ones((1,1))*.02,np.zeros(1),cost_rate=.01)
++        self.assertAlmostEqual(out['gross_returns'][0],0.)
++        self.assertAlmostEqual(out['wealth'][0],.99/1.01)
++        self.assertEqual([x['kind'] for x in out['trades']],['entry','liquidation'])
++
++    def test_bankruptcy_is_absorbing_and_control_is_fail_closed(self):
++        out=simulate_band(np.array([[-1.],[.5]]),np.zeros(2),np.ones((2,1)),
++            np.zeros((2,1)),np.ones((2,1))*.02,np.zeros(2),cost_rate=0.)
++        np.testing.assert_equal(out['wealth'],[0.,0.])
++        np.testing.assert_equal(out['net_returns'],[-1.,0.])
++        with self.assertRaises(RuntimeError):
++            simulate_band(np.zeros((1,1)),np.zeros(1),np.ones((1,1)),
++                np.zeros((1,1)),np.ones((1,1)),np.zeros(1),control=lambda:False)
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_results_wiring.py" "b/16\354\260\250/tests/test_results_wiring.py"
+new file mode 100644
+index 0000000..a2b76e5
+--- /dev/null
++++ "b/16\354\260\250/tests/test_results_wiring.py"
+@@ -0,0 +1,24 @@
++import unittest
++import numpy as np
++from bandlab.all_results import choose_lambda,policy_targets,resolved_cell,period_mask
++
++class ResultContracts(unittest.TestCase):
++    def test_lambda_tie_uses_smallest_declared_penalty(self):
++        self.assertEqual(choose_lambda({0.:1.,.01:1.,.05:.9,.1:.8}),0.)
++        with self.assertRaises(ValueError):choose_lambda({0.:1.})
++    def test_runtime_primary_alias_matches_selected_family_without_extra_cell(self):
++        cell=dict(group='auxiliary',series='selected_primary',family='selected_primary',interval='normalized63',period='test',policy='ai',cost_bps=5,every=5,id='retained')
++        got=resolved_cell(cell,'ridge')
++        base=resolved_cell(dict(cell,group='base',series='ridge',family='ridge',interval='normalized252'),'ridge')
++        self.assertEqual(got['canonical_key'],base['canonical_key']);self.assertEqual(got['id'],'retained')
++    def test_softmax_has_no_leverage_and_risk_only_ignores_point_prediction(self):
++        p=np.array([[.01,-.01]]);h=np.array([[.02,.01]])
++        a=policy_targets('risk_only',p,h);b=policy_targets('risk_only',-p,h)
++        np.testing.assert_array_equal(a,b);self.assertAlmostEqual(float(a.sum()),1.)
++        np.testing.assert_array_equal(policy_targets('equal_weight',p,h),[[.5,.5]])
++    def test_development_trading_mask_excludes_last_unmatured_label(self):
++        dates=np.array(['20201231','20210104','20231229','20240102','20260102'])
++        mask=period_mask(dates,np.arange(5),'development_trade',first_calibration_target=3)
++        np.testing.assert_equal(mask,[False,True,False,False,False])
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_warning_restore.py" "b/16\354\260\250/tests/test_warning_restore.py"
+new file mode 100644
+index 0000000..23296f8
+--- /dev/null
++++ "b/16\354\260\250/tests/test_warning_restore.py"
+@@ -0,0 +1,27 @@
++import tempfile,unittest,warnings
++import numpy as np
++from sklearn.base import BaseEstimator,RegressorMixin
++from sklearn.preprocessing import StandardScaler
++from bandlab.models import WarningRecordedTargetRegressor,fit_checkpointed
++
++class WarnOnFit(RegressorMixin,BaseEstimator):
++    def fit(self,X,y):
++        warnings.warn('fixture iteration cap reached',UserWarning)
++        self.constant_=float(np.mean(y));return self
++    def predict(self,X):return np.full(len(X),self.constant_)
++
++class WarningDurability(unittest.TestCase):
++    def test_completed_checkpoint_preserves_original_warning_without_refit(self):
++        with tempfile.TemporaryDirectory() as directory:
++            c=dict(new_fits=0,reused_fits=0);x=np.ones((6,2));y=np.arange(6.)
++            candidate=dict(id='fixture',family='fixture',params={})
++            factory=lambda:WarningRecordedTargetRegressor(regressor=WarnOnFit(),transformer=StandardScaler())
++            model,first=fit_checkpointed(directory,{'toy':True},candidate,42,x,y,c,factory_override=factory)
++            restored,second=fit_checkpointed(directory,{'toy':True},candidate,42,x,y,c,
++                factory_override=lambda:(_ for _ in ()).throw(AssertionError('refit')))
++            self.assertEqual(c,dict(new_fits=1,reused_fits=1))
++            self.assertEqual(first,second)
++            self.assertEqual(first,[dict(source='fit',category='UserWarning',message='fixture iteration cap reached')])
++            self.assertEqual(restored.fit_warning_records_,model.fit_warning_records_)
++
++if __name__=='__main__':unittest.main()
+diff --git "a/16\354\260\250/tests/test_workflow.py" "b/16\354\260\250/tests/test_workflow.py"
+new file mode 100644
+index 0000000..8249d18
+--- /dev/null
++++ "b/16\354\260\250/tests/test_workflow.py"
+@@ -0,0 +1,33 @@
++import unittest
++import numpy as np
++from bandlab.workflow import select_candidates, resolve_job, quarter_targets, training_indices
++from bandlab.plan import candidates,fit_jobs
++
++class SelectionAndMaturity(unittest.TestCase):
++    def test_selection_ignores_unmatured_last_development_label(self):
++        catalog=candidates();dates=np.array([100,101,102]);truth=np.zeros((3,2))
++        forecasts={c['id']:np.zeros((3,2)) for c in catalog}
++        for c in catalog:
++            forecasts[c['id']][-1]=999. if c['id']=='ridge_1' else 0.
++        result=select_candidates(catalog,dates,truth,forecasts,first_calibration_target=103)
++        self.assertEqual(result['selected']['ridge'],'ridge_1')
++        self.assertEqual(result['max_selection_target'],101)
++        self.assertNotEqual(result['primary_family'],'mean')
++
++    def test_every_postdevelopment_job_resolves_to_declared_selected_candidate(self):
++        selected={f:next(c['id'] for c in candidates() if c['family']==f) for f in ('mean','ridge','elastic','hgb','rf','extra','mlp')}
++        selection=dict(selected=selected,primary_family='ridge')
++        resolved=[resolve_job(j,selection) for j in fit_jobs()]
++        self.assertEqual(len(resolved),514)
++        self.assertEqual(sum(j['candidate']['family']=='ridge' and j['series'].startswith('feature_') for j in resolved),55)
++        self.assertTrue(all(isinstance(j['candidate'],dict) for j in resolved))
++        with self.assertRaises(ValueError):resolve_job(fit_jobs()[-1],dict(selected=dict(selected,rf='ridge_1'),primary_family='mean'))
++
++    def test_absolute_quarter_and_training_cutoff_rolling_dates(self):
++        dates=np.array(['20231228','20231229','20240102','20240103','20240401'])
++        np.testing.assert_array_equal(quarter_targets(dates,2024,1),[2,3])
++        np.testing.assert_array_equal(training_indices(100,64,None),np.arange(64,99))
++        np.testing.assert_array_equal(training_indices(100,64,5),np.arange(94,99))
++        with self.assertRaises(ValueError):training_indices(65,64,None)
++
++if __name__=='_

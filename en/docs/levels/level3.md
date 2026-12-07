@@ -1,5 +1,9 @@
 # LEVEL 3 - Practitioner
 
+| Round | Details |
+|---|---|
+| 16차 | [LEVEL 3](../balance16.md#user-content-reading-level-3) |
+
 ## Latest research
 
 | Round | Same-level explanation |

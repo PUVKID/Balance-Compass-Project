@@ -13,6 +13,13 @@
       "payload_commit": "dc5575397037fb261d96ad99e5901955e72f9457",
       "files": 190,
       "source_parent": "608f5f159167156eb23ee01c29d5dafe79f5240a"
+    },
+    "balance16-comprehensive": {
+      "published_at": "2026-12-07T06:46:56.828302+00:00",
+      "allocated_date": "2026-12-07",
+      "payload_commit": "2f89837cba5e61654de1f0a3f3b7d3f86fc27dc6",
+      "files": 62,
+      "source_parent": "e5738615a5de13ce9f522f67b0ac1fb24ab537d2"
     }
   }
 }

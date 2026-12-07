@@ -1,5 +1,9 @@
 # LEVEL 2 - Explorer
 
+| Round | Details |
+|---|---|
+| 16차 | [LEVEL 2](../balance16.md#user-content-reading-level-2) |
+
 ## Latest research
 
 | Round | Same-level explanation |
