@@ -1,6 +1,9 @@
 # 문서 수정 전체 비교
 
-기준 커밋: `97c998707bb1ff9f3b4dfbf91dfb740f5b50d086`. 실행 코드·이전 원문 diff·배포 자산은 변경하지 않았습니다. 이 비교 문서 자체는 자기참조를 피하기 위해 diff에서 제외합니다.
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
+**기준 커밋**: `97c998707bb1ff9f3b4dfbf91dfb740f5b50d086`. 실행 코드·이전 원문 diff·배포 자산은 변경하지 않았습니다. 이 비교 문서 자체는 자기참조를 피하기 위해 diff에서 제외합니다.
 
 ~~~~~diff
 diff --git "a/4\354\260\250/README.md" "b/4\354\260\250/README.md"

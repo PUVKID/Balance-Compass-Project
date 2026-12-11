@@ -1,6 +1,9 @@
 # Full comparison
 
-Baseline: `6ca8af155b67575a4b062fb2cab2d404db8f63c6`. This comparison file itself is excluded.
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
+**Baseline**: `6ca8af155b67575a4b062fb2cab2d404db8f63c6`. This comparison file itself is excluded.
 
 ~~~~~diff
 diff --git "a/13\354\260\250/docs/13\354\260\250_\354\227\260\352\265\254\354\244\200\353\271\204.md" "b/13\354\260\250/docs/13\354\260\250_\354\227\260\352\265\254\354\244\200\353\271\204.md"

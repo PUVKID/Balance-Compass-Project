@@ -12,32 +12,34 @@
 **Rental prediction and uncertainty-aware financial allocation.** Round 14 independently audits saved rental results; round 15 evaluates sequential 49-industry predictions and cost-aware allocations.
 
 | Round | Research | Evidence and limit |
-|---|---|---|
-| [14](docs/round14.md) | Rental data expansion | Eight saved CSV audits, no arithmetic mismatches; original supervisor failure retained |
-| [15](docs/round15.md) | Financial allocation | 188 new fits, 260 independent comparisons; H2 superiority unsupported, H3/H4 conditional on fixed paths |
+| :---: | :--- | :--- |
+| **[14](docs/round14.md)** | Rental data expansion | Eight saved CSV audits, no arithmetic mismatches; original supervisor failure retained |
+| **[15](docs/round15.md)** | Financial allocation | 188 new fits, 260 independent comparisons; H2 superiority unsupported, H3/H4 conditional on fixed paths |
 
 The manuscript is completed and awaiting publication; acceptance is not confirmed. Unpublished manuscripts are not distributed.
 
 | Reading level | Round 14 | Round 15 |
-|---|---|---|
-| LEVEL 1 | [Read](../14차/en/round14-level1.md) | [Read](../15차/en/round15-level1.md) |
-| LEVEL 2 | [Read](../14차/en/round14-level2.md) | [Read](../15차/en/round15-level2.md) |
-| LEVEL 3 | [Read](../14차/en/round14-level3.md) | [Read](../15차/en/round15-level3.md) |
-| LEVEL 4 | [Read](../14차/en/round14-level4.md) | [Read](../15차/en/round15-level4.md) |
-| LEVEL 5 | [Read](../14차/en/round14-level5.md) | [Read](../15차/en/round15-level5.md) |
+| :---: | :---: | :---: |
+| **LEVEL 1** | [Read](../14차/en/round14-level1.md) | [Read](../15차/en/round15-level1.md) |
+| **LEVEL 2** | [Read](../14차/en/round14-level2.md) | [Read](../15차/en/round15-level2.md) |
+| **LEVEL 3** | [Read](../14차/en/round14-level3.md) | [Read](../15차/en/round15-level3.md) |
+| **LEVEL 4** | [Read](../14차/en/round14-level4.md) | [Read](../15차/en/round15-level4.md) |
+| **LEVEL 5** | [Read](../14차/en/round14-level5.md) | [Read](../15차/en/round15-level5.md) |
 
 [All revisions](../docs/REVISION_INDEX.md)
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Round 16 · comprehensive comparison
 
 **Completed study: 514 fits, 42 forecast contexts and 5,670 reported rows.** The three primary conditions were not met. Manuscripts are complete but unpublished and remain private. This archive does not restart research.
 
 | Round | Files | Details | Comparison |
-|---|---|---|---|
-| 16차 | [Source](../16차/) | [LEVEL 1–5](docs/balance16.md) | [Compare](../16차/comparison.md) |
+| :---: | :---: | :---: | :---: |
+| **16차** | [Source](../16차/) | [LEVEL 1–5](docs/balance16.md) | [Compare](../16차/comparison.md) |
 
 <details>
-<summary>Historical research notes through round 13</summary>
+<summary><strong>Historical research notes through round 13</strong></summary>
 
 # Balance Compass
 
@@ -46,33 +48,37 @@ The latest round adds research preparation, repeats full input audits and guards
 
 [한국어](../README.md) · **English**
 
-Balance Compass studies **apartment lease deposits, monthly rent, and prediction-interval reliability** across time and regions in South Korea. Deposits and monthly rent are separate targets; a monthly-rent prediction is conditional on the observed deposit, not an estimate of the causal effect of changing it.
+Balance Compass studies **apartment lease deposits, monthly rent, and prediction-interval reliability** across time and regions in South Korea.
+
+Deposits and monthly rent are separate targets; a monthly-rent prediction is conditional on the observed deposit, not an estimate of the causal effect of changing it.
 
 **Real-data training is stopped. No completed measured model performance is available.** The collected 48 monthly source files for 2022–2025 contain 4,845,086 rows. Collection counts are not training-sample counts. Synthetic checks establish technical behavior, not support for research hypotheses. There is no completed manuscript or publication claim.
 
 | Reading level | Start here |
-|---|---|
-| LEVEL 1 - Beginner | [Open guide](docs/levels/level1.md) |
-| LEVEL 2 - Explorer | [Open guide](docs/levels/level2.md) |
-| LEVEL 3 - Practitioner | [Open guide](docs/levels/level3.md) |
-| LEVEL 4 - Advanced | [Open guide](docs/levels/level4.md) |
-| LEVEL 5 - Expert | [Open guide](docs/levels/level5.md) |
+| :--- | :---: |
+| **LEVEL 1 - Beginner** | [Open guide](docs/levels/level1.md) |
+| **LEVEL 2 - Explorer** | [Open guide](docs/levels/level2.md) |
+| **LEVEL 3 - Practitioner** | [Open guide](docs/levels/level3.md) |
+| **LEVEL 4 - Advanced** | [Open guide](docs/levels/level4.md) |
+| **LEVEL 5 - Expert** | [Open guide](docs/levels/level5.md) |
 
 | Material or step | Available now | Still required |
-|---|---|---|
-| Contract input | Original 21 columns, row/source lineage and integrity checks | Final eligible analysis population and experiment freeze |
-| Current facility snapshots | 12,004 school rows, 18,376 park rows, 898 railway-station rows acquired | Verified apartment coordinates, contract linkage and historical operation records |
-| Apartment identifiers | 307,834 downloaded rows | Reconciliation with the advertised 44,628; the file is quarantined |
-| Coordinate quality | One anomalous park coordinate recorded | Validation before using it as a predictor |
-| National inputs | Population 2020–2025 (21,156 region-months), policy-rate history (63 changes), KAPT information (21,805 codes) | Historical vintages, mortgage rates, inflation, price indices and unsold housing |
-| Current complex linkage | 387,989 source-new contracts across 3,162 complex codes (~13.47%) | Manual accuracy checks and unmatched-sample bias; no nationwide representativeness claim |
-| Current map | 21,207 valid unique points among 22,641 codes | Quarantined conflicts/missing/invalid coordinates; facility integration outstanding |
-| Modeling | Eight existing hypotheses and 15 evaluations retained | Resource checks, frozen experiment and explicitly authorized real training |
+| :--- | :--- | :--- |
+| **Contract input** | Original 21 columns, row/source lineage and integrity checks | Final eligible analysis population and experiment freeze |
+| **Current facility snapshots** | 12,004 school rows, 18,376 park rows, 898 railway-station rows acquired | Verified apartment coordinates, contract linkage and historical operation records |
+| **Apartment identifiers** | 307,834 downloaded rows | Reconciliation with the advertised 44,628; the file is quarantined |
+| **Coordinate quality** | One anomalous park coordinate recorded | Validation before using it as a predictor |
+| **National inputs** | Population 2020–2025 (21,156 region-months), policy-rate history (63 changes), KAPT information (21,805 codes) | Historical vintages, mortgage rates, inflation, price indices and unsold housing |
+| **Current complex linkage** | 387,989 source-new contracts across 3,162 complex codes (~13.47%) | Manual accuracy checks and unmatched-sample bias; no nationwide representativeness claim |
+| **Current map** | 21,207 valid unique points among 22,641 codes | Quarantined conflicts/missing/invalid coordinates; facility integration outstanding |
+| **Modeling** | Eight existing hypotheses and 15 evaluations retained | Resource checks, frozen experiment and explicitly authorized real training |
+
+<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Research rounds
 
 | Research round | Scope | Detailed source | Comparison |
-|---|---|---|---|
+| ---: | :--- | :--- | :--- |
 | 1 | Initial design and Rust money parser; no Python pipeline or dashboard yet | [Round 1 · Korean](../2차/history/1차/차수설명.md) | [Initial scope · Korean](../2차/history/1차/차수설명.md) |
 | 2 | Local research pipeline, evaluation and read-only dashboard; nationwide experiment incomplete | [Round 2 · Korean](../2차/docs/차수설명.md) | [1 → 2 · Korean](../2차/docs/차수비교.md) |
 | 3 | Strict inputs, target-specific summaries, locks/recovery, eight hypotheses and 15 evaluations | [Round 3 · Korean](../3차/docs/차수설명.md) | [2 → 3 · Korean](../3차/docs/차수비교.md) |
@@ -104,29 +110,31 @@ Revision 9 validates both saved summaries before combined analysis and checks ho
 
 
 | Previous revision | English | Korean | Status |
-|---|---|---|---|
-| Round 9 | [Five reading levels](docs/round9.md) | [Detailed source revision](../9차/docs/차수설명.md) | 171 controlled tests; real training stopped |
+| :---: | :--- | :--- | :--- |
+| **Round 9** | [Five reading levels](docs/round9.md) | [Detailed source revision](../9차/docs/차수설명.md) | 171 controlled tests; real training stopped |
 
 
 | Previous revision | English | Korean | Status |
-|---|---|---|---|
-| Round 10 | [Five reading levels](docs/round10.md) | [Detailed revision](../10차/docs/차수설명.md) | 178 controlled tests; real training stopped |
+| :---: | :--- | :--- | :--- |
+| **Round 10** | [Five reading levels](docs/round10.md) | [Detailed revision](../10차/docs/차수설명.md) | 178 controlled tests; real training stopped |
 
 | Previous revision | English | Korean | Status |
-|---|---|---|---|
-| Round 11 | [Five levels](docs/round11.md) | [Detailed revision](../11차/docs/차수설명.md) | **188 controlled tests** (original 184 + four added); real training stopped |
+| :---: | :---: | :--- | :--- |
+| **Round 11** | [Five levels](docs/round11.md) | [Detailed revision](../11차/docs/차수설명.md) | **188 controlled tests** (original 184 + four added); real training stopped |
 
 
 **Round 11 cross-review repair:** complex inputs, alpha shape and conversion exceptions are now checked. All **188 tests passed**. [Observed checks and repair](docs/round11.md#user-content-cross-review-repair-and-observed-checks) distinguishes the original 184-test observations from this repair.
 
 | Previous revision | English | Korean | Status |
-|---|---|---|---|
-| Round 12 | [Five levels](docs/round12.md) | [Detailed revision](../12차/docs/차수설명.md) | 200 controlled tests; real training stopped |
+| :---: | :---: | :--- | :--- |
+| **Round 12** | [Five levels](docs/round12.md) | [Detailed revision](../12차/docs/차수설명.md) | 200 controlled tests; real training stopped |
 
 | Latest revision | English | Korean | Status |
-|---|---|---|---|
-| Round13 | [Five levels](docs/round13.md) | [Detailed revision](../13차/docs/차수설명.md) | 214 checks; real training stopped; evidence gaps remain |
+| :---: | :---: | :--- | :--- |
+| **Round13** | [Five levels](docs/round13.md) | [Detailed revision](../13차/docs/차수설명.md) | 214 checks; real training stopped; evidence gaps remain |
 
-Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units. Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
+Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
+
+Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
 
 </details>

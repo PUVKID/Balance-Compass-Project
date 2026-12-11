@@ -3,29 +3,31 @@
 기준 커밋: `0a382cd5fbe6304b490e7a7419929a4718a6df84`. 아래 원문 조각을 바이트 순서로 연결하면 Git binary diff 전체입니다. 원문 SHA-256: `ece29255f46e193bc4ea44447438e455c2f3836130500b32a55315a064125159`. 설명 색인과 원문 조각 자체는 순환 비교에서 제외합니다. 작은 조각으로 제공해 브라우저의 대형 diff 표시 제한을 피합니다.
 
 | 조각 | 바이트 | SHA-256 |
-|---|---:|---|
-| [part-001.diff](balance14-15-parts/part-001.diff) | 80000 | `a75721981c347fd04128fb29567afdcc1d291f37c1a885065008bb59519b26fd` |
-| [part-002.diff](balance14-15-parts/part-002.diff) | 80000 | `cf92e9445134bcca4122e6acc7a7bc81fabac509d8c8ed858f6b45dcb113d16d` |
-| [part-003.diff](balance14-15-parts/part-003.diff) | 80000 | `d1ae2edbbd1432708a79cdd569ecd4826b92b482ebb33746bee12f369ffc4e06` |
-| [part-004.diff](balance14-15-parts/part-004.diff) | 80000 | `497106489b2c5b127e9cb93a28a13ca09058bc3dc391b893f4401f3713064d1e` |
-| [part-005.diff](balance14-15-parts/part-005.diff) | 80000 | `866a575fe257227b175afc27ec7fef6ab581e16e084853a9f1716889c676142c` |
-| [part-006.diff](balance14-15-parts/part-006.diff) | 80000 | `70de4d1aa9d471678332284fd7c7e1bbc29b927a22458fd9e7a8e24c7cda4c3f` |
-| [part-007.diff](balance14-15-parts/part-007.diff) | 80000 | `f186c0407965e92e6d71ede50496d3b085e7ec107c8ff8777a75b7239d27c584` |
-| [part-008.diff](balance14-15-parts/part-008.diff) | 80000 | `d3f1362ecff5c0f43b799b99971a71ac9821f80ee7e24c0173cfa0edb8eec1fa` |
-| [part-009.diff](balance14-15-parts/part-009.diff) | 80000 | `942dfeae0394c1430aa69a73c3ccfa67525dea7242f471ffa60a0edb8e6a1af1` |
-| [part-010.diff](balance14-15-parts/part-010.diff) | 80000 | `cce0d615c76318424dd62f723b70bd5c8c626fc679b8b8c6aaace8c78ab6bb12` |
-| [part-011.diff](balance14-15-parts/part-011.diff) | 80000 | `a474bd684a505e707c5af435146d7829c3c8c4eb2fe3da8770f9af81e5228e1d` |
-| [part-012.diff](balance14-15-parts/part-012.diff) | 80000 | `a3aa32ace24456bb7de611b4b9cc80ff99ed8d7b48ea00fb34a08a96fe9f1ba5` |
-| [part-013.diff](balance14-15-parts/part-013.diff) | 80000 | `3c5dbfe607bda12fbafaa3ab915122fdbf6e9deb1c3cc99b5a941c1991aad8fe` |
-| [part-014.diff](balance14-15-parts/part-014.diff) | 80000 | `09a29d9dec0624cda73b285e4fbb3610bb80ef4d040891b89c6930e9ce0bce60` |
-| [part-015.diff](balance14-15-parts/part-015.diff) | 80000 | `f69c5f845aed5dfbbd30b6561cb88f41236a7008609eac01002ff53498aebedf` |
-| [part-016.diff](balance14-15-parts/part-016.diff) | 80000 | `e9b889d0e6352b37e6d5ece65cc55a90099dbe8bf996fc63276e21d13c32a8f9` |
-| [part-017.diff](balance14-15-parts/part-017.diff) | 24253 | `c6719c11d37992b86f74737551a98b30f9fd580a06501c3881e5df2057256bec` |
+| :--- | ---: | :--- |
+| **[part-001.diff](balance14-15-parts/part-001.diff)** | 80000 | `a75721981c347fd04128fb29567afdcc1d291f37c1a885065008bb59519b26fd` |
+| **[part-002.diff](balance14-15-parts/part-002.diff)** | 80000 | `cf92e9445134bcca4122e6acc7a7bc81fabac509d8c8ed858f6b45dcb113d16d` |
+| **[part-003.diff](balance14-15-parts/part-003.diff)** | 80000 | `d1ae2edbbd1432708a79cdd569ecd4826b92b482ebb33746bee12f369ffc4e06` |
+| **[part-004.diff](balance14-15-parts/part-004.diff)** | 80000 | `497106489b2c5b127e9cb93a28a13ca09058bc3dc391b893f4401f3713064d1e` |
+| **[part-005.diff](balance14-15-parts/part-005.diff)** | 80000 | `866a575fe257227b175afc27ec7fef6ab581e16e084853a9f1716889c676142c` |
+| **[part-006.diff](balance14-15-parts/part-006.diff)** | 80000 | `70de4d1aa9d471678332284fd7c7e1bbc29b927a22458fd9e7a8e24c7cda4c3f` |
+| **[part-007.diff](balance14-15-parts/part-007.diff)** | 80000 | `f186c0407965e92e6d71ede50496d3b085e7ec107c8ff8777a75b7239d27c584` |
+| **[part-008.diff](balance14-15-parts/part-008.diff)** | 80000 | `d3f1362ecff5c0f43b799b99971a71ac9821f80ee7e24c0173cfa0edb8eec1fa` |
+| **[part-009.diff](balance14-15-parts/part-009.diff)** | 80000 | `942dfeae0394c1430aa69a73c3ccfa67525dea7242f471ffa60a0edb8e6a1af1` |
+| **[part-010.diff](balance14-15-parts/part-010.diff)** | 80000 | `cce0d615c76318424dd62f723b70bd5c8c626fc679b8b8c6aaace8c78ab6bb12` |
+| **[part-011.diff](balance14-15-parts/part-011.diff)** | 80000 | `a474bd684a505e707c5af435146d7829c3c8c4eb2fe3da8770f9af81e5228e1d` |
+| **[part-012.diff](balance14-15-parts/part-012.diff)** | 80000 | `a3aa32ace24456bb7de611b4b9cc80ff99ed8d7b48ea00fb34a08a96fe9f1ba5` |
+| **[part-013.diff](balance14-15-parts/part-013.diff)** | 80000 | `3c5dbfe607bda12fbafaa3ab915122fdbf6e9deb1c3cc99b5a941c1991aad8fe` |
+| **[part-014.diff](balance14-15-parts/part-014.diff)** | 80000 | `09a29d9dec0624cda73b285e4fbb3610bb80ef4d040891b89c6930e9ce0bce60` |
+| **[part-015.diff](balance14-15-parts/part-015.diff)** | 80000 | `f69c5f845aed5dfbbd30b6561cb88f41236a7008609eac01002ff53498aebedf` |
+| **[part-016.diff](balance14-15-parts/part-016.diff)** | 80000 | `e9b889d0e6352b37e6d5ece65cc55a90099dbe8bf996fc63276e21d13c32a8f9` |
+| **[part-017.diff](balance14-15-parts/part-017.diff)** | 24253 | `c6719c11d37992b86f74737551a98b30f9fd580a06501c3881e5df2057256bec` |
+
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 전체 변경 파일
 
 | 경로 | 종류 | 바이트 | SHA-256 |
-|---|---|---:|---|
+| :--- | :--- | ---: | :--- |
 | `14차/README.md` | 추가 | 744 | `25a6fdd95a1072ab5c0624d350bf3ae578493dbf52c2a9e56ec5b3727203d754` |
 | `14차/docs/code-map.md` | 추가 | 22330 | `3fbf88610048cf451b12b4e1b18ce3d1c52bb26f4cea81c9a24500f588ee2add` |
 | `14차/docs/levels/level1.md` | 추가 | 3268 | `486d8c3fa7fc8f0be77e019b9882427dd0004f9a79b47ac22f158c3a2c94e1b6` |

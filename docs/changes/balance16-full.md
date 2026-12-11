@@ -1,15 +1,18 @@
 # 전체 변경 / Full comparison
 
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
 Baseline `944c4e57a1deb03a6acc5323d511df9216f02ef8`. Join raw parts in order; SHA-256 `a8b542f10a21e659ca35ac46a41ea8a3add61d5670cde3c1919ae3fe6a4db5ac`. This generated index and its parts are excluded from their own diff.
 
 | Part | Bytes | SHA-256 |
-|---|---:|---|
-| [part-001.diff](balance16-parts/part-001.diff) | 80000 | `70174a4409c73478724f382e8b13d1efc2f808507fefdbd7595235d88694044c` |
-| [part-002.diff](balance16-parts/part-002.diff) | 80000 | `1fd4f95bd4fb6a3d306a53ef877a8c0510bade6822338222ffbd744aee172028` |
-| [part-003.diff](balance16-parts/part-003.diff) | 35054 | `5acdbc4f45cd2a3f496801c5deeb95abd544dc8c72861811b331e55cd83914df` |
+| :--- | ---: | :--- |
+| **[part-001.diff](balance16-parts/part-001.diff)** | 80000 | `70174a4409c73478724f382e8b13d1efc2f808507fefdbd7595235d88694044c` |
+| **[part-002.diff](balance16-parts/part-002.diff)** | 80000 | `1fd4f95bd4fb6a3d306a53ef877a8c0510bade6822338222ffbd744aee172028` |
+| **[part-003.diff](balance16-parts/part-003.diff)** | 35054 | `5acdbc4f45cd2a3f496801c5deeb95abd544dc8c72861811b331e55cd83914df` |
 
 | File | Change | Bytes | SHA-256 |
-|---|---|---:|---|
+| :--- | :--- | ---: | :--- |
 | `16차/CHANGELOG.md` | added | 466 | `1bd4ea9056dfc07d1c4f34fa92972786d8f8bb5c12d8ad62d9850377c0623ee6` |
 | `16차/README.md` | added | 11208 | `ee22d0d8846224cfa08199aa8c65c5115b2041b637483b0cdf9e44a21e09a076` |
 | `16차/bandlab/__init__.py` | added | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |

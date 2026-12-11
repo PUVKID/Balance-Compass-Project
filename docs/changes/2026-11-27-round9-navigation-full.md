@@ -1,6 +1,9 @@
 # 문서 수정 전체 비교
 
-기준 커밋: `e079767e4c799d6ebde7fa99d81751b8d1a537bc`. 실행 코드·이전 원문 diff·배포 자산은 변경하지 않았습니다. 이 비교 문서 자체는 자기참조를 피하기 위해 diff에서 제외합니다.
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
+**기준 커밋**: `e079767e4c799d6ebde7fa99d81751b8d1a537bc`. 실행 코드·이전 원문 diff·배포 자산은 변경하지 않았습니다. 이 비교 문서 자체는 자기참조를 피하기 위해 diff에서 제외합니다.
 
 ~~~~~diff
 diff --git a/docs/changes/2026-11-27-round9-navigation.md b/docs/changes/2026-11-27-round9-navigation.md

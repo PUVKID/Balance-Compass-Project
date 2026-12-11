@@ -1,6 +1,9 @@
 # Full comparison
 
-Baseline: `6ca8af155b67575a4b062fb2cab2d404db8f63c6`. Self excluded.
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
+**Baseline**: `6ca8af155b67575a4b062fb2cab2d404db8f63c6`. Self excluded.
 
 ~~~~~diff
 diff --git a/.github/publication-queue.json b/.github/publication-queue.json

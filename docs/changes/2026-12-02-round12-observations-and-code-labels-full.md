@@ -1,6 +1,9 @@
 # 12차 문서 보완 전체 비교
 
-Baseline: `29cf4e08dd880e2e21dc9ecb70e131d5e3aa6fcd`. 코드·인용 보호 문서·기존 원문 diff는 변경하지 않으며 이 비교 파일 자체는 제외합니다.
+<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
+
+
+**Baseline**: `29cf4e08dd880e2e21dc9ecb70e131d5e3aa6fcd`. 코드·인용 보호 문서·기존 원문 diff는 변경하지 않으며 이 비교 파일 자체는 제외합니다.
 
 ~~~~~diff
 diff --git "a/12\354\260\250/README.md" "b/12\354\260\250/README.md"
