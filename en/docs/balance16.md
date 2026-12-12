@@ -1,14 +1,13 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../README.md">한국어 홈</a> &nbsp; · &nbsp; <a href="balance16.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fbalance16.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../README.md">한국어 홈</a> &nbsp;·&nbsp; <a href="balance16.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fbalance16.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Comprehensive comparison of financial forecasts and portfolios after costs
 
 [LEVEL 1](#user-content-reading-level-1) · [LEVEL 2](#user-content-reading-level-2) · [LEVEL 3](#user-content-reading-level-3) · [LEVEL 4](#user-content-reading-level-4) · [LEVEL 5](#user-content-reading-level-5)
 
-**This explains the completed Round 16 study and its independently checked saved results.**
+This explains the completed Round 16 study and its independently checked saved results.
 
 All 31 Korean and 32 English pages received visual review, with 4,174 displayed PDF cells checked separately.
 
@@ -23,8 +22,6 @@ The current study and its manuscripts are the final authorized research work; no
 [한국어](../../16차/README.md)
 
 <a id="reading-level-1"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 1 - Beginner
 
@@ -46,8 +43,6 @@ A separate accounting check verifies that cash and risky assets after fees recon
 Cost sensitivity, unfavorable comparisons, and recorded convergence warnings are reported alongside favorable results.
 
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -72,8 +67,6 @@ Those limitations remain part of the report.
 
 <a id="reading-level-3"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 3 - Practitioner
 
 [LEVEL 3 · Project guide](levels/level3.md)
@@ -96,8 +89,6 @@ Commands, data acquisition, rights, runtime requirements, and checkpoint restora
 Local paths and private artifacts must not be presented as links available from a public repository.
 
 <a id="reading-level-4"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced
 
@@ -122,8 +113,6 @@ Code descriptions and manuscript text must preserve the distinction.
 
 <a id="reading-level-5"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
 [LEVEL 5 · Project guide](levels/level5.md)
@@ -146,9 +135,6 @@ Dataset reuse and comparison of many models do not, by themselves, establish nov
 After numerical validation, effect sizes, uncertainty, null findings, and unfavorable results belong to the same research version.
 
 Unpublished manuscript bodies and PDFs remain private.
-
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Observed results and decisions
 
@@ -176,8 +162,6 @@ The saved-result audit made 225,795 checks; the separate private eleven-CSV tran
 
 These are distinct scopes and certify neither real executions, hardware, point-in-time data nor redistribution rights.
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Public code and reproducibility limits
 
 | Public component | Location | Boundary |
@@ -202,11 +186,9 @@ Author details, conflicts, funding, data rights and submission consent require a
 
 Unpublished manuscript text remains private.
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Manuscript status
 
-**Writing is complete; publication remains pending.**
+Writing is complete; publication remains pending.
 
 The 31-page Korean and 32-page English manuscripts and eleven complete appendix CSVs are preserved privately.
 

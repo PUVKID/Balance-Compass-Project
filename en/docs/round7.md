@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../7%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp; · &nbsp; <a href="round7.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround7.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../7%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round7.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround7.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Round 7 · Strict Inputs and Model-Free Preflight
@@ -14,11 +13,9 @@
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
-**A computer can read “−1 people” or “0.5 stations” as numbers.**
+A computer can read “−1 people” or “0.5 stations” as numbers.
 
 That does not make them sensible counts. This round rejects impossible feature values and malformed files before they can become model inputs.
 
@@ -40,8 +37,6 @@ A normal controlled test input is separate from real readiness. Final features, 
 [Same-level guide](levels/level1.md) · [Round 6](round6.md#user-content-reading-level-1) · [Shared domains and evidence](#user-content-shared-contract)
 
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -67,8 +62,6 @@ Real/synthetic mode, declared targets, fixed dates, complete Seoul IDs and sourc
 [Same-level guide](levels/level2.md) · [Round 6](round6.md#user-content-reading-level-2) · [Shared domains and evidence](#user-content-shared-contract)
 
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -96,8 +89,6 @@ Inspect `experiment_readiness=not_evaluated`, `training_started=false` and the u
 
 <a id="reading-level-4"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 4 - Advanced
 
 | Component | Validation contract | Boundary retained |
@@ -120,11 +111,9 @@ Missing cluster values may keep uncertainty unavailable, but a missing cluster c
 
 <a id="reading-level-5"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
-**The original H1–H8 and 15-evaluation family remain fixed.**
+The original H1–H8 and 15-evaluation family remain fixed.
 
 Prediction-interval miscoverage **alpha=.1** is separate from hypothesis-family error **.05**.
 
@@ -159,8 +148,6 @@ Independent physical facility identities, historical operation/publication recor
 [Same-level guide](levels/level5.md) · [Round 6](round6.md#user-content-reading-level-5)
 
 <a id="shared-contract"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Feature Domains and Shared Evidence
 

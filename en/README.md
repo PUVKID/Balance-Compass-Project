@@ -1,8 +1,7 @@
 <!-- ky-reader:start -->
-<p align="center"><img src="../assets/ky/mark.svg" alt="" width="54"/></p>
-<p align="center"><a href="../README.md">한국어</a> &nbsp; · &nbsp; <a href="README.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="docs/levels/level1.md"><img src="../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="docs/levels/level2.md"><img src="../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="docs/levels/level3.md"><img src="../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="docs/levels/level4.md"><img src="../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="docs/levels/level5.md"><img src="../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/ky/mark-static.svg"><img src="../assets/ky/mark.svg" width="34" alt="" /></picture></p>
+<p><a href="../README.md">한국어</a> &nbsp;·&nbsp; <a href="README.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project">Open explorer ↗</a></p>
+<p><a href="docs/levels/level1.md">LEVEL 1 · Beginner</a> &nbsp;·&nbsp; <a href="docs/levels/level2.md">LEVEL 2 · Explorer</a> &nbsp;·&nbsp; <a href="docs/levels/level3.md">LEVEL 3 · Practitioner</a> &nbsp;·&nbsp; <a href="docs/levels/level4.md">LEVEL 4 · Advanced</a> &nbsp;·&nbsp; <a href="docs/levels/level5.md">LEVEL 5 · Expert</a></p>
 <!-- ky-reader:end -->
 
 # Balance Compass
@@ -12,7 +11,7 @@
 **Rental prediction and uncertainty-aware financial allocation.** Round 14 independently audits saved rental results; round 15 evaluates sequential 49-industry predictions and cost-aware allocations.
 
 | Round | Research | Evidence and limit |
-| :---: | :--- | :--- |
+| ---: | :--- | :--- |
 | **[14](docs/round14.md)** | Rental data expansion | Eight saved CSV audits, no arithmetic mismatches; original supervisor failure retained |
 | **[15](docs/round15.md)** | Financial allocation | 188 new fits, 260 independent comparisons; H2 superiority unsupported, H3/H4 conditional on fixed paths |
 
@@ -28,8 +27,6 @@ The manuscript is completed and awaiting publication; acceptance is not confirme
 
 [All revisions](../docs/REVISION_INDEX.md)
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Round 16 · comprehensive comparison
 
 **Completed study: 514 fits, 42 forecast contexts and 5,670 reported rows.** The three primary conditions were not met. Manuscripts are complete but unpublished and remain private. This archive does not restart research.
@@ -42,7 +39,6 @@ The manuscript is completed and awaiting publication; acceptance is not confirme
 <summary><strong>Historical research notes through round 13</strong></summary>
 
 # Balance Compass
-
 
 The latest round adds research preparation, repeats full input audits and guards expanded execution. [Read Round13 in English](docs/round13.md).
 
@@ -73,8 +69,6 @@ Deposits and monthly rent are separate targets; a monthly-rent prediction is con
 | **Current map** | 21,207 valid unique points among 22,641 codes | Quarantined conflicts/missing/invalid coordinates; facility integration outstanding |
 | **Modeling** | Eight existing hypotheses and 15 evaluations retained | Resource checks, frozen experiment and explicitly authorized real training |
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Research rounds
 
 | Research round | Scope | Detailed source | Comparison |
@@ -99,20 +93,15 @@ Rounds 1–3 remain in Korean and are explicitly labeled. Rounds 4–13 and the 
 
 Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../6차/docs/차수설명.md).
 
-
 Revision 7 adds strict CSV/feature input validation, frozen-condition evidence and a model-free preflight CLI. It is available in Korean and English. Real training remains stopped and measured paper outcomes are unavailable. [Revision 7](../7차/docs/차수설명.md).
-
 
 Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics and partial historical-rate evidence. Round 8 is available in Korean and English. Real training is stopped; complete research approval and measured outcomes are unavailable. [Revision 8 · Korean](../8차/docs/차수설명.md).
 
-
 Revision 9 validates both saved summaries before combined analysis and checks holdout calibration contract identity against the ordinary non-Seoul subset. 171 controlled tests pass; real training remains stopped. Round 9 is available in Korean and English. [Revision 9 · Korean](../9차/docs/차수설명.md).
-
 
 | Previous revision | English | Korean | Status |
 | :---: | :--- | :--- | :--- |
 | **Round 9** | [Five reading levels](docs/round9.md) | [Detailed source revision](../9차/docs/차수설명.md) | 171 controlled tests; real training stopped |
-
 
 | Previous revision | English | Korean | Status |
 | :---: | :--- | :--- | :--- |
@@ -121,7 +110,6 @@ Revision 9 validates both saved summaries before combined analysis and checks ho
 | Previous revision | English | Korean | Status |
 | :---: | :---: | :--- | :--- |
 | **Round 11** | [Five levels](docs/round11.md) | [Detailed revision](../11차/docs/차수설명.md) | **188 controlled tests** (original 184 + four added); real training stopped |
-
 
 **Round 11 cross-review repair:** complex inputs, alpha shape and conversion exceptions are now checked. All **188 tests passed**. [Observed checks and repair](docs/round11.md#user-content-cross-review-repair-and-observed-checks) distinguishes the original 184-test observations from this repair.
 

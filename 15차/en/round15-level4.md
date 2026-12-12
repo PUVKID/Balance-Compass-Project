@@ -1,18 +1,15 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../en/README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="round15-level4.md">한국어</a> &nbsp; · &nbsp; <a href="../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=15%EC%B0%A8%2Fen%2Fround15-level4.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="../../en/docs/levels/level1.md"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="../../en/docs/levels/level2.md"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="../../en/docs/levels/level3.md"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="../../en/docs/levels/level4.md"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="../../en/docs/levels/level5.md"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../en/README.md">Overview</a> &nbsp;·&nbsp; <a href="round15-level4.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=15%EC%B0%A8%2Fen%2Fround15-level4.md">Open explorer ↗</a></p>
+<p><a href="../../en/docs/levels/level1.md">LEVEL 1</a> &nbsp;·&nbsp; <a href="../../en/docs/levels/level2.md">LEVEL 2</a> &nbsp;·&nbsp; <a href="../../en/docs/levels/level3.md">LEVEL 3</a> &nbsp;·&nbsp; <strong><a href="../../en/docs/levels/level4.md">LEVEL 4</a></strong> &nbsp;·&nbsp; <a href="../../en/docs/levels/level5.md">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # LEVEL 4 - Advanced · Cost-aware financial allocation with predictive uncertainty
 
 [한국어](../docs/levels/level4.md) · [Round overview](../../en/docs/round15.md)
 
-**Features at close i use only information observed by i; simulated rebalancing occurs at i+1 and the target return is i+2.**
+Features at close i use only information observed by i; simulated rebalancing occurs at i+1 and the target return is i+2.
 
 The implicit transaction-cost equation preserves pre-trade wealth as post-cost risky holdings, cash and fees, including drift, entry, liquidation and bankruptcy conventions.
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Research and implementation
 
@@ -26,8 +23,6 @@ The implicit transaction-cost equation preserves pre-trade wealth as post-cost r
 | **Uncertainty** | Most recent 252 matured trading-date residuals; α=0.1 | Mean coverage about 89.93%; no conditional 90% guarantee |
 | **Allocation and fees** | AI, penalized AI, equal weight and risk-only controls; rebalance every five trading dates; primary fee 5bp | Entry, drift, final liquidation and post-cost wealth conservation are included |
 | **Independent audit** | Read each of 191 saved NPZ files once; compare 260 numbers | Zero mismatches and audit exit 0; producer raw exit remains unknown |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -54,11 +49,9 @@ Fees are simulated assumptions rather than observed executions.
 
 [Source map](../docs/code-map.md) · [Aggregate results](../docs/results-summary.json) · [Previous-round comparison](../docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 

@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../13%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp; · &nbsp; <a href="round13.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround13.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../13%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round13.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround13.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Round13 · Research preparation without real training
@@ -30,13 +29,11 @@ Real training remains stopped. No manuscript or novelty claim is made.
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 ### Understand what this study can establish
 
-**The study asks about prediction errors, interval reliability and changes across time and regions.**
+The study asks about prediction errors, interval reliability and changes across time and regions.
 
 Preparation checks data and execution without running real training.
 
@@ -50,13 +47,11 @@ Preparation checks data and execution without running real training.
 
 <a id="reading-level-2"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 2 - Explorer
 
 ### Connect basic and expanded experiments
 
-**The fixed eight-hypothesis experiment and external-feature comparisons have different roles.**
+The fixed eight-hypothesis experiment and external-feature comparisons have different roles.
 
 Acquiring a current source does not establish its historical availability.
 
@@ -69,8 +64,6 @@ Acquiring a current source does not establish its historical availability.
 [Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level2.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-2) · [Previous round](round12.md#reading-level-2)
 
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -88,8 +81,6 @@ Build Rust, run the regression suite, then use `research_readiness --audit --out
 
 <a id="reading-level-4"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 4 - Advanced
 
 ### Guard expansion and inspect join coverage
@@ -106,13 +97,11 @@ The expansion path now shares `research_code_snapshot` at entry and before publi
 
 <a id="reading-level-5"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
 ### Separate empirical validity from technical checks
 
-**The narrative centers H1/H3/H5 while retaining the full15-evaluation family.**
+The narrative centers H1/H3/H5 while retaining the full15-evaluation family.
 
 Expanded comparisons condition comparator algorithms on the full-model selection and remain exploratory.
 
@@ -130,7 +119,7 @@ Explicit real-value and datetime validation now rejects them as ValueError. Prep
 
 ### Additional boundary and dashboard checks
 
-**Raw rent types are checked before numeric conversion so Timestamp/Timedelta and Python/NumPy date/time families cannot become nanosecond amounts.**
+Raw rent types are checked before numeric conversion so Timestamp/Timedelta and Python/NumPy date/time families cannot become nanosecond amounts.
 
 The complete 214-test Python regression passed in 23.453s; no real-data model fitting was performed.
 

@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../6%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp; · &nbsp; <a href="round6.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround6.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../6%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round6.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround6.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Round 6 · Prediction Integrity and Facility Eligibility
@@ -14,11 +13,9 @@
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
-**A repeated contract can change the reported error.**
+A repeated contract can change the reported error.
 
 A result that has never been measured must not appear as a measured result. This round checks the saved input and the displayed output before accepting either.
 
@@ -46,8 +43,6 @@ Final features, historical evidence, resource validation and a completed trainin
 [Same-level guide](levels/level1.md) · [Round 5](round5.md#user-content-reading-level-1) · [Facility observations](#user-content-facility-observations)
 
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -77,8 +72,6 @@ Railways and KAPT have no eligible rows at either audit date under these policie
 [Same-level guide](levels/level2.md) · [Round 5](round5.md#user-content-reading-level-2) · [Facility observations](#user-content-facility-observations)
 
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -112,8 +105,6 @@ The 145 technical checks include controlled inputs; they measure neither paper p
 
 <a id="reading-level-4"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 4 - Advanced
 
 The saved-results entry point in `research_metrics` is distinct from internal `evaluate_frames` calculations. `facility_quality` produces row-level eligibility, `feature_store` verifies source/report hashes and recomputes the full reports, and `spatial_features` performs distance mathematics only for trusted physical identities. The loopback dashboard is read-only and provides no training control.
@@ -138,8 +129,6 @@ Facility values with unproven history cannot have `valid_from` earlier than the 
 [Same-level guide](levels/level4.md) · [Round 5](round5.md#user-content-reading-level-4) · [Facility observations](#user-content-facility-observations)
 
 <a id="reading-level-5"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 5 - Expert
 
@@ -173,8 +162,6 @@ Final feature/comparison freeze, independent linkage truth labels, physical faci
 [Same-level guide](levels/level5.md) · [Round 5](round5.md#user-content-reading-level-5)
 
 <a id="facility-observations"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Facility Observations · Shared Audit Reference
 

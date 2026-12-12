@@ -1,7 +1,7 @@
 # Balance Compass 14·15차 예약 / Research publication queue
 
 | 항목 / Item | 내용 / Detail |
-|---|---|
+| :--- | :--- |
 | 배정 / Allocation | 2026-12-04 · slot 1 |
 | 일정 / Schedule | 한국 시간 09:00, 실패 시 10:00 / KST 09:00; retry 10:00 |
 | 연구 / Research | 14차 임대료 저장 결과 검산, 15차 49산업 금융 배분 / Rental audit and cost-aware industry allocation |

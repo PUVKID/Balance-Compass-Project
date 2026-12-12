@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../README.md"><img src="../../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md">한국어</a> &nbsp; · &nbsp; <a href="level3.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Flevels%2Flevel3.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="level1.md"><img src="../../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="level2.md"><img src="../../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="level3.md"><img src="../../../assets/ky/l3-on.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="level4.md"><img src="../../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="level5.md"><img src="../../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md">한국어</a> &nbsp;·&nbsp; <a href="level3.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Flevels%2Flevel3.md">Open explorer ↗</a></p>
+<p><a href="level1.md">LEVEL 1</a> &nbsp;·&nbsp; <a href="level2.md">LEVEL 2</a> &nbsp;·&nbsp; <strong><a href="level3.md">LEVEL 3</a></strong> &nbsp;·&nbsp; <a href="level4.md">LEVEL 4</a> &nbsp;·&nbsp; <a href="level5.md">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # LEVEL 3 - Practitioner
@@ -10,15 +9,12 @@
 | :---: | :---: |
 | **16차** | [LEVEL 3](../balance16.md#user-content-reading-level-3) |
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Latest research
 
 | Round | Same-level explanation |
-| :---: | :--- |
+| ---: | :--- |
 | **14** | [14차 · LEVEL 3](../round14.md#reading-level-3) |
 | **15** | [15차 · LEVEL 3](../round15.md#reading-level-3) |
-
 
 <details>
 <summary><strong>Historical explanations through round 13</strong></summary>
@@ -29,11 +25,9 @@
 
 [LEVEL 1](level1.md) · [LEVEL 2](level2.md) · [LEVEL 4](level4.md) · [LEVEL 5](level5.md)
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Prepare and inspect an execution
 
-**Use the round-4 execution specification as the command reference.**
+Use the round-4 execution specification as the command reference.
 
 Prepare Python 3.12 dependencies and the Rust money parser, validate the source manifest, and choose a new output folder.
 
@@ -59,8 +53,6 @@ Use round-4 instructions for the new feature-expansion path, and distinguish sou
 | 2 | [Round 2](../../../2차/docs/차수설명.md#reading-level-3) |
 | 3 | [Round 3](../../../3차/docs/차수설명.md#reading-level-3) |
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Round 5 · Data Acquisition
 
 | Focus | Current behavior | Boundary |
@@ -71,8 +63,6 @@ Use round-4 instructions for the new feature-expansion path, and distinguish sou
 
 Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../../../6차/docs/차수설명.md#reading-level-3).
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Round 6 · Prediction Integrity
 
 | Focus | Current behavior | Boundary |
@@ -81,10 +71,7 @@ Revision 6 adds persisted-result, dashboard consistency and facility eligibility
 
 [Round 6 at this level](../round6.md#reading-level-3) · [Round 6 source](../../../6차/)
 
-
 Revision 7 adds strict CSV/feature input validation, frozen-condition evidence and a model-free preflight CLI. It is available in Korean and English. Real training remains stopped and measured paper outcomes are unavailable. [Revision 7](../../../7차/docs/차수설명.md#reading-level-3).
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Round 7 · Input Integrity
 
@@ -94,10 +81,7 @@ Revision 7 adds strict CSV/feature input validation, frozen-condition evidence a
 
 [Round 7 at this level](../round7.md#reading-level-3) · [Round 7 source](../../../7차/)
 
-
 Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics and partial historical-rate evidence. Round 8 is available in Korean and English. Real training is stopped; complete research approval and measured outcomes are unavailable. [Revision 8 · Korean](../../../8차/docs/차수설명.md#reading-level-3).
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Round 8 record
 
@@ -107,15 +91,11 @@ Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics an
 
 [Round 8 at this level](../round8.md#reading-level-3) · [Round 8 source](../../../8차/)
 
-
 Revision 9 validates both saved summaries before combined analysis and checks holdout calibration contract identity against the ordinary non-Seoul subset. 171 controlled tests pass; real training remains stopped. Round 9 is available in Korean and English. [Revision 9 · Korean](../../../9차/docs/차수설명.md#reading-level-3).
-
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Round 9 record
 
-**Use Python 3.12, the fixed dependencies and the Rust money parser.**
+Use Python 3.12, the fixed dependencies and the Rust money parser.
 
 Run python -B -X utf8 -m unittest discover -s tests -v from the revision folder. The full suite contains 171 controlled tests.
 
@@ -130,12 +110,9 @@ A passing suite is not measured research performance and does not authorize rest
 
 [Round 9 at this level](../round9.md#reading-level-3) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#reading-level-3)
 
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Round 10 record
 
-**With Python 3.12, fixed dependencies and the Rust parser, run python -B -X utf8 -m unittest discover -s tests -v from the revision folder.**
+With Python 3.12, fixed dependencies and the Rust parser, run python -B -X utf8 -m unittest discover -s tests -v from the revision folder.
 
 The full suite passed 178 controlled tests.
 
@@ -151,9 +128,6 @@ Real-data training remains stopped.
 
 [Round 10 at this level](../round10.md#reading-level-3) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#reading-level-3)
 
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Round 11 record
 
 Use Python 3.12 and fixed dependencies. Build the local Rust parser with `scripts/build_rust.ps1`, then run `python -B -X utf8 -m unittest discover -s tests -v`. The original suite contains 184 tests; four added regression methods bring the current verified total to **188 tests**. Real-data training remains stopped.
@@ -166,9 +140,6 @@ Use Python 3.12 and fixed dependencies. Build the local Rust parser with `script
 | **Rust dependency** | `scripts/build_rust.ps1` | Build current source explicitly |
 
 [Round 11 at this level](../round11.md#reading-level-3) · [한국어 같은 수준](../../../11차/docs/차수설명.md#reading-level-3) · [Round 11 source](../../../11차/)
-
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Round12 record
 
@@ -184,9 +155,6 @@ Use Python 3.12 and fixed dependencies. Build the parser with `scripts/build_rus
 [Round 12 at this level](../round12.md#reading-level-3) · [한국어 같은 수준](../../../12차/docs/차수설명.md#reading-level-3) · [Round 12 source](../../../12차/)
 
 Two source-number regressions cover overflow rejection and valid formatted, integer, empty and large finite values.
-
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Latest Round13
 

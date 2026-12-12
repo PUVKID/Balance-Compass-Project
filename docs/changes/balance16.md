@@ -1,8 +1,5 @@
 # Balance Compass 16차
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
-
 | 범위 | 내용 |
 | :---: | :--- |
 | **공개** | 승인된 동결 코드 36개·양언어 안내 6개와 통합 안내 |

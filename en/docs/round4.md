@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp; · &nbsp; <a href="round4.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround4.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round4.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround4.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Research round 4 · inputs, time-aware joins and exploratory comparisons
@@ -33,11 +32,9 @@ Deposits and monthly rent are separate targets; a monthly-rent prediction is con
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
-**A collected file is like a box of receipts: having the receipts does not mean a prediction has been tested.**
+A collected file is like a box of receipts: having the receipts does not mean a prediction has been tested.
 
 Round 4 preserves the original fields and prepares information about nearby facilities.
 
@@ -58,11 +55,9 @@ A facility-data download is not a verified link to a home, and a current facilit
 
 <a id="reading-level-2"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 2 - Explorer
 
-**The pipeline separates source verification, feature construction, model selection, interval calibration and final evaluation.**
+The pipeline separates source verification, feature construction, model selection, interval calibration and final evaluation.
 
 A file fingerprint checks whether the file is unchanged; it does not prove that the file covers every relevant contract or that its values were publicly available in the past.
 
@@ -82,11 +77,9 @@ Current public snapshots must not be relabeled as proven historical observations
 
 <a id="reading-level-3"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 3 - Practitioner
 
-**Use the round-4 execution specification as the command reference.**
+Use the round-4 execution specification as the command reference.
 
 Prepare Python 3.12 dependencies and the Rust money parser, validate the source manifest, and choose a new output folder.
 
@@ -107,8 +100,6 @@ Use round-4 instructions for the new feature-expansion path, and distinguish sou
 [Same-level guide](levels/level3.md) · [Korean round detail](../../4차/docs/차수설명.md#user-content-reading-level-3) · [Full 3 → 4 comparison · Korean](../../4차/docs/차수비교.md)
 
 <a id="reading-level-4"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced
 
@@ -132,8 +123,6 @@ The same input, target, contracts and algorithm are necessary to interpret diffe
 
 <a id="reading-level-5"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
 Strict joins require both a valid interval `[from, to)` and publication strictly before contract-day 00:00 Asia/Seoul. A timezone-less publication timestamp, ambiguous latest observation or duplicate source observation is rejected. The code checks declared timing and provenance; independent historical evidence remains necessary.
@@ -153,4 +142,3 @@ Candidate input completeness, nationwide performance and coverage under distribu
 Read missing or blocked outputs explicitly, and retain the distinction between current snapshots and historical reconstruction.
 
 [Same-level guide](levels/level5.md) · [Korean round detail](../../4차/docs/차수설명.md#user-content-reading-level-5) · [Full 3 → 4 comparison · Korean](../../4차/docs/차수비교.md)
-

@@ -22,8 +22,6 @@
 | **[part-016.diff](balance14-15-parts/part-016.diff)** | 80000 | `e9b889d0e6352b37e6d5ece65cc55a90099dbe8bf996fc63276e21d13c32a8f9` |
 | **[part-017.diff](balance14-15-parts/part-017.diff)** | 24253 | `c6719c11d37992b86f74737551a98b30f9fd580a06501c3881e5df2057256bec` |
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 전체 변경 파일
 
 | 경로 | 종류 | 바이트 | SHA-256 |

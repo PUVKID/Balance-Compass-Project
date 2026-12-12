@@ -1,24 +1,19 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../14%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp; · &nbsp; <a href="round14.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround14.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../14%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round14.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround14.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Round 14 · Rental-data expansion and saved-result audit
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 [한국어](../../14차/docs/levels/level1.md) · [Round overview](round14.md)
 
-**The rental study predicts deposit and monthly rent.**
+The rental study predicts deposit and monthly rent.
 
 Prediction error measures the distance from the observed amount; interval coverage counts observations inside an estimated interval.
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Research and implementation
 
@@ -29,8 +24,6 @@ Prediction error measures the distance from the observed amount; interval covera
 | **Saved results** | Independently recalculate all rows of eight saved CSV files using Node; zero mismatches | No new model fit; individual predictions and original CSVs are not distributed |
 | **Inference** | Separately check H5 aggregate confidence intervals and distinguish exploratory contracts | Other confidence intervals were not newly recomputed with 9,999 draws |
 | **Process status** | Original supervisor ended with native code `0xc0000005` and no terminal record | Independent audit exit 0 belongs to a separate process |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -59,11 +52,9 @@ Model paths within a population must not be summed as new independent samples. *
 
 [Source map](../../14차/docs/code-map.md) · [Aggregate results](../../14차/docs/results-summary.json) · [Previous-round comparison](../../14차/docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 
@@ -73,10 +64,7 @@ Downloading this review copy does not start an experiment.
 
 **Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
 
-
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -84,8 +72,6 @@ Downloading this review copy does not start an experiment.
 
 The pipeline separates downloaded archives, structurally valid tables, qualified historical features, frozen execution inputs, saved predictions and independent arithmetic validation.
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Research and implementation
 
 | Component | Method and observed evidence | Interpretation boundary |
@@ -95,8 +81,6 @@ The pipeline separates downloaded archives, structurally valid tables, qualified
 | **Saved results** | Independently recalculate all rows of eight saved CSV files using Node; zero mismatches | No new model fit; individual predictions and original CSVs are not distributed |
 | **Inference** | Separately check H5 aggregate confidence intervals and distinguish exploratory contracts | Other confidence intervals were not newly recomputed with 9,999 draws |
 | **Process status** | Original supervisor ended with native code `0xc0000005` and no terminal record | Independent audit exit 0 belongs to a separate process |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -125,11 +109,9 @@ Model paths within a population must not be summed as new independent samples. *
 
 [Source map](../../14차/docs/code-map.md) · [Aggregate results](../../14차/docs/results-summary.json) · [Previous-round comparison](../../14차/docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 
@@ -139,10 +121,7 @@ Downloading this review copy does not start an experiment.
 
 **Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
 
-
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -152,8 +131,6 @@ rentlab contains data, feature, execution and metric components. scripts and tes
 
 Raw inputs, environments and private execution approvals are excluded.
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Research and implementation
 
 | Component | Method and observed evidence | Interpretation boundary |
@@ -163,8 +140,6 @@ Raw inputs, environments and private execution approvals are excluded.
 | **Saved results** | Independently recalculate all rows of eight saved CSV files using Node; zero mismatches | No new model fit; individual predictions and original CSVs are not distributed |
 | **Inference** | Separately check H5 aggregate confidence intervals and distinguish exploratory contracts | Other confidence intervals were not newly recomputed with 9,999 draws |
 | **Process status** | Original supervisor ended with native code `0xc0000005` and no terminal record | Independent audit exit 0 belongs to a separate process |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -193,11 +168,9 @@ Model paths within a population must not be summed as new independent samples. *
 
 [Source map](../../14차/docs/code-map.md) · [Aggregate results](../../14차/docs/results-summary.json) · [Previous-round comparison](../../14차/docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 
@@ -207,20 +180,15 @@ Downloading this review copy does not start an experiment.
 
 **Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
 
-
 <a id="reading-level-4"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced
 
 [한국어](../../14차/docs/levels/level4.md) · [Round overview](round14.md)
 
-**Row positions, external-feature geography, observation vintages, missing joins and quarantined sources retain separate denominators.**
+Row positions, external-feature geography, observation vintages, missing joins and quarantined sources retain separate denominators.
 
 A saved-result audit cannot retroactively turn a native supervisor failure into a successful process exit.
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Research and implementation
 
@@ -231,8 +199,6 @@ A saved-result audit cannot retroactively turn a native supervisor failure into 
 | **Saved results** | Independently recalculate all rows of eight saved CSV files using Node; zero mismatches | No new model fit; individual predictions and original CSVs are not distributed |
 | **Inference** | Separately check H5 aggregate confidence intervals and distinguish exploratory contracts | Other confidence intervals were not newly recomputed with 9,999 draws |
 | **Process status** | Original supervisor ended with native code `0xc0000005` and no terminal record | Independent audit exit 0 belongs to a separate process |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -261,11 +227,9 @@ Model paths within a population must not be summed as new independent samples. *
 
 [Source map](../../14차/docs/code-map.md) · [Aggregate results](../../14차/docs/results-summary.json) · [Previous-round comparison](../../14차/docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 
@@ -275,22 +239,17 @@ Downloading this review copy does not start an experiment.
 
 **Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
 
-
 <a id="reading-level-5"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 5 - Expert
 
 [한국어](../../14차/docs/levels/level5.md) · [Round overview](round14.md)
 
-**Eight saved CSVs were independently audited with no arithmetic mismatches.**
+Eight saved CSVs were independently audited with no arithmetic mismatches.
 
 H5 aggregate intervals were separately checked; other exploratory interval contracts were not a new 9,999-draw recomputation.
 
 Historical availability and conditional/group coverage remain unproven.
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Research and implementation
 
@@ -301,8 +260,6 @@ Historical availability and conditional/group coverage remain unproven.
 | **Saved results** | Independently recalculate all rows of eight saved CSV files using Node; zero mismatches | No new model fit; individual predictions and original CSVs are not distributed |
 | **Inference** | Separately check H5 aggregate confidence intervals and distinguish exploratory contracts | Other confidence intervals were not newly recomputed with 9,999 draws |
 | **Process status** | Original supervisor ended with native code `0xc0000005` and no terminal record | Independent audit exit 0 belongs to a separate process |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -331,11 +288,9 @@ Model paths within a population must not be summed as new independent samples. *
 
 [Source map](../../14차/docs/code-map.md) · [Aggregate results](../../14차/docs/results-summary.json) · [Previous-round comparison](../../14차/docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 

@@ -1,14 +1,13 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../en/16%EC%B0%A8/README.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project&amp;view=doc&amp;file=16%EC%B0%A8%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../en/16%EC%B0%A8/README.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project&amp;view=doc&amp;file=16%EC%B0%A8%2FREADME.md">웹에서 보기 ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # 금융 예측과 비용 후 포트폴리오의 종합 비교
 
 [LEVEL 1](#user-content-reading-level-1) · [LEVEL 2](#user-content-reading-level-2) · [LEVEL 3](#user-content-reading-level-3) · [LEVEL 4](#user-content-reading-level-4) · [LEVEL 5](#user-content-reading-level-5)
 
-**실제 완료한 16차 단일 종합 연구의 방법과 독립 검산된 저장 결과를 설명한다.**
+실제 완료한 16차 단일 종합 연구의 방법과 독립 검산된 저장 결과를 설명한다.
 
 국문31쪽·영문32쪽의 모든 페이지를 시각 검토하고 PDF 표시4,174셀을 별도 대조했다. 공개 묶음의 검토와 실제 원격 반영은 구분한다. 한 금융 주제의 선언된 모델·예측구간·거래정책·민감도를 같은 자료와 시간 계약으로 비교한다.
 
@@ -17,8 +16,6 @@
 현재 연구와 논문을 마친 뒤 연구 작업을 종료하며, 이후 새 실험은 시작하지 않는다. [English](../en/16차/README.md)은 같은 연구 범위와 해석 한계를 사용한다.
 
 <a id="reading-level-1"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 1 Beginner
 
@@ -37,8 +34,6 @@
 
 <a id="reading-level-2"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 2 Explorer
 
 [English at this level](../en/16차/README.md#user-content-reading-level-2)
@@ -55,8 +50,6 @@
 이전 정규화 과정에서 전체 기간을 파싱했을 가능성과 당시 사람의 열람 여부 미확인도 보존한다.
 
 <a id="reading-level-3"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 Practitioner
 
@@ -77,8 +70,6 @@
 
 <a id="reading-level-4"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 4 Advanced
 
 [English at this level](../en/16차/README.md#user-content-reading-level-4)
@@ -98,8 +89,6 @@
 
 <a id="reading-level-5"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 Expert
 
 [English at this level](../en/16차/README.md#user-content-reading-level-5)
@@ -117,9 +106,6 @@
 
 검증 결과에 따라 효과 크기와 불확실성, 무효 또는 불리한 결과를 같은 버전에 보고한다.
 
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 실제 결과와 판정
 
 | 주 효과 | 추정값 | 가족 보정 조건부 구간 | 사전 조건 |
@@ -135,8 +121,6 @@
 514회는 모두 신규 외부 fit이며, 복원 재사용은 0회다. 5,670행은 4,380개 고유 회계 경로와 42개 예측 맥락을 사용한다. 514개 영수증 중 경고 103건(Elastic Net 49건, MLP 54건)을 보존했다.
 
 저장 수치 검산의 225,795개 대조와 11개 비공개 CSV 부록의 668,421셀 전사 대조는 각각 범위가 다른 검사다. 숫자 일치는 실제 주문·하드웨어·원자료의 PIT·권리를 인증하지 않는다.
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 공개 코드 범위와 재현 한계
 
@@ -157,8 +141,6 @@
 원고의 작성·검토 완료 여부와 실제 학술지 제출·게재는 구분한다. 저자 정보·이해상충·연구비·자료 권리·제출 동의는 저자의 별도 확인 대상이며 실제 제출은 하지 않았다.
 
 미게재 원고는 비공개로 보존한다.
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 논문 상태
 

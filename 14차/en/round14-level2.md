@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../en/README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="round14-level2.md">한국어</a> &nbsp; · &nbsp; <a href="../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=14%EC%B0%A8%2Fen%2Fround14-level2.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="../../en/docs/levels/level1.md"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="../../en/docs/levels/level2.md"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="../../en/docs/levels/level3.md"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="../../en/docs/levels/level4.md"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="../../en/docs/levels/level5.md"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../en/README.md">Overview</a> &nbsp;·&nbsp; <a href="round14-level2.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=14%EC%B0%A8%2Fen%2Fround14-level2.md">Open explorer ↗</a></p>
+<p><a href="../../en/docs/levels/level1.md">LEVEL 1</a> &nbsp;·&nbsp; <strong><a href="../../en/docs/levels/level2.md">LEVEL 2</a></strong> &nbsp;·&nbsp; <a href="../../en/docs/levels/level3.md">LEVEL 3</a> &nbsp;·&nbsp; <a href="../../en/docs/levels/level4.md">LEVEL 4</a> &nbsp;·&nbsp; <a href="../../en/docs/levels/level5.md">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # LEVEL 2 - Explorer · Rental-data expansion and saved-result audit
@@ -9,8 +8,6 @@
 [한국어](../docs/levels/level2.md) · [Round overview](../../en/docs/round14.md)
 
 The pipeline separates downloaded archives, structurally valid tables, qualified historical features, frozen execution inputs, saved predictions and independent arithmetic validation.
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Research and implementation
 
@@ -21,8 +18,6 @@ The pipeline separates downloaded archives, structurally valid tables, qualified
 | **Saved results** | Independently recalculate all rows of eight saved CSV files using Node; zero mismatches | No new model fit; individual predictions and original CSVs are not distributed |
 | **Inference** | Separately check H5 aggregate confidence intervals and distinguish exploratory contracts | Other confidence intervals were not newly recomputed with 9,999 draws |
 | **Process status** | Original supervisor ended with native code `0xc0000005` and no terminal record | Independent audit exit 0 belongs to a separate process |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -51,11 +46,9 @@ Model paths within a population must not be summed as new independent samples. *
 
 [Source map](../docs/code-map.md) · [Aggregate results](../docs/results-summary.json) · [Previous-round comparison](../docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 

@@ -1,24 +1,19 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../15%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp; · &nbsp; <a href="round15.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround15.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../15%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round15.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround15.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Round 15 · Cost-aware financial allocation with predictive uncertainty
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 [한국어](../../15차/docs/levels/level1.md) · [Round overview](round15.md)
 
-**The experiment predicts industry-portfolio returns and uncertainty, then compares four simulated allocations under identical cost assumptions.**
+The experiment predicts industry-portfolio returns and uncertainty, then compares four simulated allocations under identical cost assumptions.
 
 It is not live trading.
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Research and implementation
 
@@ -32,8 +27,6 @@ It is not live trading.
 | **Uncertainty** | Most recent 252 matured trading-date residuals; α=0.1 | Mean coverage about 89.93%; no conditional 90% guarantee |
 | **Allocation and fees** | AI, penalized AI, equal weight and risk-only controls; rebalance every five trading dates; primary fee 5bp | Entry, drift, final liquidation and post-cost wealth conservation are included |
 | **Independent audit** | Read each of 191 saved NPZ files once; compare 260 numbers | Zero mismatches and audit exit 0; producer raw exit remains unknown |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -60,11 +53,9 @@ Fees are simulated assumptions rather than observed executions.
 
 [Source map](../../15차/docs/code-map.md) · [Aggregate results](../../15차/docs/results-summary.json) · [Previous-round comparison](../../15차/docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 
@@ -74,10 +65,7 @@ Downloading this review copy does not start an experiment.
 
 **Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
 
-
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -85,8 +73,6 @@ Downloading this review copy does not start an experiment.
 
 Official 49-industry returns and RF feed a lagged feature pipeline, quarterly expanding fits, validation-only model selection, online residual calibration, cost accounting and saved-output validation.
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Research and implementation
 
 | Component | Frozen method | Result and boundary |
@@ -99,8 +85,6 @@ Official 49-industry returns and RF feed a lagged feature pipeline, quarterly ex
 | **Uncertainty** | Most recent 252 matured trading-date residuals; α=0.1 | Mean coverage about 89.93%; no conditional 90% guarantee |
 | **Allocation and fees** | AI, penalized AI, equal weight and risk-only controls; rebalance every five trading dates; primary fee 5bp | Entry, drift, final liquidation and post-cost wealth conservation are included |
 | **Independent audit** | Read each of 191 saved NPZ files once; compare 260 numbers | Zero mismatches and audit exit 0; producer raw exit remains unknown |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -127,11 +111,9 @@ Fees are simulated assumptions rather than observed executions.
 
 [Source map](../../15차/docs/code-map.md) · [Aggregate results](../../15차/docs/results-summary.json) · [Previous-round comparison](../../15차/docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 
@@ -141,10 +123,7 @@ Downloading this review copy does not start an experiment.
 
 **Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
 
-
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -154,8 +133,6 @@ The financelab source and tests are included. run_finance.py remains the origina
 
 Private gates, raw data, predictions and fitted models are not distributed, so this is not a one-command ready-to-run experiment.
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Research and implementation
 
 | Component | Frozen method | Result and boundary |
@@ -168,8 +145,6 @@ Private gates, raw data, predictions and fitted models are not distributed, so t
 | **Uncertainty** | Most recent 252 matured trading-date residuals; α=0.1 | Mean coverage about 89.93%; no conditional 90% guarantee |
 | **Allocation and fees** | AI, penalized AI, equal weight and risk-only controls; rebalance every five trading dates; primary fee 5bp | Entry, drift, final liquidation and post-cost wealth conservation are included |
 | **Independent audit** | Read each of 191 saved NPZ files once; compare 260 numbers | Zero mismatches and audit exit 0; producer raw exit remains unknown |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -196,11 +171,9 @@ Fees are simulated assumptions rather than observed executions.
 
 [Source map](../../15차/docs/code-map.md) · [Aggregate results](../../15차/docs/results-summary.json) · [Previous-round comparison](../../15차/docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 
@@ -210,20 +183,15 @@ Downloading this review copy does not start an experiment.
 
 **Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
 
-
 <a id="reading-level-4"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced
 
 [한국어](../../15차/docs/levels/level4.md) · [Round overview](round15.md)
 
-**Features at close i use only information observed by i; simulated rebalancing occurs at i+1 and the target return is i+2.**
+Features at close i use only information observed by i; simulated rebalancing occurs at i+1 and the target return is i+2.
 
 The implicit transaction-cost equation preserves pre-trade wealth as post-cost risky holdings, cash and fees, including drift, entry, liquidation and bankruptcy conventions.
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Research and implementation
 
@@ -237,8 +205,6 @@ The implicit transaction-cost equation preserves pre-trade wealth as post-cost r
 | **Uncertainty** | Most recent 252 matured trading-date residuals; α=0.1 | Mean coverage about 89.93%; no conditional 90% guarantee |
 | **Allocation and fees** | AI, penalized AI, equal weight and risk-only controls; rebalance every five trading dates; primary fee 5bp | Entry, drift, final liquidation and post-cost wealth conservation are included |
 | **Independent audit** | Read each of 191 saved NPZ files once; compare 260 numbers | Zero mismatches and audit exit 0; producer raw exit remains unknown |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -265,11 +231,9 @@ Fees are simulated assumptions rather than observed executions.
 
 [Source map](../../15차/docs/code-map.md) · [Aggregate results](../../15차/docs/results-summary.json) · [Previous-round comparison](../../15차/docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 
@@ -279,22 +243,17 @@ Downloading this review copy does not start an experiment.
 
 **Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
 
-
 <a id="reading-level-5"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 5 - Expert
 
 [한국어](../../15차/docs/levels/level5.md) · [Round overview](round15.md)
 
-**The confirmatory family consists of H2 mean net-return difference, H3 ES95 difference and H4 mean-coverage equivalence.**
+The confirmatory family consists of H2 mean net-return difference, H3 ES95 difference and H4 mean-coverage equivalence.
 
 A paired circular block bootstrap uses block 20, 9,999 draws and Bonferroni tails 0.05/(2×3), conditional on fixed prediction/allocation paths.
 
 Model-selection and online-calibration uncertainty are not rerun inside the bootstrap.
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Research and implementation
 
@@ -308,8 +267,6 @@ Model-selection and online-calibration uncertainty are not rerun inside the boot
 | **Uncertainty** | Most recent 252 matured trading-date residuals; α=0.1 | Mean coverage about 89.93%; no conditional 90% guarantee |
 | **Allocation and fees** | AI, penalized AI, equal weight and risk-only controls; rebalance every five trading dates; primary fee 5bp | Entry, drift, final liquidation and post-cost wealth conservation are included |
 | **Independent audit** | Read each of 191 saved NPZ files once; compare 260 numbers | Zero mismatches and audit exit 0; producer raw exit remains unknown |
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Results
 
@@ -336,11 +293,9 @@ Fees are simulated assumptions rather than observed executions.
 
 [Source map](../../15차/docs/code-map.md) · [Aggregate results](../../15차/docs/results-summary.json) · [Previous-round comparison](../../15차/docs/차수비교.md)
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Reproduction scope
 
-**The source map links to byte-preserved copies of the original research code.**
+The source map links to byte-preserved copies of the original research code.
 
 Raw data, fitted models, row-level predictions, private execution gates and unpublished manuscripts are excluded.
 

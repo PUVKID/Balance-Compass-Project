@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../8%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp; · &nbsp; <a href="round8.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround8.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../8%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round8.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround8.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Round 8 · Input Lineage and Completion Integrity
@@ -24,13 +23,11 @@ A subsequent repair checks the input and engine again after combined analysis, b
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 ### Matching receipts is different from testing a prediction
 
-**Think of the downloaded contracts as boxes of receipts.**
+Think of the downloaded contracts as boxes of receipts.
 
 Every value was compared with the prepared table, so missing or changed entries can be detected.
 
@@ -50,8 +47,6 @@ The 31 eligible contracts with unknown clusters stay unknown; the program does n
 [Full audit evidence](#user-content-shared-audit-evidence) · [Project at this level](levels/level1.md) · [한국어 · same level](../../8차/docs/차수설명.md#user-content-reading-level-1)
 
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -77,8 +72,6 @@ The inventory distinguishes acquired, quarantined and candidate sources from app
 [Full counts and splits](#user-content-shared-audit-evidence) · [Project at this level](levels/level2.md) · [한국어 · same level](../../8차/docs/차수설명.md#user-content-reading-level-2)
 
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -116,8 +109,6 @@ The first full-suite attempt in a general Python environment lacked project depe
 
 <a id="reading-level-4"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 4 - Advanced
 
 ### Audit identities and the completion boundary
@@ -144,13 +135,11 @@ The table remains quarantined and is not independent linkage truth.
 
 <a id="reading-level-5"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
 ### Separate integrity, dependence and research approval
 
-**Unknown cluster rows remain in the eligible population: eight train, 15 validation, four calibration and four test.**
+Unknown cluster rows remain in the eligible population: eight train, 15 validation, four calibration and four test.
 
 The test set includes one monthly-rent and three jeonse contracts without known clusters.
 
@@ -184,11 +173,9 @@ Repeating software tests does not supply those missing observations.
 
 <a id="shared-audit-evidence"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Shared Counts, Splits and Source Evidence
 
-**These are the original Round 8 audit counts.**
+These are the original Round 8 audit counts.
 
 The initial 166-test evidence and subsequent two completion-guard regressions are separate records.
 

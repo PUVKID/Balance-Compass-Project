@@ -1,8 +1,7 @@
 <!-- ky-reader:start -->
-<p align="center"><img src="assets/ky/mark.svg" alt="" width="54"/></p>
-<p align="center"><a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="en/README.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md"><img src="assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md"><img src="assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md"><img src="assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md"><img src="assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md"><img src="assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="assets/ky/rule.svg" alt="" width="560"/></p>
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/ky/mark-static.svg"><img src="assets/ky/mark.svg" width="34" alt="" /></picture></p>
+<p><a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="en/README.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project">웹에서 보기 ↗</a></p>
+<p><a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md">LEVEL 1 · Beginner</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md">LEVEL 2 · Explorer</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md">LEVEL 3 · Practitioner</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md">LEVEL 4 · Advanced</a> &nbsp;·&nbsp; <a href="docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md">LEVEL 5 · Expert</a></p>
 <!-- ky-reader:end -->
 
 # Balance Compass
@@ -26,8 +25,6 @@
 | **금융 배분 · 15차** | 신규 188 fit, 260수치 독립 대조 | H2 수익 우월성 미지지; H3·H4는 고정 경로 조건부 |
 | **논문** | 작성은 완료하였으나 아직 게재 예정에 있습니다 | 미게재 원고·PDF는 포함하지 않음 |
 
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 전체 차수
 
 | 차수 | 자료 폴더 | 상세 | 직전 비교 |
@@ -49,8 +46,6 @@
 | **새 연구 15차** | [15차](15차/) | [상세](15차/docs/차수설명.md) | [14→15](15차/docs/차수비교.md) |
 
 [전체 차수 목차](docs/REVISION_INDEX.md) · [14·15차 전체 변경](docs/changes/balance14-15-full.md)
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 16차 · 예측·비용 후 포트폴리오 종합 비교
 
@@ -113,7 +108,6 @@
 
 시간·지역 이동의 포함률 보장, 대규모 실측 완료 성능, 신규 지표의 검증 성과를 주장하지 않는다. 과거 클라우드 V10과 새 연구 번호는 별개다.
 
-
 | 5차 추가 검증 | 실제 관측 | 제한 |
 | :---: | :--- | :--- |
 | **인구·세대** | 2020–2025 21,156 지역×월 | 과거 공표 빈티지 미확보 |
@@ -124,7 +118,6 @@
 
 [5차 자료·수식·재현·남은 조건](5차/docs/5차_자료검증.md). 최종 통합 특징, 실험 동결과 자원 검증은 남아 있다. 실제 학습은 중지 상태다.
 
-
 | 이전 6차 | 실제 확인 | 남은 조건 |
 | :---: | :--- | :--- |
 | **저장 결과·화면** | 원행/분할/모드·서울 전체 비교·집계/CI 정합 | 실측 가설 미측정 |
@@ -133,7 +126,6 @@
 
 [6차 검증 계약](6차/docs/6차_검증계약.md). 수정은 재현된 오류 범위의 보강이며 오류가 전혀 없다는 보장은 하지 않는다.
 
-
 | 이전 7차 | 실제 확인 | 제한 |
 | :---: | :--- | :--- |
 | **입력 계약** | CSV 구조·특징 정의역·H5 고정 방법 대조 | 과거 사실성은 별도 |
@@ -141,7 +133,6 @@
 | **학습 없는 사전 검사** | 161개 기술 검사 통과·미제공 입력 거부 | 전체 실험 readiness 미평가 |
 
 [7차 입력 계약과 명령](7차/docs/7차_입력무결성.md). 실제 학습은 계속 중지 상태다.
-
 
 | 8차 기록 | 직접 확인 | 남은 경계 |
 | :---: | :--- | :--- |
@@ -152,9 +143,6 @@
 [8차 전수검증](8차/docs/8차_전수검증.md). 실제 학습 중지를 유지한다.
 
 **8차 후속 보완:** 통합 분석 후 입력·엔진 변경을 완료 전에 차단하고, 기존 166개와 새 회귀 2개를 합친 **168개 테스트**를 확인했다. [완료 경계 수리](8차/docs/8차_전수검증.md#user-content-analysis-completion-guard) · [8차 English · LEVEL 1~5](en/docs/round8.md)
-
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 9차 기록
 
@@ -167,9 +155,6 @@
 
 [9차 저장 결과 검증](9차/docs/9차_결과대조.md). 실제 학습은 중지 상태다.
 
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 10차 기록
 
 | 검증 경로 | 10차 수정 | 검증 범위 |
@@ -180,9 +165,6 @@
 | **회귀·산술** | 178개 검사 및 독립 직선거리 산술 대조 | 실제 위치 정답·역사적 시설 운영 인증 아님 |
 
 [10차 검증](10차/docs/10차_특징경계검증.md). 실제 학습 중지·성능 미측정.
-
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 11차 기록
 
@@ -197,10 +179,7 @@
 
 [11차 상세](11차/docs/차수설명.md) · [공통 계약](11차/docs/11차_성능경계검증.md)
 
-
 **11차 교차 수리 완료:** 복소 입력·alpha 형상·변환 예외를 보완하고 **전체 188개 검사**를 통과했습니다. [수리와 실제 검사 관측](11차/docs/11차_성능경계검증.md)에서 기존 184개 검사와 구분해 확인할 수 있습니다.
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 12차 기록
 
@@ -214,8 +193,6 @@
 [12차 상세](12차/docs/차수설명.md) · [설계·구조 검증](12차/docs/12차_설계구조검증.md)
 
 원천 수치의 float 범위 초과도 거부한다. 정상 수치 보존과 범위 초과 거부 2개 검사를 추가했다. [상세 근거](12차/docs/12차_설계구조검증.md)에서 세 수정 경계와 재검증 기록을 확인할 수 있다.
-
-<img src="assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 최신13차
 

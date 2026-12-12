@@ -1,18 +1,15 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../../README.md"><img src="../../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="level4.md">한국어</a> &nbsp; · &nbsp; <a href="../../../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project&amp;view=doc&amp;file=14%EC%B0%A8%2Fdocs%2Flevels%2Flevel4.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md"><img src="../../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md"><img src="../../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md"><img src="../../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md"><img src="../../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md"><img src="../../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="level4.md">한국어</a> &nbsp;·&nbsp; <a href="../../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project&amp;view=doc&amp;file=14%EC%B0%A8%2Fdocs%2Flevels%2Flevel4.md">웹에서 보기 ↗</a></p>
+<p><a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md">LEVEL 1</a> &nbsp;·&nbsp; <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md">LEVEL 2</a> &nbsp;·&nbsp; <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md">LEVEL 3</a> &nbsp;·&nbsp; <strong><a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md">LEVEL 4</a></strong> &nbsp;·&nbsp; <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # LEVEL 4 - Advanced · 주택 임대료 자료 확장과 저장 결과 검산
 
 [차수 홈](../../README.md) · [English](../../en/round14-level4.md)
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## 어디에서 실패를 구분하나
 
-**행 위치와 원 인덱스, 지역 코드의 자격, 외부 특징의 시점, 결측/격리/미결합 분모를 구분합니다.**
+행 위치와 원 인덱스, 지역 코드의 자격, 외부 특징의 시점, 결측/격리/미결합 분모를 구분합니다.
 
 같은 결과의 basic/no-local 분기를 독립 학습 성과로 세지 않습니다. 저장 결과 동일성 검산 통과가 감독기의 native 종료를 성공으로 바꾸지는 않습니다.
 
@@ -23,8 +20,6 @@
 | **저장 결과** | 원본 저장 CSV 8개를 별도 Node 구현으로 읽고 수치 재계산, 불일치 0 | 모델 재학습 0, 원 CSV·예측·모델 미공개 |
 | **추론** | H5 집계 CI 별도 재검산과 탐색 결과의 조건 구분 | 다른 CI를 새로 9,999회 계산했다고 주장하지 않음 |
 | **종료 기록** | 원 감독 프로세스의 native 종료 `0xc0000005`, terminal 기록 없음 보존 | 별도 검산 exit 0과 원 감독 성공은 다름 |
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## 검증 결과
 

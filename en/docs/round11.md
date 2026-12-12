@@ -1,12 +1,11 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../11%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp; · &nbsp; <a href="round11.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround11.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../11%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round11.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround11.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Round 11 · Performance calculation boundaries
 
-**Baseline: Round 10, readability revision 72e66d507.**
+Baseline: Round 10, readability revision 72e66d507.
 
 The eight hypotheses, fifteen evaluations, formulas, time splits and scientific thresholds remain unchanged.
 
@@ -40,13 +39,11 @@ No complete manuscript or absolute defect-free claim is made.
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 ### Inputs that can support a score
 
-**Two actual values require two corresponding predictions.**
+Two actual values require two corresponding predictions.
 
 Wrong shapes and missing values must not become performance scores.
 
@@ -60,13 +57,11 @@ Wrong shapes and missing values must not become performance scores.
 
 <a id="reading-level-2"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 2 - Explorer
 
 ### From actuals and predictions to intervals
 
-**Validate finite nonempty vectors of equal length before computing error.**
+Validate finite nonempty vectors of equal length before computing error.
 
 A missing radius leaves interval measures unmeasured; insufficient residuals still return None.
 
@@ -79,8 +74,6 @@ A missing radius leaves interval measures unmeasured; insufficient residuals sti
 [English project guide](levels/level2.md) · [한국어 같은 수준](../../11차/docs/차수설명.md#user-content-reading-level-2) · [Previous round at this level](round10.md#user-content-reading-level-2)
 
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -99,8 +92,6 @@ Use Python 3.12 and fixed dependencies. Build the local Rust parser with `script
 
 <a id="reading-level-4"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 4 - Advanced
 
 ### Validate before NumPy broadcasting
@@ -117,13 +108,11 @@ Use Python 3.12 and fixed dependencies. Build the local Rust parser with `script
 
 <a id="reading-level-5"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
 ### Numerical contracts and research evidence
 
-**Input validation prevents ambiguous arrays from producing misleading scores.**
+Input validation prevents ambiguous arrays from producing misleading scores.
 
 It establishes no real predictive performance, historical availability, surveyed location accuracy, representative population or hypothesis support.
 
@@ -134,9 +123,6 @@ It establishes no real predictive performance, historical availability, surveyed
 | **Unchanged stop record** | No real-data training | Completed large experiment |
 
 [English project guide](levels/level5.md) · [한국어 같은 수준](../../11차/docs/차수설명.md#user-content-reading-level-5) · [Previous round at this level](round10.md#user-content-reading-level-5)
-
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Cross-review repair and observed checks
 

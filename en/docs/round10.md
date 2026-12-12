@@ -1,20 +1,17 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../10%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp; · &nbsp; <a href="round10.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround10.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../10%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round10.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround10.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Round 10 · Feature and spatial boundaries
 
-**This revision repairs feature-join and station-arithmetic input boundaries.**
+This revision repairs feature-join and station-arithmetic input boundaries.
 
 The baseline is the documented Round 9 revision 1c2d797. Real-data acquisition and training remain stopped.
 
 It does not change the eight hypotheses, fifteen evaluations, formulas, time splits or statistical thresholds.
 
 [한국어 상세](../../10차/docs/차수설명.md) · [English overview](../README.md) · [Previous Round 9](round9.md)
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Complete contract and observations
 
@@ -55,13 +52,11 @@ Known limits remain: 31 eligible rows lack cluster identity; independent locatio
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 ### Keep each apartment’s values separate
 
-**Repeated table-row labels do not mean the apartments are the same.**
+Repeated table-row labels do not mean the apartments are the same.
 
 The fix prevents one apartment’s station and line counts from overwriting another’s. Existing contract information cannot be replaced by new feature or provenance columns.
 
@@ -75,13 +70,11 @@ The fix prevents one apartment’s station and line counts from overwriting anot
 
 <a id="reading-level-2"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 2 - Explorer
 
 ### Separate row labels, keys and features
 
-**A source-row ID identifies a contract; a cluster ID identifies an apartment; the DataFrame index is only a row label.**
+A source-row ID identifies a contract; a cluster ID identifies an apartment; the DataFrame index is only a row label.
 
 String keys 01 and 1 remain distinct. Numeric 1 is not silently converted into string 1 for matching.
 
@@ -95,13 +88,11 @@ String keys 01 and 1 remain distinct. Numeric 1 is not silently converted into s
 
 <a id="reading-level-3"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 3 - Practitioner
 
 ### Run the boundary checks
 
-**With Python 3.12, fixed dependencies and the Rust parser, run python -B -X utf8 -m unittest discover -s tests -v from the revision folder.**
+With Python 3.12, fixed dependencies and the Rust parser, run python -B -X utf8 -m unittest discover -s tests -v from the revision folder.
 
 The full suite passed 178 controlled tests.
 
@@ -118,8 +109,6 @@ Real-data training remains stopped.
 [English project guide](levels/level3.md) · [한국어 같은 수준](../../10차/docs/차수설명.md#user-content-reading-level-3) · [Previous round at this level](round9.md#user-content-reading-level-3)
 
 <a id="reading-level-4"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced
 
@@ -139,13 +128,11 @@ Before writing output, join_features checks all three generated column names for
 
 <a id="reading-level-5"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
 ### Distinguish numerical agreement from location truth
 
-**BallTree outputs were compared with direct haversine atan2 arithmetic.**
+BallTree outputs were compared with direct haversine atan2 arithmetic.
 
 This establishes consistency for the supplied coordinates, not surveyed location accuracy, historical facility operation, walking distance or nationwide completeness.
 

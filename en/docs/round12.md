@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../12%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp; · &nbsp; <a href="round12.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround12.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../12%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round12.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround12.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Round 12 · Raw-input and research-code consistency
@@ -46,13 +45,11 @@ No manuscript or absolute defect-free claim is made.
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 ### Do not score silently damaged input
 
-**A loose parser can truncate a value or skip a row even when the file hash is correct.**
+A loose parser can truncate a value or skip a row even when the file hash is correct.
 
 Raw contracts now use the same strict CSV contract as stored results.
 
@@ -64,18 +61,15 @@ Raw contracts now use the same strict CSV contract as stored results.
 
 [English project guide](levels/level1.md) · [한국어 같은 수준](../../12차/docs/차수설명.md#user-content-reading-level-1) · [Previous round at this level](round11.md#user-content-reading-level-1)
 
-
 Source numbers are also rejected if conversion would produce infinity.
 
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
 ### Track bytes, time and code
 
-**Pass the exact hashed bytes to the CSV validator.**
+Pass the exact hashed bytes to the CSV validator.
 
 Require a timezone on acquisition timestamps. Compare the research-code file inventory and hashes across execution boundaries.
 
@@ -87,12 +81,9 @@ Require a timezone on acquisition timestamps. Compare the research-code file inv
 
 [English project guide](levels/level2.md) · [한국어 같은 수준](../../12차/docs/차수설명.md#user-content-reading-level-2) · [Previous round at this level](round11.md#user-content-reading-level-2)
 
-
 Source-number validation checks both Decimal finiteness and the converted float.
 
 <a id="reading-level-3"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -109,12 +100,9 @@ Use Python 3.12 and fixed dependencies. Build the parser with `scripts/build_rus
 
 [English project guide](levels/level3.md) · [한국어 같은 수준](../../12차/docs/차수설명.md#user-content-reading-level-3) · [Previous round at this level](round11.md#user-content-reading-level-3)
 
-
 Two source-number regressions cover overflow rejection and valid formatted, integer, empty and large finite values.
 
 <a id="reading-level-4"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced
 
@@ -130,18 +118,15 @@ Two source-number regressions cover overflow rejection and valid formatted, inte
 
 [English project guide](levels/level4.md) · [한국어 같은 수준](../../12차/docs/차수설명.md#user-content-reading-level-4) · [Previous round at this level](round11.md#user-content-reading-level-4)
 
-
 `national_sources.number` checks `math.isfinite` after float conversion and preserves its integer path.
 
 <a id="reading-level-5"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 5 - Expert
 
 ### File consistency is not research validity
 
-**Strict parsing and code-file consistency do not establish empirical validity.**
+Strict parsing and code-file consistency do not establish empirical validity.
 
 The fixed splits and hypothesis computations were reviewed against the current specification; temporal shift, selection bias and historical vintages remain limitations.
 
@@ -161,9 +146,6 @@ The unchanged-code rerun with diagnostic faulthandler passed; the cause is not e
 
 Original logs are retained privately for independent review.
 
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Observed verification runs
 
 | Date | Observer and scope | Result |
@@ -176,18 +158,15 @@ The successful diagnostic rerun and independent run did not reproduce that nativ
 
 The later Markdown-only formatting repair reuses these observations; it is not another full-suite execution.
 
-
 <a id="h5-readable"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## H5 absolute-error comparison
 
 The absolute-value bars are displayed inside one formula cell. The formula is unchanged from the [original hypothesis specification](../../12차/docs/논문_가설과_수식.md).
 
 <table>
-<thead><tr><th align="center">Hypothesis</th><th align="center">Effect size</th><th align="center">Unit and meaning</th></tr></thead>
-<tbody><tr><td align="center"><strong>H5</strong></td><td align="left">θ₅=mean_i∈서울(|yᵢ−ŷᵢˢ,held|−|yᵢ−ŷᵢˢ,seen|)&gt;0</td><td align="left">KRW. Mean paired difference in the selected pipelines’ absolute errors on the same Seoul test contracts: held-out region minus ordinary run.</td></tr></tbody>
+<thead><tr><th align="left">Hypothesis</th><th align="left">Effect size</th><th align="left">Unit and meaning</th></tr></thead>
+<tbody><tr><td align="left"><strong>H5</strong></td><td align="left">θ₅=mean_i∈서울(|yᵢ−ŷᵢˢ,held|−|yᵢ−ŷᵢˢ,seen|)&gt;0</td><td align="left">KRW. Mean paired difference in the selected pipelines’ absolute errors on the same Seoul test contracts: held-out region minus ordinary run.</td></tr></tbody>
 </table>
 
 The selected models can differ after excluding Seoul from training, selection and calibration.

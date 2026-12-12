@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="README.md">한국어</a> &nbsp; · &nbsp; <a href="../en/README.md">English overview</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project&amp;view=doc&amp;file=3%EC%B0%A8%2FREADME.md"><strong>웹에서 보기 ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">프로젝트</a> &nbsp;·&nbsp; <a href="README.md">한국어</a> &nbsp;·&nbsp; <a href="../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project&amp;view=doc&amp;file=3%EC%B0%A8%2FREADME.md">웹에서 보기 ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 <div align="center">
@@ -34,8 +33,6 @@
 
 <a id="reading-level-1"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
 **예측 금액의 평균 오차와 실제 금액이 예측 범위에 들어오는 비율을 함께 본다.**
@@ -52,11 +49,9 @@
 
 <a id="reading-level-2"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 2 - Explorer
 
-**원본 SHA·행 수·출처를 검사하고 새 폴더에 정제·예측·가설 결과를 저장한다.**
+원본 SHA·행 수·출처를 검사하고 새 폴더에 정제·예측·가설 결과를 저장한다.
 
 이미 있는 출력은 덮어쓰지 않는다. 기존 자료는 보존하고 단지·원행 연결 키는 별도 로컬 변환으로 추가한다.
 
@@ -70,8 +65,6 @@
 [같은 수준 상세](docs/읽기안내/레벨2.md). 대시보드는 결과를 읽으며 학습을 시작하는 버튼은 없다.
 
 <a id="reading-level-3"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 3 - Practitioner
 
@@ -87,8 +80,6 @@ Python 3.12와 requirements, Rust CLI를 준비한다. 수집·실험 실행기�
 [실행 명세](사용안내.md) · [같은 수준 상세](docs/읽기안내/레벨3.md). 단일 실행 잠금·원자적 상태 저장·KeyboardInterrupt 중단 처리를 사용한다.
 
 <a id="reading-level-4"></a>
-
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 4 - Advanced
 
@@ -107,11 +98,9 @@ AI 후보와 기준 모델은 검증에서 선택한다. 부스팅은 80회 고�
 
 <a id="reading-level-5"></a>
 
-<img src="../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
-**잔차 순위 ceil((m+1)×0.90)의 split conformal을 쓴다.**
+잔차 순위 ceil((m+1)×0.90)의 split conformal을 쓴다.
 
 단지 군집 percentile bootstrap 9,999회와 15평가 Bonferroni 원칙을 적용한 근사 구간을 계산한다. 시간 이동에서 90% 포함률이나 정확한 가족 95% 보장을 주장하지 않는다.
 

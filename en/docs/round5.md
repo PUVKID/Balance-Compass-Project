@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../README.md"><img src="../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../5%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp; · &nbsp; <a href="round5.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround5.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="#reading-level-1"><img src="../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="#reading-level-2"><img src="../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="#reading-level-3"><img src="../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="#reading-level-4"><img src="../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="#reading-level-5"><img src="../../assets/ky/l5.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../5%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md">한국어</a> &nbsp;·&nbsp; <a href="round5.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Fround5.md">Open explorer ↗</a></p>
+<p><a href="#reading-level-1">LEVEL 1</a> &nbsp;·&nbsp; <a href="#reading-level-2">LEVEL 2</a> &nbsp;·&nbsp; <a href="#reading-level-3">LEVEL 3</a> &nbsp;·&nbsp; <a href="#reading-level-4">LEVEL 4</a> &nbsp;·&nbsp; <a href="#reading-level-5">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
 # Round 5 · National Data and Linkage Validation
@@ -14,11 +13,9 @@
 
 <a id="reading-level-1"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 1 - Beginner
 
-**Apartments of the same size can have different lease prices because of their location, building condition, interest rates and nearby facilities.**
+Apartments of the same size can have different lease prices because of their location, building condition, interest rates and nearby facilities.
 
 The study asks whether such information helps predict future deposits and monthly rent, while also evaluating ranges intended to contain the actual amount. **More downloaded data does not establish a better prediction.**
 
@@ -44,7 +41,7 @@ The full lease source includes renewals and unknown contract types. The linkage 
 This is still not the final cleaned modeling population.
 
 | Step | Check | When uncertain |
-| :---: | :--- | :--- |
+| ---: | :--- | :--- |
 | **1** | Read contract date and address | Preserve the original row and source |
 | **2** | Find regional population two months before the contract month | Do not choose arbitrarily between administrative layers sharing a name |
 | **3** | Find the most recent policy decision strictly before the contract date | Exclude a decision on the same day |
@@ -74,8 +71,6 @@ Training remains stopped.
 [Same-level guide](levels/level1.md) · [Round 4 at this level](round4.md#user-content-reading-level-1)
 
 <a id="reading-level-2"></a>
-
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## LEVEL 2 - Explorer
 
@@ -145,8 +140,6 @@ Eight hypotheses and 15 evaluations remain separate from exploratory comparisons
 
 <a id="reading-level-3"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 3 - Practitioner
 
 **These commands acquire and audit data; they do not resume training.** Use Python 3.12, both dependency lists, and `pyproj==3.7.2`. The complete existing test suite also requires the Rust amount CLI. Do not rewrite the source XLSX or run Excel recalculation.
@@ -211,11 +204,9 @@ Keep `feature_ready=false` and `historical_availability_proven=false`. Historica
 
 <a id="reading-level-4"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 4 - Advanced
 
-**Existing model-fitting and hypothesis code is retained.**
+Existing model-fitting and hypothesis code is retained.
 
 New modules isolate acquisition, conservative linkage and current-coordinate validation; **technical success never grants feature readiness automatically**.
 
@@ -259,11 +250,9 @@ A dependency graph or passing tests does not establish historical truth or measu
 
 <a id="reading-level-5"></a>
 
-<img src="../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## LEVEL 5 - Expert
 
-**This is a reproducible technical audit of acquisition, conservative linkage and current coordinates.**
+This is a reproducible technical audit of acquisition, conservative linkage and current coordinates.
 
 The population-growth implementation audits comparability only; it does not emit the actual growth-feature snapshot.
 

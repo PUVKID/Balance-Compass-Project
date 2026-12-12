@@ -1,7 +1,6 @@
 <!-- ky-reader:start -->
-<p align="center"><a href="../../README.md"><img src="../../../assets/ky/mark.svg" alt="Home" width="24"/></a> &nbsp; <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md">한국어</a> &nbsp; · &nbsp; <a href="level5.md">English</a> &nbsp; · &nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Flevels%2Flevel5.md"><strong>Open explorer ↗</strong></a></p>
-<p align="center"><a href="level1.md"><img src="../../../assets/ky/l1.svg" alt="Level 1 · Beginner" width="16%"/></a> <a href="level2.md"><img src="../../../assets/ky/l2.svg" alt="Level 2 · Explorer" width="16%"/></a> <a href="level3.md"><img src="../../../assets/ky/l3.svg" alt="Level 3 · Practitioner" width="16%"/></a> <a href="level4.md"><img src="../../../assets/ky/l4.svg" alt="Level 4 · Advanced" width="16%"/></a> <a href="level5.md"><img src="../../../assets/ky/l5-on.svg" alt="Level 5 · Expert" width="16%"/></a></p>
-<p align="center"><img src="../../../assets/ky/rule.svg" alt="" width="560"/></p>
+<p><a href="../../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md">한국어</a> &nbsp;·&nbsp; <a href="level5.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2Fdocs%2Flevels%2Flevel5.md">Open explorer ↗</a></p>
+<p><a href="level1.md">LEVEL 1</a> &nbsp;·&nbsp; <a href="level2.md">LEVEL 2</a> &nbsp;·&nbsp; <a href="level3.md">LEVEL 3</a> &nbsp;·&nbsp; <a href="level4.md">LEVEL 4</a> &nbsp;·&nbsp; <strong><a href="level5.md">LEVEL 5</a></strong></p>
 <!-- ky-reader:end -->
 
 # LEVEL 5 - Expert
@@ -10,15 +9,12 @@
 | :---: | :---: |
 | **16차** | [LEVEL 5](../balance16.md#user-content-reading-level-5) |
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Latest research
 
 | Round | Same-level explanation |
-| :---: | :--- |
+| ---: | :--- |
 | **14** | [14차 · LEVEL 5](../round14.md#reading-level-5) |
 | **15** | [15차 · LEVEL 5](../round15.md#reading-level-5) |
-
 
 <details>
 <summary><strong>Historical explanations through round 13</strong></summary>
@@ -28,8 +24,6 @@
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨5.md)
 
 [LEVEL 1](level1.md) · [LEVEL 2](level2.md) · [LEVEL 3](level3.md) · [LEVEL 4](level4.md)
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Audit the protocol and inference
 
@@ -57,8 +51,6 @@ Read missing or blocked outputs explicitly, and retain the distinction between c
 | 2 | [Round 2](../../../2차/docs/차수설명.md#reading-level-5) |
 | 3 | [Round 3](../../../3차/docs/차수설명.md#reading-level-5) |
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Round 5 · Data Acquisition
 
 | Focus | Current behavior | Boundary |
@@ -69,8 +61,6 @@ Read missing or blocked outputs explicitly, and retain the distinction between c
 
 Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../../../6차/docs/차수설명.md#reading-level-5).
 
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Round 6 · Prediction Integrity
 
 | Focus | Current behavior | Boundary |
@@ -79,10 +69,7 @@ Revision 6 adds persisted-result, dashboard consistency and facility eligibility
 
 [Round 6 at this level](../round6.md#reading-level-5) · [Round 6 source](../../../6차/)
 
-
 Revision 7 adds strict CSV/feature input validation, frozen-condition evidence and a model-free preflight CLI. It is available in Korean and English. Real training remains stopped and measured paper outcomes are unavailable. [Revision 7](../../../7차/docs/차수설명.md#reading-level-5).
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Round 7 · Input Integrity
 
@@ -92,10 +79,7 @@ Revision 7 adds strict CSV/feature input validation, frozen-condition evidence a
 
 [Round 7 at this level](../round7.md#reading-level-5) · [Round 7 source](../../../7차/)
 
-
 Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics and partial historical-rate evidence. Round 8 is available in Korean and English. Real training is stopped; complete research approval and measured outcomes are unavailable. [Revision 8 · Korean](../../../8차/docs/차수설명.md#reading-level-5).
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Round 8 record
 
@@ -105,11 +89,7 @@ Revision 8 adds a full 48-month lineage audit, cluster-dependence diagnostics an
 
 [Round 8 at this level](../round8.md#reading-level-5) · [Round 8 source](../../../8차/)
 
-
 Revision 9 validates both saved summaries before combined analysis and checks holdout calibration contract identity against the ordinary non-Seoul subset. 171 controlled tests pass; real training remains stopped. Round 9 is available in Korean and English. [Revision 9 · Korean](../../../9차/docs/차수설명.md#reading-level-5).
-
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
 
 ## Round 9 record
 
@@ -128,12 +108,9 @@ Matching files does not prove historical availability, between-cluster independe
 
 [Round 9 at this level](../round9.md#reading-level-5) · [Round 9 source](../../../9차/) · [한국어 같은 수준](../../../9차/docs/차수설명.md#reading-level-5)
 
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Round 10 record
 
-**BallTree outputs were compared with direct haversine atan2 arithmetic.**
+BallTree outputs were compared with direct haversine atan2 arithmetic.
 
 This establishes consistency for the supplied coordinates, not surveyed location accuracy, historical facility operation, walking distance or nationwide completeness.
 
@@ -147,12 +124,9 @@ The eight hypotheses, fifteen evaluations, fixed splits and scientific threshold
 
 [Round 10 at this level](../round10.md#reading-level-5) · [Round 10 source](../../../10차/) · [한국어 같은 수준](../../../10차/docs/차수설명.md#reading-level-5)
 
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Round 11 record
 
-**Input validation prevents ambiguous arrays from producing misleading scores.**
+Input validation prevents ambiguous arrays from producing misleading scores.
 
 It establishes no real predictive performance, historical availability, surveyed location accuracy, representative population or hypothesis support.
 
@@ -164,12 +138,9 @@ It establishes no real predictive performance, historical availability, surveyed
 
 [Round 11 at this level](../round11.md#reading-level-5) · [한국어 같은 수준](../../../11차/docs/차수설명.md#reading-level-5) · [Round 11 source](../../../11차/)
 
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Round12 record
 
-**Strict parsing and code-file consistency do not establish empirical validity.**
+Strict parsing and code-file consistency do not establish empirical validity.
 
 The fixed splits and hypothesis computations were reviewed against the current specification; temporal shift, selection bias and historical vintages remain limitations.
 
@@ -183,12 +154,9 @@ The fixed splits and hypothesis computations were reviewed against the current s
 
 A finite Decimal can overflow the float range. Rejecting that boundary does not establish statistical validity or source truth.
 
-
-<img src="../../../assets/ky/section.svg" width="46" height="5" alt=""/>
-
 ## Latest Round13
 
-**The narrative centers H1/H3/H5 while retaining the full15-evaluation family.**
+The narrative centers H1/H3/H5 while retaining the full15-evaluation family.
 
 Expanded comparisons condition comparator algorithms on the full-model selection and remain exploratory.
 
