@@ -10,6 +10,14 @@
 
 # Balance Compass
 
+<!-- portfolio-doc-nav:start -->
+
+[한국어](../README.md) · [English](README.md) · [View portfolio ↗](https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&view=rounds)
+
+**Reading levels** · [1 Beginner](docs/levels/level1.md) · [2 Explorer](docs/levels/level2.md) · [3 Practitioner](docs/levels/level3.md) · [4 Advanced](docs/levels/level4.md) · [5 Expert](docs/levels/level5.md)
+
+<!-- portfolio-doc-nav:end -->
+
 [한국어](../README.md) · [English](#)
 
 **Rental prediction and uncertainty-aware financial allocation.** Round 14 independently audits saved rental results; round 15 evaluates sequential 49-industry predictions and cost-aware allocations.
@@ -42,7 +50,7 @@ The manuscript is completed and awaiting publication; acceptance is not confirme
 <details>
 <summary><strong>Historical research notes through round 13</strong></summary>
 
-# Balance Compass
+<a name="balance-compass-1"></a>
 
 The latest round adds research preparation, repeats full input audits and guards expanded execution. [Read Round13 in English](docs/round13.md).
 

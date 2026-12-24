@@ -10,6 +10,14 @@
 
 # Balance Compass
 
+<!-- portfolio-doc-nav:start -->
+
+[한국어](README.md) · [English](en/README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project&view=rounds)
+
+**읽기 수준** · [1 입문](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md) · [2 초급](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md) · [3 중급](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md) · [4 고급](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md) · [5 전문가](docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md)
+
+<!-- portfolio-doc-nav:end -->
+
 [한국어](#) · [English](en/README.md)
 
 **주택 임대료 예측과 불확실성 기반 금융 배분을 연구합니다.**
@@ -62,7 +70,7 @@
 <details>
 <summary><strong>13차까지의 당시 연구·검증 기록</strong></summary>
 
-# Balance Compass
+<a name="balance-compass-1"></a>
 
 [한국어](#) · [English](en/README.md)
 

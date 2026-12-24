@@ -1,7 +1,10 @@
-<!-- ky-reader:start -->
-<p><a href="../README.md">Overview</a> &nbsp;·&nbsp; <a href="../../16%EC%B0%A8/CHANGELOG.md">한국어</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">English</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=en%2F16%EC%B0%A8%2FCHANGELOG.md">Open explorer ↗</a></p>
-<p><a href="../docs/levels/level1.md">LEVEL 1</a> &nbsp;·&nbsp; <a href="../docs/levels/level2.md">LEVEL 2</a> &nbsp;·&nbsp; <a href="../docs/levels/level3.md">LEVEL 3</a> &nbsp;·&nbsp; <a href="../docs/levels/level4.md">LEVEL 4</a> &nbsp;·&nbsp; <a href="../docs/levels/level5.md">LEVEL 5</a></p>
-<!-- ky-reader:end -->
+<!-- portfolio-doc-nav:start -->
+
+[Project overview](../README.md) · [한국어](../../16%EC%B0%A8/CHANGELOG.md) · [View portfolio ↗](https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&view=doc&file=en%2F16%EC%B0%A8%2FCHANGELOG.md)
+
+[English](CHANGELOG.md) · [LEVEL 1](../docs/levels/level1.md) · [LEVEL 2](../docs/levels/level2.md) · [LEVEL 3](../docs/levels/level3.md) · [LEVEL 4](../docs/levels/level4.md) · [LEVEL 5](../docs/levels/level5.md)
+
+<!-- portfolio-doc-nav:end -->
 
 # Round 16 change log
 
