@@ -18,7 +18,7 @@
 
 <!-- portfolio-doc-nav:end -->
 
-[한국어](#) · [English](en/README.md)
+**한국어** · [English](en/README.md)
 
 **주택 임대료 예측과 불확실성 기반 금융 배분을 연구합니다.**
 14차는 임대료 저장 결과를 독립 검산했고, 15차는 49산업 금융 자료로 순차 예측·비용후 배분을 평가했습니다.
@@ -72,7 +72,7 @@
 
 <a name="balance-compass-1"></a>
 
-[한국어](#) · [English](en/README.md)
+**한국어** · [English](en/README.md)
 
 **전국 아파트 전세 보증금·월임대료 예측과 예측구간 신뢰성을 연구한다.**
 

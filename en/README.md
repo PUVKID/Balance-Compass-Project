@@ -18,7 +18,7 @@
 
 <!-- portfolio-doc-nav:end -->
 
-[한국어](../README.md) · [English](#)
+[한국어](../README.md) · **English**
 
 **Rental prediction and uncertainty-aware financial allocation.** Round 14 independently audits saved rental results; round 15 evaluates sequential 49-industry predictions and cost-aware allocations.
 
