@@ -14,7 +14,7 @@
 
 ## LEVEL 1 - Beginner
 
-[한국어](../../14차/docs/levels/level1.md) · [Round overview](round14.md)
+[한국어](../../14차/docs/levels/level1.md) · [Round overview](round14.md) · [Previous round: 13](round13.md#user-content-reading-level-1) · [Next round: 15](round15.md#user-content-reading-level-1)
 
 The rental study predicts deposit and monthly rent.
 
@@ -73,7 +73,7 @@ Downloading this review copy does not start an experiment.
 
 ## LEVEL 2 - Explorer
 
-[한국어](../../14차/docs/levels/level2.md) · [Round overview](round14.md)
+[한국어](../../14차/docs/levels/level2.md) · [Round overview](round14.md) · [Previous round: 13](round13.md#user-content-reading-level-2) · [Next round: 15](round15.md#user-content-reading-level-2)
 
 The pipeline separates downloaded archives, structurally valid tables, qualified historical features, frozen execution inputs, saved predictions and independent arithmetic validation.
 
@@ -130,7 +130,7 @@ Downloading this review copy does not start an experiment.
 
 ## LEVEL 3 - Practitioner
 
-[한국어](../../14차/docs/levels/level3.md) · [Round overview](round14.md)
+[한국어](../../14차/docs/levels/level3.md) · [Round overview](round14.md) · [Previous round: 13](round13.md#user-content-reading-level-3) · [Next round: 15](round15.md#user-content-reading-level-3)
 
 rentlab contains data, feature, execution and metric components. scripts and tests support acquisition and boundary checks; run_dashboard.py and web expose status.
 
@@ -189,7 +189,7 @@ Downloading this review copy does not start an experiment.
 
 ## LEVEL 4 - Advanced
 
-[한국어](../../14차/docs/levels/level4.md) · [Round overview](round14.md)
+[한국어](../../14차/docs/levels/level4.md) · [Round overview](round14.md) · [Previous round: 13](round13.md#user-content-reading-level-4) · [Next round: 15](round15.md#user-content-reading-level-4)
 
 Row positions, external-feature geography, observation vintages, missing joins and quarantined sources retain separate denominators.
 
@@ -248,7 +248,7 @@ Downloading this review copy does not start an experiment.
 
 ## LEVEL 5 - Expert
 
-[한국어](../../14차/docs/levels/level5.md) · [Round overview](round14.md)
+[한국어](../../14차/docs/levels/level5.md) · [Round overview](round14.md) · [Previous round: 13](round13.md#user-content-reading-level-5) · [Next round: 15](round15.md#user-content-reading-level-5)
 
 Eight saved CSVs were independently audited with no arithmetic mismatches.
 

@@ -55,6 +55,8 @@ Known limits remain: 31 eligible rows lack cluster identity; independent locatio
 
 ## LEVEL 1 - Beginner
 
+[Next round: 10](round10.md#user-content-reading-level-1)
+
 ### Check the labels before comparing results
 
 A result file and its saved description must tell the same story.
@@ -75,6 +77,8 @@ Different predictions are expected when a different model is trained.
 
 ## LEVEL 2 - Explorer
 
+[Next round: 10](round10.md#user-content-reading-level-2)
+
 ### Follow the contract population
 
 Start with ordinary calibration contracts and remove Seoul.
@@ -94,6 +98,8 @@ Row order and model predictions may differ.
 <a id="reading-level-3"></a>
 
 ## LEVEL 3 - Practitioner
+
+[Next round: 10](round10.md#user-content-reading-level-3)
 
 ### Run controlled checks and inspect failures
 
@@ -116,6 +122,8 @@ A passing suite is not measured research performance and does not authorize rest
 
 ## LEVEL 4 - Advanced
 
+[Next round: 10](round10.md#user-content-reading-level-4)
+
 ### Bind metadata and observation keys
 
 combine_results validates both saved JSON summaries against returned summaries before creating the combined-analysis folder.
@@ -136,6 +144,8 @@ The exact validated summary bytes are preserved. write_research_results indexes 
 <a id="reading-level-5"></a>
 
 ## LEVEL 5 - Expert
+
+[Next round: 10](round10.md#user-content-reading-level-5)
 
 ### Separate implementation evidence from inference
 

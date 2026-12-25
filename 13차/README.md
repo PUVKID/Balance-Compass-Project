@@ -1,12 +1,17 @@
-# Balance Compass · 새 연구13차
+<a id="balance-compass--새-연구13차"></a>
+
+# Balance Compass · 새 연구 13차
 
 <!-- portfolio-doc-nav:start -->
 
 [프로젝트 개요](../README.md) · [English](../en/docs/round13.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project&view=doc&file=13%EC%B0%A8%2FREADME.md)
 
-[English overview](../en/README.md) · [LEVEL 1](../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md) · [LEVEL 2](../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md) · [LEVEL 3](../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md) · [LEVEL 4](../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md) · [LEVEL 5](../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md)
-
 <!-- portfolio-doc-nav:end -->
+
+| 이 차수의 읽기 수준 | 이동 |
+| --- | --- |
+| 한국어 | [레벨 1 입문](docs/차수설명.md#user-content-reading-level-1) · [레벨 2 초급](docs/차수설명.md#user-content-reading-level-2) · [레벨 3 중급](docs/차수설명.md#user-content-reading-level-3) · [레벨 4 고급](docs/차수설명.md#user-content-reading-level-4) · [레벨 5 전문가](docs/차수설명.md#user-content-reading-level-5) |
+| English | [Level 1](../en/docs/round13.md#user-content-reading-level-1) · [Level 2](../en/docs/round13.md#user-content-reading-level-2) · [Level 3](../en/docs/round13.md#user-content-reading-level-3) · [Level 4](../en/docs/round13.md#user-content-reading-level-4) · [Level 5](../en/docs/round13.md#user-content-reading-level-5) |
 
 실제 학습 없이 자료·연구설계·확장실행의 연결을 보강했다.
 

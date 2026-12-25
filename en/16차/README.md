@@ -30,7 +30,7 @@ The current study and its manuscripts are the final authorized research work; no
 
 ## LEVEL 1 Beginner
 
-[같은 수준 한국어](../../16차/README.md#user-content-reading-level-1)
+[같은 수준 한국어](../../16차/README.md#user-content-reading-level-1) · [Previous round: 15](../docs/round15.md#user-content-reading-level-1)
 
 | Question | What the study does | Interpretation |
 | :--- | :--- | :--- |
@@ -49,7 +49,7 @@ Cost sensitivity, unfavorable comparisons, and recorded convergence warnings are
 
 ## LEVEL 2 Explorer
 
-[같은 수준 한국어](../../16차/README.md#user-content-reading-level-2)
+[같은 수준 한국어](../../16차/README.md#user-content-reading-level-2) · [Previous round: 15](../docs/round15.md#user-content-reading-level-2)
 
 | Phase | Inputs and processing | Output |
 | :--- | :--- | :--- |
@@ -70,7 +70,7 @@ Those limitations remain part of the report.
 
 ## LEVEL 3 Practitioner
 
-[같은 수준 한국어](../../16차/README.md#user-content-reading-level-3)
+[같은 수준 한국어](../../16차/README.md#user-content-reading-level-3) · [Previous round: 15](../docs/round15.md#user-content-reading-level-3)
 
 | Fixed scope | Declared values | Evidence to inspect |
 | :--- | :--- | :--- |
@@ -91,7 +91,7 @@ Local paths and private artifacts must not be presented as links available from 
 
 ## LEVEL 4 Advanced
 
-[같은 수준 한국어](../../16차/README.md#user-content-reading-level-4)
+[같은 수준 한국어](../../16차/README.md#user-content-reading-level-4) · [Previous round: 15](../docs/round15.md#user-content-reading-level-4)
 
 | Component | Core contract | Failure boundary to check separately |
 | :--- | :--- | :--- |
@@ -112,7 +112,7 @@ Code descriptions and manuscript text must preserve the distinction.
 
 ## LEVEL 5 Expert
 
-[같은 수준 한국어](../../16차/README.md#user-content-reading-level-5)
+[같은 수준 한국어](../../16차/README.md#user-content-reading-level-5) · [Previous round: 15](../docs/round15.md#user-content-reading-level-5)
 
 | Claim or evidence | Supported interpretation | Excluded interpretation |
 | :--- | :--- | :--- |

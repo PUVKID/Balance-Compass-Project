@@ -14,7 +14,7 @@
 
 ## LEVEL 1 - Beginner
 
-[한국어](../../15차/docs/levels/level1.md) · [Round overview](round15.md)
+[한국어](../../15차/docs/levels/level1.md) · [Round overview](round15.md) · [Previous round: 14](round14.md#user-content-reading-level-1) · [Next round: 16](balance16.md#user-content-reading-level-1)
 
 The experiment predicts industry-portfolio returns and uncertainty, then compares four simulated allocations under identical cost assumptions.
 
@@ -74,7 +74,7 @@ Downloading this review copy does not start an experiment.
 
 ## LEVEL 2 - Explorer
 
-[한국어](../../15차/docs/levels/level2.md) · [Round overview](round15.md)
+[한국어](../../15차/docs/levels/level2.md) · [Round overview](round15.md) · [Previous round: 14](round14.md#user-content-reading-level-2) · [Next round: 16](balance16.md#user-content-reading-level-2)
 
 Official 49-industry returns and RF feed a lagged feature pipeline, quarterly expanding fits, validation-only model selection, online residual calibration, cost accounting and saved-output validation.
 
@@ -132,7 +132,7 @@ Downloading this review copy does not start an experiment.
 
 ## LEVEL 3 - Practitioner
 
-[한국어](../../15차/docs/levels/level3.md) · [Round overview](round15.md)
+[한국어](../../15차/docs/levels/level3.md) · [Round overview](round15.md) · [Previous round: 14](round14.md#user-content-reading-level-3) · [Next round: 16](balance16.md#user-content-reading-level-3)
 
 The financelab source and tests are included. run_finance.py remains the original research runner: it requires an approved immutable execution gate and a prior private-manuscript completion receipt.
 
@@ -192,7 +192,7 @@ Downloading this review copy does not start an experiment.
 
 ## LEVEL 4 - Advanced
 
-[한국어](../../15차/docs/levels/level4.md) · [Round overview](round15.md)
+[한국어](../../15차/docs/levels/level4.md) · [Round overview](round15.md) · [Previous round: 14](round14.md#user-content-reading-level-4) · [Next round: 16](balance16.md#user-content-reading-level-4)
 
 Features at close i use only information observed by i; simulated rebalancing occurs at i+1 and the target return is i+2.
 
@@ -252,7 +252,7 @@ Downloading this review copy does not start an experiment.
 
 ## LEVEL 5 - Expert
 
-[한국어](../../15차/docs/levels/level5.md) · [Round overview](round15.md)
+[한국어](../../15차/docs/levels/level5.md) · [Round overview](round15.md) · [Previous round: 14](round14.md#user-content-reading-level-5) · [Next round: 16](balance16.md#user-content-reading-level-5)
 
 The confirmatory family consists of H2 mean net-return difference, H3 ES95 difference and H4 mean-coverage equivalence.
 

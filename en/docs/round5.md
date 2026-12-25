@@ -20,6 +20,8 @@
 
 ## LEVEL 1 - Beginner
 
+[Previous round: 4](round4.md#user-content-reading-level-1) · [Next round: 6](round6.md#user-content-reading-level-1) · [한국어 · 같은 수준](../../5%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-1)
+
 Apartments of the same size can have different lease prices because of their location, building condition, interest rates and nearby facilities.
 
 The study asks whether such information helps predict future deposits and monthly rent, while also evaluating ranges intended to contain the actual amount. **More downloaded data does not establish a better prediction.**
@@ -78,6 +80,8 @@ Training remains stopped.
 <a id="reading-level-2"></a>
 
 ## LEVEL 2 - Explorer
+
+[Previous round: 4](round4.md#user-content-reading-level-2) · [Next round: 6](round6.md#user-content-reading-level-2) · [한국어 · 같은 수준](../../5%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-2)
 
 This round aligns **different observation units** instead of merging rows merely because their addresses appear similar.
 
@@ -147,6 +151,8 @@ Eight hypotheses and 15 evaluations remain separate from exploratory comparisons
 
 ## LEVEL 3 - Practitioner
 
+[Previous round: 4](round4.md#user-content-reading-level-3) · [Next round: 6](round6.md#user-content-reading-level-3) · [한국어 · 같은 수준](../../5%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-3)
+
 **These commands acquire and audit data; they do not resume training.** Use Python 3.12, both dependency lists, and `pyproj==3.7.2`. The complete existing test suite also requires the Rust amount CLI. Do not rewrite the source XLSX or run Excel recalculation.
 
 ```powershell
@@ -211,6 +217,8 @@ Keep `feature_ready=false` and `historical_availability_proven=false`. Historica
 
 ## LEVEL 4 - Advanced
 
+[Previous round: 4](round4.md#user-content-reading-level-4) · [Next round: 6](round6.md#user-content-reading-level-4) · [한국어 · 같은 수준](../../5%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-4)
+
 Existing model-fitting and hypothesis code is retained.
 
 New modules isolate acquisition, conservative linkage and current-coordinate validation; **technical success never grants feature readiness automatically**.
@@ -256,6 +264,8 @@ A dependency graph or passing tests does not establish historical truth or measu
 <a id="reading-level-5"></a>
 
 ## LEVEL 5 - Expert
+
+[Previous round: 4](round4.md#user-content-reading-level-5) · [Next round: 6](round6.md#user-content-reading-level-5) · [한국어 · 같은 수준](../../5%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-5)
 
 This is a reproducible technical audit of acquisition, conservative linkage and current coordinates.
 

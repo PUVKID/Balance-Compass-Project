@@ -8,21 +8,20 @@
 
 # LEVEL 1 - Beginner
 
-| Round | Details |
-| :---: | :---: |
-| **16차** | [LEVEL 1](../balance16.md#user-content-reading-level-1) |
+<a id="latest-research"></a>
 
-## Latest research
+## Research rounds 14–16
 
-| Round | Same-level explanation |
-| ---: | :--- |
-| **14** | [14차 · LEVEL 1](../round14.md#reading-level-1) |
-| **15** | [15차 · LEVEL 1](../round15.md#reading-level-1) |
+| Round | Same-level guide | Scope |
+| ---: | --- | --- |
+| **14** | [Saved rental-result audit](../round14.md#user-content-reading-level-1) | Eight saved CSV summaries were independently recalculated. |
+| **15** | [Allocation with costs and uncertainty](../round15.md#user-content-reading-level-1) | The study compared sequential forecasts and cost-adjusted allocations across 49 industry portfolios. |
+| **16** | [Comprehensive forecast and portfolio comparison](../balance16.md#user-content-reading-level-1) | The comparison covered seven model families. The three prespecified primary conditions were not met. |
 
 <details>
 <summary><strong>Historical explanations through round 13</strong></summary>
 
-**Latest: Round13.** [Read the current round at this level](../round13.md#reading-level-1). The Round 4 foundation below is retained for context.
+[Round 13 preparation at this level](../round13.md#user-content-reading-level-1). The archive below begins with the round 4 foundation.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨1.md)
 
@@ -157,7 +156,9 @@ Raw contracts now use the same strict CSV contract as stored results.
 
 Source numbers are also rejected if conversion would produce infinity.
 
-## Latest Round13
+<a id="latest-round13"></a>
+
+## Round 13 · Research preparation
 
 The study asks about prediction errors, interval reliability and changes across time and regions.
 
@@ -169,7 +170,7 @@ Preparation checks data and execution without running real training.
 | **31 unknown clusters** | Building identity lacks evidence | Do not invent IDs or silently remove rows |
 | **Missing evidence** | Record failure or unmeasured output | Do not turn it into zero error |
 
-[Round13 at this level](../round13.md#reading-level-1) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-1) · [Current source](../../../13차/)
+[Round 13 at this level](../round13.md#reading-level-1) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-1) · [Round 13 source](../../../13차/)
 
 Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
 

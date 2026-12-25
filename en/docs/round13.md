@@ -1,4 +1,6 @@
-# Round13 · Research preparation without real training
+<a id="round13--research-preparation-without-real-training"></a>
+
+# Round 13 · Research preparation before model fitting
 
 <!-- portfolio-doc-nav:start -->
 
@@ -12,13 +14,13 @@
 
 | Area | Observed change | Scope |
 | :--- | :--- | :--- |
-| **Full audit** | 48 months,4,845,086 rows;2,857,449 eligible | 21 original fields and lineage match downloaded snapshots |
-| **External tables** | 14 CSVs,427,418 rows; old nine-field projection equal | Not all raw responses or historical vintages |
+| **Full audit** | 48 months and 4,845,086 rows. Of these, 2,857,449 met the existing eligibility rules. | 21 original fields and lineage match downloaded snapshots |
+| **External tables** | 14 CSVs and 427,418 rows, with the previous nine-field projection preserved | Not all raw responses or historical vintages |
 | **Expansion** | Shared code snapshot guard before final publication | Two RED failures repaired |
 | **Preparation** | Aggregate consistency and split-level feature missingness | No evidence or training approval |
-| **Technical checks** | 214 tests23.453s exit0;50 plots in5 isolated processes | No real model fitting or performance |
+| **Technical checks** | 214 tests in 23.453 seconds (exit 0) and 50 plots in five isolated processes | No real model fitting or performance |
 
-Fixed8hypotheses,15evaluations,formulas,scientific thresholds and splits remain. Primary narrative H1/H3/H5 does not reduce multiplicity.
+The eight prespecified hypotheses, 15 evaluations, formulas, scientific thresholds and splits remained in place. Primary narrative H1/H3/H5 does not reduce multiplicity.
 
 Basic and expanded experiments are separate; expanded intervals are exploratory. Current feature snapshots are not approved historical inputs.
 
@@ -35,6 +37,8 @@ Real training remains stopped. No manuscript or novelty claim is made.
 <a id="reading-level-1"></a>
 
 ## LEVEL 1 - Beginner
+
+[Next round: 14](round14.md#user-content-reading-level-1)
 
 ### Understand what this study can establish
 
@@ -54,6 +58,8 @@ Preparation checks data and execution without running real training.
 
 ## LEVEL 2 - Explorer
 
+[Next round: 14](round14.md#user-content-reading-level-2)
+
 ### Connect basic and expanded experiments
 
 The fixed eight-hypothesis experiment and external-feature comparisons have different roles.
@@ -72,6 +78,8 @@ Acquiring a current source does not establish its historical availability.
 
 ## LEVEL 3 - Practitioner
 
+[Next round: 14](round14.md#user-content-reading-level-3)
+
 ### Inspect preparation without training
 
 Build Rust, run the regression suite, then use `research_readiness --audit --output` on an existing audit report. It validates aggregates and creates a new report; it does not fit a model.
@@ -80,13 +88,15 @@ Build Rust, run the regression suite, then use `research_readiness --audit --out
 | :--- | :--- | :--- |
 | **Repeated full audit** | 48 months and 4,845,086 rows | 2,857,449 eligible and31 unknown clusters preserved |
 | **Readiness report** | Exit2 when evidence gaps remain | Not training approval |
-| **Regression suite** | 214 tests,23.453s,exit0 | Synthetic/controlled checks, not real performance |
+| **Regression suite** | 214 tests in 23.453 seconds (exit 0) | Synthetic/controlled checks, not real performance |
 
 [Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level3.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-3) · [Previous round](round12.md#reading-level-3)
 
 <a id="reading-level-4"></a>
 
 ## LEVEL 4 - Advanced
+
+[Next round: 14](round14.md#user-content-reading-level-4)
 
 ### Guard expansion and inspect join coverage
 
@@ -103,6 +113,8 @@ The expansion path now shares `research_code_snapshot` at entry and before publi
 <a id="reading-level-5"></a>
 
 ## LEVEL 5 - Expert
+
+[Next round: 14](round14.md#user-content-reading-level-5)
 
 ### Separate empirical validity from technical checks
 

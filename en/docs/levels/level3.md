@@ -8,21 +8,20 @@
 
 # LEVEL 3 - Practitioner
 
-| Round | Details |
-| :---: | :---: |
-| **16차** | [LEVEL 3](../balance16.md#user-content-reading-level-3) |
+<a id="latest-research"></a>
 
-## Latest research
+## Research rounds 14–16
 
-| Round | Same-level explanation |
-| ---: | :--- |
-| **14** | [14차 · LEVEL 3](../round14.md#reading-level-3) |
-| **15** | [15차 · LEVEL 3](../round15.md#reading-level-3) |
+| Round | Same-level guide | Scope |
+| ---: | --- | --- |
+| **14** | [Saved rental-result audit](../round14.md#user-content-reading-level-3) | Eight saved CSV summaries were independently recalculated. |
+| **15** | [Allocation with costs and uncertainty](../round15.md#user-content-reading-level-3) | The study compared sequential forecasts and cost-adjusted allocations across 49 industry portfolios. |
+| **16** | [Comprehensive forecast and portfolio comparison](../balance16.md#user-content-reading-level-3) | The comparison covered seven model families. The three prespecified primary conditions were not met. |
 
 <details>
 <summary><strong>Historical explanations through round 13</strong></summary>
 
-**Latest: Round13.** [Read the current round at this level](../round13.md#reading-level-3). The Round 4 foundation below is retained for context.
+[Round 13 preparation at this level](../round13.md#user-content-reading-level-3). The archive below begins with the round 4 foundation.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨3.md)
 
@@ -159,7 +158,9 @@ Use Python 3.12 and fixed dependencies. Build the parser with `scripts/build_rus
 
 Two source-number regressions cover overflow rejection and valid formatted, integer, empty and large finite values.
 
-## Latest Round13
+<a id="latest-round13"></a>
+
+## Round 13 · Research preparation
 
 Build Rust, run the regression suite, then use `research_readiness --audit --output` on an existing audit report. It validates aggregates and creates a new report; it does not fit a model.
 
@@ -169,7 +170,7 @@ Build Rust, run the regression suite, then use `research_readiness --audit --out
 | **Readiness report** | Exit2 when evidence gaps remain | Not training approval |
 | **Regression suite** | 214 tests,23.453s,exit0 | Synthetic/controlled checks, not real performance |
 
-[Round13 at this level](../round13.md#reading-level-3) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-3) · [Current source](../../../13차/)
+[Round 13 at this level](../round13.md#reading-level-3) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-3) · [Round 13 source](../../../13차/)
 
 Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
 

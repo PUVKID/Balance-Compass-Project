@@ -22,7 +22,7 @@
 
 ## LEVEL 1 Beginner
 
-[English at this level](../en/16차/README.md#user-content-reading-level-1)
+[English at this level](../en/16차/README.md#user-content-reading-level-1) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-1)
 
 | 질문 | 연구에서 하는 일 | 해석 범위 |
 | :---: | :--- | :--- |
@@ -39,7 +39,7 @@
 
 ## LEVEL 2 Explorer
 
-[English at this level](../en/16차/README.md#user-content-reading-level-2)
+[English at this level](../en/16차/README.md#user-content-reading-level-2) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-2)
 
 | 단계 | 입력과 처리 | 출력 |
 | :---: | :--- | :--- |
@@ -56,7 +56,7 @@
 
 ## LEVEL 3 Practitioner
 
-[English at this level](../en/16차/README.md#user-content-reading-level-3)
+[English at this level](../en/16차/README.md#user-content-reading-level-3) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-3)
 
 | 고정 범위 | 선언값 | 확인할 산출물 |
 | :---: | :--- | :--- |
@@ -75,7 +75,7 @@
 
 ## LEVEL 4 Advanced
 
-[English at this level](../en/16차/README.md#user-content-reading-level-4)
+[English at this level](../en/16차/README.md#user-content-reading-level-4) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-4)
 
 | 구성 | 핵심 계약 | 별도로 검토할 실패 경계 |
 | :---: | :--- | :--- |
@@ -94,7 +94,7 @@
 
 ## LEVEL 5 Expert
 
-[English at this level](../en/16차/README.md#user-content-reading-level-5)
+[English at this level](../en/16차/README.md#user-content-reading-level-5) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-5)
 
 | 주장 또는 증거 | 허용되는 해석 | 확대하지 않는 범위 |
 | :---: | :--- | :--- |

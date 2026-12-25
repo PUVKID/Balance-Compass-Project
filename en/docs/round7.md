@@ -20,6 +20,8 @@
 
 ## LEVEL 1 - Beginner
 
+[Previous round: 6](round6.md#user-content-reading-level-1) · [Next round: 8](round8.md#user-content-reading-level-1) · [한국어 · 같은 수준](../../7%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-1)
+
 A computer can read “−1 people” or “0.5 stations” as numbers.
 
 That does not make them sensible counts. This round rejects impossible feature values and malformed files before they can become model inputs.
@@ -45,6 +47,8 @@ A normal controlled test input is separate from real readiness. Final features, 
 
 ## LEVEL 2 - Explorer
 
+[Previous round: 6](round6.md#user-content-reading-level-2) · [Next round: 8](round8.md#user-content-reading-level-2) · [한국어 · 같은 수준](../../7%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-2)
+
 The flow is **raw CSV structure → identities and numeric domains → feature/source/time observations → comparable Seoul runs → effects and intervals → displayed evidence**.
 
 File rows, feature observations, contracts and complex clusters are different denominators.
@@ -69,6 +73,8 @@ Real/synthetic mode, declared targets, fixed dates, complete Seoul IDs and sourc
 <a id="reading-level-3"></a>
 
 ## LEVEL 3 - Practitioner
+
+[Previous round: 6](round6.md#user-content-reading-level-3) · [Next round: 8](round8.md#user-content-reading-level-3) · [한국어 · 같은 수준](../../7%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-3)
 
 Run from `7차/` in the documented project environment. The preflight CLI does **not import sklearn/engine or fit a model**. Its output must be a new file, and the parent directory must already exist.
 
@@ -96,6 +102,8 @@ Inspect `experiment_readiness=not_evaluated`, `training_started=false` and the u
 
 ## LEVEL 4 - Advanced
 
+[Previous round: 6](round6.md#user-content-reading-level-4) · [Next round: 8](round8.md#user-content-reading-level-4) · [한국어 · 같은 수준](../../7%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-4)
+
 | Component | Validation contract | Boundary retained |
 | :--- | :--- | :--- |
 | `input_contracts.strict_csv` | Reject duplicate/empty headers, missing columns, blank logical rows, row-width errors and NUL before pandas parsing | Parse the same validated bytes; preserve text IDs and leading zeros without duplicating the full row list |
@@ -117,6 +125,8 @@ Missing cluster values may keep uncertainty unavailable, but a missing cluster c
 <a id="reading-level-5"></a>
 
 ## LEVEL 5 - Expert
+
+[Previous round: 6](round6.md#user-content-reading-level-5) · [Next round: 8](round8.md#user-content-reading-level-5) · [한국어 · 같은 수준](../../7%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-5)
 
 The original H1–H8 and 15-evaluation family remain fixed.
 

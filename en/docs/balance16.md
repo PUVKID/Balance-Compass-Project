@@ -25,7 +25,7 @@ The current study and its manuscripts are the final authorized research work; no
 
 ## LEVEL 1 - Beginner
 
-[LEVEL 1 · Project guide](levels/level1.md)
+[LEVEL 1 · Project guide](levels/level1.md) · [Previous round: 15](round15.md#user-content-reading-level-1)
 
 [같은 수준 한국어](../../16차/README.md#user-content-reading-level-1)
 
@@ -46,7 +46,7 @@ Cost sensitivity, unfavorable comparisons, and recorded convergence warnings are
 
 ## LEVEL 2 - Explorer
 
-[LEVEL 2 · Project guide](levels/level2.md)
+[LEVEL 2 · Project guide](levels/level2.md) · [Previous round: 15](round15.md#user-content-reading-level-2)
 
 [같은 수준 한국어](../../16차/README.md#user-content-reading-level-2)
 
@@ -69,7 +69,7 @@ Those limitations remain part of the report.
 
 ## LEVEL 3 - Practitioner
 
-[LEVEL 3 · Project guide](levels/level3.md)
+[LEVEL 3 · Project guide](levels/level3.md) · [Previous round: 15](round15.md#user-content-reading-level-3)
 
 [같은 수준 한국어](../../16차/README.md#user-content-reading-level-3)
 
@@ -92,7 +92,7 @@ Local paths and private artifacts must not be presented as links available from 
 
 ## LEVEL 4 - Advanced
 
-[LEVEL 4 · Project guide](levels/level4.md)
+[LEVEL 4 · Project guide](levels/level4.md) · [Previous round: 15](round15.md#user-content-reading-level-4)
 
 [같은 수준 한국어](../../16차/README.md#user-content-reading-level-4)
 
@@ -115,7 +115,7 @@ Code descriptions and manuscript text must preserve the distinction.
 
 ## LEVEL 5 - Expert
 
-[LEVEL 5 · Project guide](levels/level5.md)
+[LEVEL 5 · Project guide](levels/level5.md) · [Previous round: 15](round15.md#user-content-reading-level-5)
 
 [같은 수준 한국어](../../16차/README.md#user-content-reading-level-5)
 

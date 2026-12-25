@@ -30,6 +30,8 @@ A subsequent repair checks the input and engine again after combined analysis, b
 
 ## LEVEL 1 - Beginner
 
+[Previous round: 7](round7.md#user-content-reading-level-1) · [Next round: 9](round9.md#user-content-reading-level-1)
+
 ### Matching receipts is different from testing a prediction
 
 Think of the downloaded contracts as boxes of receipts.
@@ -55,6 +57,8 @@ The 31 eligible contracts with unknown clusters stay unknown; the program does n
 
 ## LEVEL 2 - Explorer
 
+[Previous round: 7](round7.md#user-content-reading-level-2) · [Next round: 9](round9.md#user-content-reading-level-2)
+
 ### Follow each denominator and source
 
 The flow is **4,845,086 original rows → 2,857,449 eligible rows → 385,030 currently linked contracts**.
@@ -79,6 +83,8 @@ The inventory distinguishes acquired, quarantined and candidate sources from app
 <a id="reading-level-3"></a>
 
 ## LEVEL 3 - Practitioner
+
+[Previous round: 7](round7.md#user-content-reading-level-3) · [Next round: 9](round9.md#user-content-reading-level-3)
 
 ### Plan with the intended manifest
 
@@ -116,6 +122,8 @@ The first full-suite attempt in a general Python environment lacked project depe
 
 ## LEVEL 4 - Advanced
 
+[Previous round: 7](round7.md#user-content-reading-level-4) · [Next round: 9](round9.md#user-content-reading-level-4)
+
 ### Audit identities and the completion boundary
 
 The full input audit reads each source with its encoding, compares 21 values in logical row order, recomputes `source_row_id` from the source SHA and logical row number, and recomputes `cluster_id` from the district/address/complex-name key. Input and original hashes were checked before and after processing. Preparation used the real Rust money parser, with model-candidate fitting explicitly blocked. The recorded original audit took 164.684 seconds; this is audit duration, not training time.
@@ -141,6 +149,8 @@ The table remains quarantined and is not independent linkage truth.
 <a id="reading-level-5"></a>
 
 ## LEVEL 5 - Expert
+
+[Previous round: 7](round7.md#user-content-reading-level-5) · [Next round: 9](round9.md#user-content-reading-level-5)
 
 ### Separate integrity, dependence and research approval
 

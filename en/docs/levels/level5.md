@@ -8,21 +8,20 @@
 
 # LEVEL 5 - Expert
 
-| Round | Details |
-| :---: | :---: |
-| **16차** | [LEVEL 5](../balance16.md#user-content-reading-level-5) |
+<a id="latest-research"></a>
 
-## Latest research
+## Research rounds 14–16
 
-| Round | Same-level explanation |
-| ---: | :--- |
-| **14** | [14차 · LEVEL 5](../round14.md#reading-level-5) |
-| **15** | [15차 · LEVEL 5](../round15.md#reading-level-5) |
+| Round | Same-level guide | Scope |
+| ---: | --- | --- |
+| **14** | [Saved rental-result audit](../round14.md#user-content-reading-level-5) | Eight saved CSV summaries were independently recalculated. |
+| **15** | [Allocation with costs and uncertainty](../round15.md#user-content-reading-level-5) | The study compared sequential forecasts and cost-adjusted allocations across 49 industry portfolios. |
+| **16** | [Comprehensive forecast and portfolio comparison](../balance16.md#user-content-reading-level-5) | The comparison covered seven model families. The three prespecified primary conditions were not met. |
 
 <details>
 <summary><strong>Historical explanations through round 13</strong></summary>
 
-**Latest: Round13.** [Read the current round at this level](../round13.md#reading-level-5). The Round 4 foundation below is retained for context.
+[Round 13 preparation at this level](../round13.md#user-content-reading-level-5). The archive below begins with the round 4 foundation.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨5.md)
 
@@ -157,7 +156,9 @@ The fixed splits and hypothesis computations were reviewed against the current s
 
 A finite Decimal can overflow the float range. Rejecting that boundary does not establish statistical validity or source truth.
 
-## Latest Round13
+<a id="latest-round13"></a>
+
+## Round 13 · Research preparation
 
 The narrative centers H1/H3/H5 while retaining the full15-evaluation family.
 
@@ -169,7 +170,7 @@ Expanded comparisons condition comparator algorithms on the full-model selection
 | **Cluster uncertainty** | Three jeonse and one monthly test cluster IDs unknown | No complete full-test cluster CI approval |
 | **Related work and stability** | Four primary abstract pages;50 plot renders in5 processes | No novelty certification, native root-cause repair or full-load guarantee |
 
-[Round13 at this level](../round13.md#reading-level-5) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-5) · [Current source](../../../13차/)
+[Round 13 at this level](../round13.md#reading-level-5) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-5) · [Round 13 source](../../../13차/)
 
 Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
 

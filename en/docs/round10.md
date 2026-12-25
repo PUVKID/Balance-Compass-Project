@@ -59,6 +59,8 @@ Known limits remain: 31 eligible rows lack cluster identity; independent locatio
 
 ## LEVEL 1 - Beginner
 
+[Next round: 11](round11.md#user-content-reading-level-1)
+
 ### Keep each apartment’s values separate
 
 Repeated table-row labels do not mean the apartments are the same.
@@ -77,6 +79,8 @@ The fix prevents one apartment’s station and line counts from overwriting anot
 
 ## LEVEL 2 - Explorer
 
+[Next round: 11](round11.md#user-content-reading-level-2)
+
 ### Separate row labels, keys and features
 
 A source-row ID identifies a contract; a cluster ID identifies an apartment; the DataFrame index is only a row label.
@@ -94,6 +98,8 @@ String keys 01 and 1 remain distinct. Numeric 1 is not silently converted into s
 <a id="reading-level-3"></a>
 
 ## LEVEL 3 - Practitioner
+
+[Next round: 11](round11.md#user-content-reading-level-3)
 
 ### Run the boundary checks
 
@@ -117,6 +123,8 @@ Real-data training remains stopped.
 
 ## LEVEL 4 - Advanced
 
+[Next round: 11](round11.md#user-content-reading-level-4)
+
 ### Separate positional updates from external labels
 
 station_features resets the internal row index and restores the original index at return, including the all-missing-coordinate branch. validate_observations and join_features require string identifiers.
@@ -134,6 +142,8 @@ Before writing output, join_features checks all three generated column names for
 <a id="reading-level-5"></a>
 
 ## LEVEL 5 - Expert
+
+[Next round: 11](round11.md#user-content-reading-level-5)
 
 ### Distinguish numerical agreement from location truth
 

@@ -8,21 +8,20 @@
 
 # LEVEL 2 - Explorer
 
-| Round | Details |
-| :---: | :---: |
-| **16차** | [LEVEL 2](../balance16.md#user-content-reading-level-2) |
+<a id="latest-research"></a>
 
-## Latest research
+## Research rounds 14–16
 
-| Round | Same-level explanation |
-| ---: | :--- |
-| **14** | [14차 · LEVEL 2](../round14.md#reading-level-2) |
-| **15** | [15차 · LEVEL 2](../round15.md#reading-level-2) |
+| Round | Same-level guide | Scope |
+| ---: | --- | --- |
+| **14** | [Saved rental-result audit](../round14.md#user-content-reading-level-2) | Eight saved CSV summaries were independently recalculated. |
+| **15** | [Allocation with costs and uncertainty](../round15.md#user-content-reading-level-2) | The study compared sequential forecasts and cost-adjusted allocations across 49 industry portfolios. |
+| **16** | [Comprehensive forecast and portfolio comparison](../balance16.md#user-content-reading-level-2) | The comparison covered seven model families. The three prespecified primary conditions were not met. |
 
 <details>
 <summary><strong>Historical explanations through round 13</strong></summary>
 
-**Latest: Round13.** [Read the current round at this level](../round13.md#reading-level-2). The Round 4 foundation below is retained for context.
+[Round 13 preparation at this level](../round13.md#user-content-reading-level-2). The archive below begins with the round 4 foundation.
 
 [English overview](../../README.md) · [한국어](../../../docs/읽기안내/레벨2.md)
 
@@ -154,7 +153,9 @@ Require a timezone on acquisition timestamps. Compare the research-code file inv
 
 Source-number validation checks both Decimal finiteness and the converted float.
 
-## Latest Round13
+<a id="latest-round13"></a>
+
+## Round 13 · Research preparation
 
 The fixed eight-hypothesis experiment and external-feature comparisons have different roles.
 
@@ -166,7 +167,7 @@ Acquiring a current source does not establish its historical availability.
 | **Expanded experiment** | Building, access, population and market groups | Exploratory intervals; qualified features required |
 | **Join diagnostics** | Same rows, publication cutoff, missingness by split | Preserve denominators |
 
-[Round13 at this level](../round13.md#reading-level-2) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-2) · [Current source](../../../13차/)
+[Round 13 at this level](../round13.md#reading-level-2) · [한국어 같은 수준](../../../13차/docs/차수설명.md#reading-level-2) · [Round 13 source](../../../13차/)
 
 Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
 

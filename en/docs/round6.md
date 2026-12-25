@@ -20,6 +20,8 @@
 
 ## LEVEL 1 - Beginner
 
+[Previous round: 5](round5.md#user-content-reading-level-1) · [Next round: 7](round7.md#user-content-reading-level-1) · [한국어 · 같은 수준](../../6%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-1)
+
 A repeated contract can change the reported error.
 
 A result that has never been measured must not appear as a measured result. This round checks the saved input and the displayed output before accepting either.
@@ -51,6 +53,8 @@ Final features, historical evidence, resource validation and a completed trainin
 
 ## LEVEL 2 - Explorer
 
+[Previous round: 5](round5.md#user-content-reading-level-2) · [Next round: 7](round7.md#user-content-reading-level-2) · [한국어 · 같은 수준](../../6%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-2)
+
 Saved predictions flow through **IDs → splits and mode → matching Seoul contracts → hypothesis calculations → dashboard consistency**.
 
 Facility rows flow through identity/date/coordinate checks into reproducible reports and then a feature manifest.
@@ -79,6 +83,8 @@ Railways and KAPT have no eligible rows at either audit date under these policie
 <a id="reading-level-3"></a>
 
 ## LEVEL 3 - Practitioner
+
+[Previous round: 5](round5.md#user-content-reading-level-3) · [Next round: 7](round7.md#user-content-reading-level-3) · [한국어 · 같은 수준](../../6%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-3)
 
 Prepare Python 3.12, the fixed `requirements.txt` and `requirements_acquire.txt` environment, and the Rust amount parser. Run from `6차/`. With the existing local sources available, the following commands create eight facility reports and a manifest in a **new output directory** and run controlled implementation tests. They do not resume training or acquire new data. The example project path must match the actual local source layout.
 
@@ -114,6 +120,8 @@ The 145 technical checks include controlled inputs; they measure neither paper p
 
 ## LEVEL 4 - Advanced
 
+[Previous round: 5](round5.md#user-content-reading-level-4) · [Next round: 7](round7.md#user-content-reading-level-4) · [한국어 · 같은 수준](../../6%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-4)
+
 The saved-results entry point in `research_metrics` is distinct from internal `evaluate_frames` calculations. `facility_quality` produces row-level eligibility, `feature_store` verifies source/report hashes and recomputes the full reports, and `spatial_features` performs distance mathematics only for trusted physical identities. The loopback dashboard is read-only and provides no training control.
 
 | Boundary | Validation contract | Failure or interpretation |
@@ -138,6 +146,8 @@ Facility values with unproven history cannot have `valid_from` earlier than the 
 <a id="reading-level-5"></a>
 
 ## LEVEL 5 - Expert
+
+[Previous round: 5](round5.md#user-content-reading-level-5) · [Next round: 7](round7.md#user-content-reading-level-5) · [한국어 · 같은 수준](../../6%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-5)
 
 The original **H1–H8, 15 target-specific evaluations, prediction-interval alpha=0.1, hypothesis-family confidence=0.95 (nominal family error 0.05), 9,999 bootstrap replicates, time split and fixed Seoul H5** are retained.
 

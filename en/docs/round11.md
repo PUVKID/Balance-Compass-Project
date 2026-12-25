@@ -46,6 +46,8 @@ No complete manuscript or absolute defect-free claim is made.
 
 ## LEVEL 1 - Beginner
 
+[Next round: 12](round12.md#user-content-reading-level-1)
+
 ### Inputs that can support a score
 
 Two actual values require two corresponding predictions.
@@ -63,6 +65,8 @@ Wrong shapes and missing values must not become performance scores.
 <a id="reading-level-2"></a>
 
 ## LEVEL 2 - Explorer
+
+[Next round: 12](round12.md#user-content-reading-level-2)
 
 ### From actuals and predictions to intervals
 
@@ -82,6 +86,8 @@ A missing radius leaves interval measures unmeasured; insufficient residuals sti
 
 ## LEVEL 3 - Practitioner
 
+[Next round: 12](round12.md#user-content-reading-level-3)
+
 ### Run and interpret the checks
 
 Use Python 3.12 and fixed dependencies. Build the local Rust parser with `scripts/build_rust.ps1`, then run `python -B -X utf8 -m unittest discover -s tests -v`. The original suite contains 184 tests; four added regression methods bring the current verified total to **188 tests**. Real-data training remains stopped.
@@ -99,6 +105,8 @@ Use Python 3.12 and fixed dependencies. Build the local Rust parser with `script
 
 ## LEVEL 4 - Advanced
 
+[Next round: 12](round12.md#user-content-reading-level-4)
+
 ### Validate before NumPy broadcasting
 
 `metrics` uses `_real_array` to reject complex values before conversion and `_validated_alpha` to require a finite real scalar between 0 and 1. It then validates vector dimensions, matching shapes and finite values before subtraction. `conformal_radius` requires a residual vector. `errstate` and finite-output checks reject arithmetic overflow.
@@ -114,6 +122,8 @@ Use Python 3.12 and fixed dependencies. Build the local Rust parser with `script
 <a id="reading-level-5"></a>
 
 ## LEVEL 5 - Expert
+
+[Next round: 12](round12.md#user-content-reading-level-5)
 
 ### Numerical contracts and research evidence
 

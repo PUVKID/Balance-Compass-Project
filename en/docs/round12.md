@@ -52,6 +52,8 @@ No manuscript or absolute defect-free claim is made.
 
 ## LEVEL 1 - Beginner
 
+[Next round: 13](round13.md#user-content-reading-level-1)
+
 ### Do not score silently damaged input
 
 A loose parser can truncate a value or skip a row even when the file hash is correct.
@@ -71,6 +73,8 @@ Source numbers are also rejected if conversion would produce infinity.
 <a id="reading-level-2"></a>
 
 ## LEVEL 2 - Explorer
+
+[Next round: 13](round13.md#user-content-reading-level-2)
 
 ### Track bytes, time and code
 
@@ -92,6 +96,8 @@ Source-number validation checks both Decimal finiteness and the converted float.
 
 ## LEVEL 3 - Practitioner
 
+[Next round: 13](round13.md#user-content-reading-level-3)
+
 ### Separate input errors from execution failures
 
 Use Python 3.12 and fixed dependencies. Build the parser with `scripts/build_rust.ps1`, then run `python -B -X utf8 -m unittest discover -s tests -v`. All 200 tests passed. Real-data training remains stopped.
@@ -111,6 +117,8 @@ Two source-number regressions cover overflow rejection and valid formatted, inte
 
 ## LEVEL 4 - Advanced
 
+[Next round: 13](round13.md#user-content-reading-level-4)
+
 ### Share validation across execution paths
 
 `read_manifest` reuses `input_contracts.strict_csv`. The engine and runner share `runtime.research_code_snapshot`, avoiding a guard that only checks engine.py while other research modules change.
@@ -128,6 +136,8 @@ Two source-number regressions cover overflow rejection and valid formatted, inte
 <a id="reading-level-5"></a>
 
 ## LEVEL 5 - Expert
+
+[Next round: 13](round13.md#user-content-reading-level-5)
 
 ### File consistency is not research validity
 
