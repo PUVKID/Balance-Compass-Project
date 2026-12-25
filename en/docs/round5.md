@@ -283,7 +283,7 @@ The existing confirmatory path uses **9,999 complex-cluster bootstrap replicates
 | **KAPT map** | 16 on-page regions; 24,588 rows; 22,641 codes | Query 202609 does not establish an as-of historical snapshot |
 | **Earlier facilities** | Schools 12,004; parks 18,376; stations 898 rows | One park-coordinate anomaly and physical station identity remain unresolved |
 
-Official sources: [MOIS population](https://jumin.mois.go.kr/statMonth.do), [BOK base-rate history](https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSecd=00001&menuNo=200643), [KAPT basic-information downloads](https://www.k-apt.go.kr/web/board/goKaptBasicExcelDownload.do), [KAPT](https://www.k-apt.go.kr/), and [pyproj axis-order documentation](https://pyproj4.github.io/pyproj/stable/api/transformer.html).
+Official sources: [MOIS population](https://jumin.mois.go.kr/statMonth.do), [BOK base-rate history](https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSecd=00001&menuNo=200643), [KAPT basic-information downloads](https://www.k-apt.go.kr/web/board/webReference/boardList.do?boardType=03), [KAPT](https://www.k-apt.go.kr/), and [pyproj axis-order documentation](https://pyproj4.github.io/pyproj/stable/api/transformer.html).
 
 Population quality partitions into 20,088 normal, 348 source-blank and 720 zero-population-and-household rows.
 
