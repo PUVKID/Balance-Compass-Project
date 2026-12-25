@@ -24,13 +24,15 @@ The eight prespecified hypotheses, 15 evaluations, formulas, scientific threshol
 
 Basic and expanded experiments are separate; expanded intervals are exploratory. Current feature snapshots are not approved historical inputs.
 
-Full-test cluster inference is incomplete (jeonse3,monthly1 missing IDs). All31unknown-cluster rows remain.
+Cluster inference for the full test is incomplete. Cluster IDs are missing in 3 jeonse cases and 1 monthly rent case. All 31 rows with unknown clusters remain.
 
 Independent location truth and complete historical vintages remain unproven.
 
 The earlier native access violation was not reproduced in these checks; its root cause remains unresolved.
 
 Real training remains stopped. No manuscript or novelty claim is made.
+
+The [published paper by Barber et al. (2023)](https://doi.org/10.1214/23-AOS2276) and its [author preprint, version 5](https://arxiv.org/abs/2202.13415v5) provide context for evaluating intervals when data change over time. Round 13 planned to measure coverage with the existing split-conformal method. It did not implement the paper’s method or measure coverage in a real training run.
 
 [Full Korean preparation contract](../../13차/docs/13차_연구준비.md) · [Related work and source links](../../13차/docs/13차_문헌비교.md) · [Formulas](../../13차/docs/논문_가설과_수식.md) · [Full diff](../../13차/docs/전체차이.diff)
 
