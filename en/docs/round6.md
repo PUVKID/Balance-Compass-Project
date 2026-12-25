@@ -83,7 +83,9 @@ Railways and KAPT have no eligible rows at either audit date under these policie
 Prepare Python 3.12, the fixed `requirements.txt` and `requirements_acquire.txt` environment, and the Rust amount parser. Run from `6차/`. With the existing local sources available, the following commands create eight facility reports and a manifest in a **new output directory** and run controlled implementation tests. They do not resume training or acquire new data. The example project path must match the actual local source layout.
 
 ```powershell
-python -B -X utf8 scripts/audit_facility_eligibility.py --project "E:/2026/Balance Compass Project" --output "검증 근거/시설자격_실측" --as-of 2026-11-27 --reference-start 2026-01-01
+# Run from this revision's folder. Set ProjectRoot to the data folder containing 외부 자료.
+$ProjectRoot = 'PATH_TO_PROJECT_DATA'
+python -B -X utf8 scripts/audit_facility_eligibility.py --project "$ProjectRoot" --output "검증 근거/시설자격_실측" --as-of 2026-11-27 --reference-start 2026-01-01
 $env:OMP_NUM_THREADS='2'
 $env:OPENBLAS_NUM_THREADS='2'
 $env:MKL_NUM_THREADS='2'
