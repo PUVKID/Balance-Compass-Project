@@ -1,5 +1,5 @@
 <!-- ky-reader:start -->
-<p><a href="../../en/README.md">Overview</a> &nbsp;·&nbsp; <a href="round15-level5.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=15%EC%B0%A8%2Fen%2Fround15-level5.md">Open explorer ↗</a></p>
+<p><a href="../../en/README.md">Overview</a> &nbsp;·&nbsp; <a href="../docs/levels/level5.md">한국어</a> &nbsp;·&nbsp; <a href="../../en/README.md">English overview</a> &nbsp;·&nbsp; <a href="https://puvkid.github.io/PUVKID/?lang=en#project=Balance-Compass-Project&amp;view=doc&amp;file=15%EC%B0%A8%2Fen%2Fround15-level5.md">Open explorer ↗</a></p>
 <p><a href="../../en/docs/levels/level1.md">LEVEL 1</a> &nbsp;·&nbsp; <a href="../../en/docs/levels/level2.md">LEVEL 2</a> &nbsp;·&nbsp; <a href="../../en/docs/levels/level3.md">LEVEL 3</a> &nbsp;·&nbsp; <a href="../../en/docs/levels/level4.md">LEVEL 4</a> &nbsp;·&nbsp; <strong><a href="../../en/docs/levels/level5.md">LEVEL 5</a></strong></p>
 <!-- ky-reader:end -->
 
