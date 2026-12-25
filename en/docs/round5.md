@@ -293,7 +293,9 @@ The existing confirmatory path uses **9,999 complex-cluster bootstrap replicates
 | **KAPT map** | 16 on-page regions; 24,588 rows; 22,641 codes | Query 202609 does not establish an as-of historical snapshot |
 | **Earlier facilities** | Schools 12,004; parks 18,376; stations 898 rows | One park-coordinate anomaly and physical station identity remain unresolved |
 
-Official sources: [MOIS population](https://jumin.mois.go.kr/statMonth.do), [BOK base-rate history](https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSecd=00001&menuNo=200643), [KAPT basic-information downloads](https://www.k-apt.go.kr/web/board/webReference/boardList.do?boardType=03), [KAPT](https://www.k-apt.go.kr/), and [pyproj axis-order documentation](https://pyproj4.github.io/pyproj/stable/api/transformer.html).
+Official sources: [MOIS population](https://jumin.mois.go.kr/statMonth.do), [BOK base-rate history](https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSecd=00001&menuNo=200643), [K-apt public resource board](https://www.k-apt.go.kr/web/board/webReference/boardList.do?boardType=03), [KAPT](https://www.k-apt.go.kr/), and [pyproj axis-order documentation](https://pyproj4.github.io/pyproj/stable/api/transformer.html).
+
+Open the Basic Information (기본정보) tab on the resource board. The linked board is a current listing. The K-apt basic-information count uses the XLSX extract acquired on November 20, 2026.
 
 Population quality partitions into 20,088 normal, 348 source-blank and 720 zero-population-and-household rows.
 
@@ -319,8 +321,8 @@ This is linkage eligibility before final sample cleaning, not a national represe
 
 | Exclusive coordinate status | Codes | Decision |
 | :--- | ---: | :--- |
-| `invalid_coordinates` | 19 | Nonfinite/incomplete numeric values or origin 0,0; quarantine |
-| `missing_coordinates` | 95 | Some or all original coordinates absent |
+| `invalid_coordinates` | 19 | Non-numeric, nonfinite or Boolean values, or the point (0, 0) |
+| `missing_coordinates` | 95 | At least one original coordinate field was null or absent |
 | `conflicting_coordinates` | 1,320 | Multiple distinct complete points; no representative |
 | `valid_current_map_point` | 21,207 | Unique point, successful conversion and broad Korea-range check |
 
