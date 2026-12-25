@@ -20,12 +20,13 @@
 
 [한국어](../README.md) · **English**
 
-**Rental prediction and uncertainty-aware financial allocation.** Round 14 independently audits saved rental results; round 15 evaluates sequential 49-industry predictions and cost-aware allocations.
+**Rental prediction and uncertainty-aware financial allocation.** Round 14 independently audited saved rental results. [Round 16](docs/balance16.md) extends the 49-industry study from round 15 and evaluates forecast performance and net-of-cost allocations separately.
 
 | Round | Research | Evidence and limit |
 | ---: | :--- | :--- |
 | **[14](docs/round14.md)** | Rental data expansion | Eight saved CSV audits, no arithmetic mismatches; original supervisor failure retained |
 | **[15](docs/round15.md)** | Financial allocation | 188 new fits, 260 independent comparisons; H2 superiority unsupported, H3/H4 conditional on fixed paths |
+| **[16](docs/balance16.md)** | Comprehensive financial comparison | Seven model families across 42 forecast contexts; the three prespecified primary conditions were not met |
 
 The manuscript is completed and awaiting publication; acceptance is not confirmed. Unpublished manuscripts are not distributed.
 
@@ -45,14 +46,14 @@ The manuscript is completed and awaiting publication; acceptance is not confirme
 
 | Round | Files | Details | Comparison |
 | :---: | :---: | :---: | :---: |
-| **16차** | [Source](../16차/) | [LEVEL 1–5](docs/balance16.md) | [Compare](../16차/comparison.md) |
+| **16** | [Source](../16차/) | [LEVEL 1–5](docs/balance16.md) | [Compare](../16차/comparison.md) |
 
 <details>
 <summary><strong>Historical research notes through round 13</strong></summary>
 
 <a name="balance-compass-1"></a>
 
-The latest round adds research preparation, repeats full input audits and guards expanded execution. [Read Round13 in English](docs/round13.md).
+Round 13 prepared the study, repeated full input audits and added safeguards for expanded runs. [Read round 13 in English](docs/round13.md).
 
 [한국어](../README.md) · **English**
 
@@ -101,7 +102,7 @@ Deposits and monthly rent are separate targets; a monthly-rent prediction is con
 
 Rounds 1–3 remain in Korean and are explicitly labeled. Rounds 4–13 and the five current reading guides have English explanations.
 
-[Current source](../13차/) · [Current execution and remaining conditions](docs/round13.md#reading-level-3) · [Formulas and interpretation · Korean](../4차/docs/확장분석_수식과해석.md)
+[Round 13 source](../13차/) · [Round 13 execution and pending conditions](docs/round13.md#reading-level-3) · [Formulas and interpretation · Korean](../4차/docs/확장분석_수식과해석.md)
 
 Revision 6 adds persisted-result, dashboard consistency and facility eligibility validation. Revision 6 is available in Korean and English. Real training remains stopped and paper outcomes are unmeasured. [Revision 6](../6차/docs/차수설명.md).
 
@@ -129,7 +130,7 @@ Revision 9 validates both saved summaries before combined analysis and checks ho
 | :---: | :---: | :--- | :--- |
 | **Round 12** | [Five levels](docs/round12.md) | [Detailed revision](../12차/docs/차수설명.md) | 200 controlled tests; real training stopped |
 
-| Latest revision | English | Korean | Status |
+| Revision | English | Korean | Status |
 | :---: | :---: | :--- | :--- |
 | **Round13** | [Five levels](docs/round13.md) | [Detailed revision](../13차/docs/차수설명.md) | 214 checks; real training stopped; evidence gaps remain |
 
