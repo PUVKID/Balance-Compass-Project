@@ -39,7 +39,7 @@ Deposits and monthly rent are separate targets; a monthly-rent prediction is con
 
 ## LEVEL 1 - Beginner
 
-[Next round: 5](round5.md#user-content-reading-level-1) · [한국어 · 같은 수준](../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-1)
+[Previous round: 3](round3.md#user-content-reading-level-1) · [Next round: 5](round5.md#user-content-reading-level-1) · [한국어 · 같은 수준](../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-1)
 
 A collected file is like a box of receipts: having the receipts does not mean a prediction has been tested.
 
@@ -64,7 +64,7 @@ A facility-data download is not a verified link to a home, and a current facilit
 
 ## LEVEL 2 - Explorer
 
-[Next round: 5](round5.md#user-content-reading-level-2) · [한국어 · 같은 수준](../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-2)
+[Previous round: 3](round3.md#user-content-reading-level-2) · [Next round: 5](round5.md#user-content-reading-level-2) · [한국어 · 같은 수준](../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-2)
 
 The pipeline separates source verification, feature construction, model selection, interval calibration and final evaluation.
 
@@ -88,7 +88,7 @@ Current public snapshots must not be relabeled as proven historical observations
 
 ## LEVEL 3 - Practitioner
 
-[Next round: 5](round5.md#user-content-reading-level-3) · [한국어 · 같은 수준](../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-3)
+[Previous round: 3](round3.md#user-content-reading-level-3) · [Next round: 5](round5.md#user-content-reading-level-3) · [한국어 · 같은 수준](../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-3)
 
 Use the round-4 execution specification as the command reference.
 
@@ -114,7 +114,7 @@ Use round-4 instructions for the new feature-expansion path, and distinguish sou
 
 ## LEVEL 4 - Advanced
 
-[Next round: 5](round5.md#user-content-reading-level-4) · [한국어 · 같은 수준](../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-4)
+[Previous round: 3](round3.md#user-content-reading-level-4) · [Next round: 5](round5.md#user-content-reading-level-4) · [한국어 · 같은 수준](../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-4)
 
 Round 4 separates raw-input preservation, public-source acquisition, feature validation/joining, spatial feature construction and exploratory modeling.
 
@@ -138,7 +138,7 @@ The same input, target, contracts and algorithm are necessary to interpret diffe
 
 ## LEVEL 5 - Expert
 
-[Next round: 5](round5.md#user-content-reading-level-5) · [한국어 · 같은 수준](../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-5)
+[Previous round: 3](round3.md#user-content-reading-level-5) · [Next round: 5](round5.md#user-content-reading-level-5) · [한국어 · 같은 수준](../../4%EC%B0%A8/docs/%EC%B0%A8%EC%88%98%EC%84%A4%EB%AA%85.md#user-content-reading-level-5)
 
 Strict joins require both a valid interval `[from, to)` and publication strictly before contract-day 00:00 Asia/Seoul. A timezone-less publication timestamp, ambiguous latest observation or duplicate source observation is rejected. The code checks declared timing and provenance; independent historical evidence remains necessary.
 

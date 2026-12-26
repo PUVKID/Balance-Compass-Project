@@ -49,11 +49,11 @@ Use round-4 instructions for the new feature-expansion path, and distinguish sou
 
 [Round 4 at this level](../round4.md#user-content-reading-level-3) · [Round 4 source](../../../4차/)
 
-| Earlier round · Korean | Same-level detail |
+| Earlier round | Same-level detail |
 | ---: | :---: |
-| 1 | [Round 1](../../../2차/history/1차/차수설명.md#user-content-reading-level-3) |
-| 2 | [Round 2](../../../2차/docs/차수설명.md#user-content-reading-level-3) |
-| 3 | [Round 3](../../../3차/docs/차수설명.md#user-content-reading-level-3) |
+| 1 | [Round 1 · English](../round1.md#user-content-reading-level-3) · [Korean](../../../2차/history/1차/차수설명.md#user-content-reading-level-3) |
+| 2 | [Round 2 · English](../round2.md#user-content-reading-level-3) · [Korean](../../../2차/docs/차수설명.md#user-content-reading-level-3) |
+| 3 | [Round 3 · English](../round3.md#user-content-reading-level-3) · [Korean](../../../3차/docs/차수설명.md#user-content-reading-level-3) |
 
 ## Round 5 · Data Acquisition
 

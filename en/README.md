@@ -86,9 +86,9 @@ Deposits and monthly rent are separate targets; a monthly-rent prediction is con
 
 | Research round | Scope | Detailed source | Comparison |
 | ---: | :--- | :--- | :--- |
-| 1 | Initial design and Rust money parser; no Python pipeline or dashboard yet | [Round 1 · Korean](../2차/history/1차/차수설명.md) | [Initial scope · Korean](../2차/history/1차/차수설명.md) |
-| 2 | Local research pipeline, evaluation and read-only dashboard; nationwide experiment incomplete | [Round 2 · Korean](../2차/docs/차수설명.md) | [1 → 2 · Korean](../2차/docs/차수비교.md) |
-| 3 | Strict inputs, target-specific summaries, locks/recovery, eight hypotheses and 15 evaluations | [Round 3 · Korean](../3차/docs/차수설명.md) | [2 → 3 · Korean](../3차/docs/차수비교.md) |
+| 1 | Initial design and Rust money parser; no Python pipeline or dashboard yet | [Round 1 · English](docs/round1.md) · [Round 1 · Korean](../2차/history/1차/차수설명.md) | [Initial scope · Korean](../2차/history/1차/차수설명.md) |
+| 2 | Local research pipeline, evaluation and read-only dashboard; nationwide experiment incomplete | [Round 2 · English](docs/round2.md) · [Round 2 · Korean](../2차/docs/차수설명.md) | [1 → 2 · Korean](../2차/docs/차수비교.md) |
+| 3 | Strict inputs, target-specific summaries, locks/recovery, eight hypotheses and 15 evaluations | [Round 3 · English](docs/round3.md) · [Round 3 · Korean](../3차/docs/차수설명.md) | [2 → 3 · Korean](../3차/docs/차수비교.md) |
 | 4 | Full-column preservation, public-source acquisition, time-aware feature joins and exploratory comparisons | [Round 4 · English](docs/round4.md) | [3 → 4 · Korean](../4차/docs/차수비교.md) |
 | 5 | MOIS/BOK/KAPT acquisition, exact complex linkage and current-coordinate validation; training stopped | [Round 5 · English](docs/round5.md) | [4 → 5 · Korean](../5차/docs/차수비교.md) |
 | 6 | Saved-prediction identity/split/mode validation, complete Seoul H5, dashboard consistency and facility eligibility | [Round 6 · English](docs/round6.md) | [5 → 6 · Korean](../6차/docs/차수비교.md) |
