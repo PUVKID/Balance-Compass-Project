@@ -36,7 +36,7 @@ The [published paper by Barber et al. (2023)](https://doi.org/10.1214/23-AOS2276
 
 [Full Korean preparation contract](../../13차/docs/13차_연구준비.md) · [Related work and source links](../../13차/docs/13차_문헌비교.md) · [Formulas](../../13차/docs/논문_가설과_수식.md) · [Full diff](../../13차/docs/전체차이.diff)
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 ## LEVEL 1 - Beginner
 
@@ -54,9 +54,9 @@ Preparation checks data and execution without running real training.
 | **31 unknown clusters** | Building identity lacks evidence | Do not invent IDs or silently remove rows |
 | **Missing evidence** | Record failure or unmeasured output | Do not turn it into zero error |
 
-[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level1.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-1) · [Previous round](round12.md#reading-level-1)
+[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level1.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-1) · [Previous round](round12.md#user-content-reading-level-1)
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
 
@@ -74,9 +74,9 @@ Acquiring a current source does not establish its historical availability.
 | **Expanded experiment** | Building, access, population and market groups | Exploratory intervals; qualified features required |
 | **Join diagnostics** | Same rows, publication cutoff, missingness by split | Preserve denominators |
 
-[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level2.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-2) · [Previous round](round12.md#reading-level-2)
+[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level2.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-2) · [Previous round](round12.md#user-content-reading-level-2)
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner
 
@@ -92,9 +92,9 @@ Build Rust, run the regression suite, then use `research_readiness --audit --out
 | **Readiness report** | Exit2 when evidence gaps remain | Not training approval |
 | **Regression suite** | 214 tests in 23.453 seconds (exit 0) | Synthetic/controlled checks, not real performance |
 
-[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level3.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-3) · [Previous round](round12.md#reading-level-3)
+[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level3.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-3) · [Previous round](round12.md#user-content-reading-level-3)
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced
 
@@ -110,9 +110,9 @@ The expansion path now shares `research_code_snapshot` at entry and before publi
 | **Aggregate validator** | Eight splits and all row/cluster denominators | Reject partial, nonfinite, boolean or inconsistent counts |
 | `inspect_join` | As-of filter and target/split missingness | Does not certify source history or linkage truth |
 
-[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level4.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-4) · [Previous round](round12.md#reading-level-4)
+[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level4.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-4) · [Previous round](round12.md#user-content-reading-level-4)
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
 
@@ -130,7 +130,7 @@ Expanded comparisons condition comparator algorithms on the full-model selection
 | **Cluster uncertainty** | Three jeonse and one monthly test cluster IDs unknown | No complete full-test cluster CI approval |
 | **Related work and stability** | Four primary abstract pages;50 plot renders in5 processes | No novelty certification, native root-cause repair or full-load guarantee |
 
-[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level5.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#reading-level-5) · [Previous round](round12.md#reading-level-5)
+[Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level5.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-5) · [Previous round](round12.md#user-content-reading-level-5)
 
 Two additional join regressions reproduced internal TypeError/AttributeError for complex rent and mixed-timezone dates.
 

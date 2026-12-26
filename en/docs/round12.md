@@ -48,7 +48,7 @@ No manuscript or absolute defect-free claim is made.
 
 [Full Korean contract](../../12차/docs/12차_설계구조검증.md) · [Formulas and citations](../../12차/docs/논문_가설과_수식.md) · [Full diff](../../12차/docs/전체차이.diff).
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 ## LEVEL 1 - Beginner
 
@@ -70,7 +70,7 @@ Raw contracts now use the same strict CSV contract as stored results.
 
 Source numbers are also rejected if conversion would produce infinity.
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
 
@@ -92,7 +92,7 @@ Require a timezone on acquisition timestamps. Compare the research-code file inv
 
 Source-number validation checks both Decimal finiteness and the converted float.
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner
 
@@ -113,7 +113,7 @@ Use Python 3.12 and fixed dependencies. Build the parser with `scripts/build_rus
 
 Two source-number regressions cover overflow rejection and valid formatted, integer, empty and large finite values.
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced
 
@@ -133,7 +133,7 @@ Two source-number regressions cover overflow rejection and valid formatted, inte
 
 `national_sources.number` checks `math.isfinite` after float conversion and preserves its integer path.
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
 
