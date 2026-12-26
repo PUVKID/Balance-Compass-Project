@@ -66,7 +66,7 @@
 
 | 차수 | 자료 | 설명 | 직전 비교 |
 | :---: | :---: | :---: | :---: |
-| **16차** | [Source](16차/) | [LEVEL 1–5](16차/docs/차수설명.md) | [Compare](16차/comparison.md) |
+| **16차** | [자료](16차/) | [레벨 1~5](16차/docs/차수설명.md) | [직전 비교](16차/comparison.md) |
 
 <details>
 <summary><strong>13차까지의 당시 연구·검증 기록</strong></summary>
