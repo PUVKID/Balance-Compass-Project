@@ -157,7 +157,7 @@ No hypothesis, effect threshold, statistic or literature citation was added by t
 |---|---|---|
 | Full Seoul population | Exact complete ID set and paired actual values/date/region/cluster checks | Prevents post hoc subset comparisons; does not establish model quality |
 | Count/metric aggregation | `Σn_g=n`, `MAE=Σn_g MAE_g/n`, `coverage=Σn_g coverage_g/n` | Integrity checks on saved summaries |
-| Error identities | `MAE=Σ|y−ŷ|/n`, `RMSE=√(Σ(y−ŷ)²/n)`, `RMSE≥MAE` | Formula and hypothesis thresholds unchanged |
+| Error identities | `MAE=Σ\|y−ŷ\|/n`, `RMSE=√(Σ(y−ŷ)²/n)`, `RMSE≥MAE` | Formula and hypothesis thresholds unchanged |
 | CI and decisions | Finite ordered CI; coherent status and decision direction | Percentile CI need not contain the point estimate |
 | Mode and measurement | REAL/SYNTHETIC only; all-null effects mean unmeasured artifacts | Synthetic effects do not support paper hypotheses |
 | Historical facility use | Hash-bound full-report recalculation and no backward validity | Does not prove physical identity, historical operation/publication or completeness |
