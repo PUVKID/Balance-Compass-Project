@@ -51,7 +51,7 @@ The 48-month, 4,845,086-row audit is an earlier Round 8 observation, not a new f
 
 Known limits remain: 31 eligible rows lack cluster identity; independent location ground truth and complete contract-time facility, population and rental-data vintages are unproven. No IDs were fabricated and no observations were silently removed. Model performance, hypothesis support and manuscript completion are unmeasured. [Full Korean validation contract](../../9차/docs/9차_결과대조.md) · [Formulas and citations](../../9차/docs/논문_가설과_수식.md) · [Full source diff](../../9차/docs/전체차이.diff).
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 ## LEVEL 1 - Beginner
 
@@ -73,7 +73,7 @@ Different predictions are expected when a different model is trained.
 
 [English project guide](levels/level1.md) · [한국어 같은 수준](../../9차/docs/차수설명.md#user-content-reading-level-1) · [Previous round at this level](round8.md#user-content-reading-level-1)
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
 
@@ -95,7 +95,7 @@ Row order and model predictions may differ.
 
 [English project guide](levels/level2.md) · [한국어 같은 수준](../../9차/docs/차수설명.md#user-content-reading-level-2) · [Previous round at this level](round8.md#user-content-reading-level-2)
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner
 
@@ -118,7 +118,7 @@ A passing suite is not measured research performance and does not authorize rest
 
 [English project guide](levels/level3.md) · [한국어 같은 수준](../../9차/docs/차수설명.md#user-content-reading-level-3) · [Previous round at this level](round8.md#user-content-reading-level-3)
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced
 
@@ -141,7 +141,7 @@ The exact validated summary bytes are preserved. write_research_results indexes 
 
 [English project guide](levels/level4.md) · [한국어 같은 수준](../../9차/docs/차수설명.md#user-content-reading-level-4) · [Previous round at this level](round8.md#user-content-reading-level-4)
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
 

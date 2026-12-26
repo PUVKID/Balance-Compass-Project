@@ -35,7 +35,7 @@ Deposits and monthly rent are separate targets; a monthly-rent prediction is con
 | **Existing hypotheses** | Add fixed-algorithm, paired information-group comparisons | Exploratory intervals remain separate |
 | **Technical checks** | 100 total, including 19 new checks | Synthetic technical evidence, not real-data performance |
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 ## LEVEL 1 - Beginner
 
@@ -60,7 +60,7 @@ A facility-data download is not a verified link to a home, and a current facilit
 
 [Same-level guide](levels/level1.md) · [Korean round detail](../../4차/docs/차수설명.md#user-content-reading-level-1) · [Full 3 → 4 comparison · Korean](../../4차/docs/차수비교.md)
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
 
@@ -84,7 +84,7 @@ Current public snapshots must not be relabeled as proven historical observations
 
 [Same-level guide](levels/level2.md) · [Korean round detail](../../4차/docs/차수설명.md#user-content-reading-level-2) · [Full 3 → 4 comparison · Korean](../../4차/docs/차수비교.md)
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner
 
@@ -110,7 +110,7 @@ Use round-4 instructions for the new feature-expansion path, and distinguish sou
 
 [Same-level guide](levels/level3.md) · [Korean round detail](../../4차/docs/차수설명.md#user-content-reading-level-3) · [Full 3 → 4 comparison · Korean](../../4차/docs/차수비교.md)
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced
 
@@ -134,7 +134,7 @@ The same input, target, contracts and algorithm are necessary to interpret diffe
 
 [Same-level guide](levels/level4.md) · [Korean round detail](../../4차/docs/차수설명.md#user-content-reading-level-4) · [Full 3 → 4 comparison · Korean](../../4차/docs/차수비교.md)
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
 

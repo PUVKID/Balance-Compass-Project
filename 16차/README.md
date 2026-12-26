@@ -18,7 +18,7 @@
 
 현재 연구와 논문을 마친 뒤 연구 작업을 종료하며, 이후 새 실험은 시작하지 않는다. [English](../en/16차/README.md)은 같은 연구 범위와 해석 한계를 사용한다.
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 ## LEVEL 1 Beginner
 
@@ -35,7 +35,7 @@
 
 좋은 결과뿐 아니라 비용에 민감한 결과, 부정적 비교, 수렴 경고도 함께 보고한다.
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 ## LEVEL 2 Explorer
 
@@ -52,7 +52,7 @@
 
 이전 정규화 과정에서 전체 기간을 파싱했을 가능성과 당시 사람의 열람 여부 미확인도 보존한다.
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 ## LEVEL 3 Practitioner
 
@@ -71,7 +71,7 @@
 
 로컬 경로나 비공개 파일을 공개 저장소에서 이용할 수 있는 링크처럼 표시하지 않는다.
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 ## LEVEL 4 Advanced
 
@@ -90,7 +90,7 @@
 
 코드 설명과 원고에서 둘을 섞지 않는다.
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 ## LEVEL 5 Expert
 

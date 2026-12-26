@@ -16,7 +16,7 @@
 
 **Real training remains stopped; the eight hypotheses have no measured real-data results.** This round repairs seven reproduced errors and one artifact-status inconsistency. It does not add training, data acquisition, a completed manuscript, a publication, a PDF or a release.
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 ## LEVEL 1 - Beginner
 
@@ -49,7 +49,7 @@ Final features, historical evidence, resource validation and a completed trainin
 
 [Same-level guide](levels/level1.md) · [Round 5](round5.md#user-content-reading-level-1) · [Facility observations](#user-content-facility-observations)
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
 
@@ -80,7 +80,7 @@ Railways and KAPT have no eligible rows at either audit date under these policie
 
 [Same-level guide](levels/level2.md) · [Round 5](round5.md#user-content-reading-level-2) · [Facility observations](#user-content-facility-observations)
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner
 
@@ -116,7 +116,7 @@ The 145 technical checks include controlled inputs; they measure neither paper p
 
 [Same-level guide](levels/level3.md) · [Round 5](round5.md#user-content-reading-level-3) · [Korean verification contract](../../6차/docs/6차_검증계약.md)
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced
 
@@ -143,7 +143,7 @@ Facility values with unproven history cannot have `valid_from` earlier than the 
 
 [Same-level guide](levels/level4.md) · [Round 5](round5.md#user-content-reading-level-4) · [Facility observations](#user-content-facility-observations)
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
 

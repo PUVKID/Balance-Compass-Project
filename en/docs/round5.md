@@ -16,7 +16,7 @@
 
 **Real-data training remains stopped.** This round acquires and checks source data; it does not report measured predictive performance, a completed manuscript, or a publication. The existing eight hypotheses and 15 target-specific evaluations remain unchanged.
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 ## LEVEL 1 - Beginner
 
@@ -77,7 +77,7 @@ Training remains stopped.
 
 [Same-level guide](levels/level1.md) · [Round 4 at this level](round4.md#user-content-reading-level-1)
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
 
@@ -147,7 +147,7 @@ Eight hypotheses and 15 evaluations remain separate from exploratory comparisons
 
 [Same-level guide](levels/level2.md) · [Round 4 at this level](round4.md#user-content-reading-level-2)
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner
 
@@ -213,7 +213,7 @@ Keep `feature_ready=false` and `historical_availability_proven=false`. Historica
 
 [Same-level guide](levels/level3.md) · [Round 4 at this level](round4.md#user-content-reading-level-3)
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced
 
@@ -261,7 +261,7 @@ A dependency graph or passing tests does not establish historical truth or measu
 
 [Same-level guide](levels/level4.md) · [Round 4 at this level](round4.md#user-content-reading-level-4)
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
 

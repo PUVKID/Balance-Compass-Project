@@ -26,7 +26,7 @@ A subsequent repair checks the input and engine again after combined analysis, b
 | **LEVEL 4 - Advanced** | [Inspect implementation boundaries](#user-content-reading-level-4) |
 | **LEVEL 5 - Expert** | [Interpret dependence and historical evidence](#user-content-reading-level-5) |
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 ## LEVEL 1 - Beginner
 
@@ -53,7 +53,7 @@ The 31 eligible contracts with unknown clusters stay unknown; the program does n
 
 [Full audit evidence](#user-content-shared-audit-evidence) · [Project at this level](levels/level1.md) · [한국어 · same level](../../8차/docs/차수설명.md#user-content-reading-level-1)
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
 
@@ -80,7 +80,7 @@ The inventory distinguishes acquired, quarantined and candidate sources from app
 
 [Full counts and splits](#user-content-shared-audit-evidence) · [Project at this level](levels/level2.md) · [한국어 · same level](../../8차/docs/차수설명.md#user-content-reading-level-2)
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner
 
@@ -118,7 +118,7 @@ The first full-suite attempt in a general Python environment lacked project depe
 
 [Completion repair · Korean](../../8차/docs/8차_전수검증.md#user-content-analysis-completion-guard) · [Project at this level](levels/level3.md) · [한국어 · same level](../../8차/docs/차수설명.md#user-content-reading-level-3)
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced
 
@@ -146,7 +146,7 @@ The table remains quarantined and is not independent linkage truth.
 
 [Full source inventory · Korean](../../8차/docs/국내자료_출처목록.json) · [Project at this level](levels/level4.md) · [한국어 · same level](../../8차/docs/차수설명.md#user-content-reading-level-4)
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
 

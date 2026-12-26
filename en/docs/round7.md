@@ -16,7 +16,7 @@
 
 **Real training remains stopped.** This round repairs reproduced input-boundary errors without training models, acquiring new sources or producing measured hypothesis outcomes. The existing eight hypotheses, 15 evaluations, formulas and citations remain unchanged.
 
-<a id="reading-level-1"></a>
+<div id="reading-level-1"></div>
 
 ## LEVEL 1 - Beginner
 
@@ -43,7 +43,7 @@ A normal controlled test input is separate from real readiness. Final features, 
 
 [Same-level guide](levels/level1.md) · [Round 6](round6.md#user-content-reading-level-1) · [Shared domains and evidence](#user-content-shared-contract)
 
-<a id="reading-level-2"></a>
+<div id="reading-level-2"></div>
 
 ## LEVEL 2 - Explorer
 
@@ -70,7 +70,7 @@ Real/synthetic mode, declared targets, fixed dates, complete Seoul IDs and sourc
 
 [Same-level guide](levels/level2.md) · [Round 6](round6.md#user-content-reading-level-2) · [Shared domains and evidence](#user-content-shared-contract)
 
-<a id="reading-level-3"></a>
+<div id="reading-level-3"></div>
 
 ## LEVEL 3 - Practitioner
 
@@ -98,7 +98,7 @@ Inspect `experiment_readiness=not_evaluated`, `training_started=false` and the u
 
 [Same-level guide](levels/level3.md) · [Round 6](round6.md#user-content-reading-level-3) · [Korean input contract](../../7차/docs/7차_입력무결성.md)
 
-<a id="reading-level-4"></a>
+<div id="reading-level-4"></div>
 
 ## LEVEL 4 - Advanced
 
@@ -122,7 +122,7 @@ Missing cluster values may keep uncertainty unavailable, but a missing cluster c
 
 [Same-level guide](levels/level4.md) · [Round 6](round6.md#user-content-reading-level-4)
 
-<a id="reading-level-5"></a>
+<div id="reading-level-5"></div>
 
 ## LEVEL 5 - Expert
 
