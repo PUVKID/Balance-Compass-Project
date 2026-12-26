@@ -2,7 +2,7 @@
 
 <!-- portfolio-doc-nav:start -->
 
-[프로젝트 개요](../README.md) · [English](../en/16%EC%B0%A8/README.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project&view=doc&file=16%EC%B0%A8%2FREADME.md)
+[프로젝트 개요](../README.md) · [16차 영어 문서](../en/docs/balance16.md) · [포트폴리오에서 보기 ↗](https://puvkid.github.io/PUVKID/?lang=ko#project=Balance-Compass-Project&view=doc&file=16%EC%B0%A8%2FREADME.md)
 
 **읽기 수준** · [1 입문](#user-content-reading-level-1) · [2 초급](#user-content-reading-level-2) · [3 중급](#user-content-reading-level-3) · [4 고급](#user-content-reading-level-4) · [5 전문가](#user-content-reading-level-5)
 
@@ -16,13 +16,13 @@
 
 결과를 보고 후보를 추가하거나 유리한 결과만 별도 논문으로 분리하지 않는다.
 
-현재 연구와 논문을 마친 뒤 연구 작업을 종료하며, 이후 새 실험은 시작하지 않는다. [English](../en/16차/README.md)은 같은 연구 범위와 해석 한계를 사용한다.
+현재 연구와 논문을 마친 뒤 연구 작업을 종료하며, 이후 새 실험은 시작하지 않는다. [16차 영어 문서](../en/docs/balance16.md)도 같은 연구 범위와 해석 한계를 사용한다.
 
 <div id="reading-level-1"></div>
 
 ## LEVEL 1 Beginner
 
-[English at this level](../en/16차/README.md#user-content-reading-level-1) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-1)
+[같은 수준 영어로 읽기](../en/docs/balance16.md#user-content-reading-level-1) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-1)
 
 | 질문 | 연구에서 하는 일 | 해석 범위 |
 | :---: | :--- | :--- |
@@ -39,7 +39,7 @@
 
 ## LEVEL 2 Explorer
 
-[English at this level](../en/16차/README.md#user-content-reading-level-2) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-2)
+[같은 수준 영어로 읽기](../en/docs/balance16.md#user-content-reading-level-2) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-2)
 
 | 단계 | 입력과 처리 | 출력 |
 | :---: | :--- | :--- |
@@ -56,7 +56,7 @@
 
 ## LEVEL 3 Practitioner
 
-[English at this level](../en/16차/README.md#user-content-reading-level-3) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-3)
+[같은 수준 영어로 읽기](../en/docs/balance16.md#user-content-reading-level-3) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-3)
 
 | 고정 범위 | 선언값 | 확인할 산출물 |
 | :---: | :--- | :--- |
@@ -75,7 +75,7 @@
 
 ## LEVEL 4 Advanced
 
-[English at this level](../en/16차/README.md#user-content-reading-level-4) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-4)
+[같은 수준 영어로 읽기](../en/docs/balance16.md#user-content-reading-level-4) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-4)
 
 | 구성 | 핵심 계약 | 별도로 검토할 실패 경계 |
 | :---: | :--- | :--- |
@@ -94,7 +94,7 @@
 
 ## LEVEL 5 Expert
 
-[English at this level](../en/16차/README.md#user-content-reading-level-5) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-5)
+[같은 수준 영어로 읽기](../en/docs/balance16.md#user-content-reading-level-5) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-5)
 
 | 주장 또는 증거 | 허용되는 해석 | 확대하지 않는 범위 |
 | :---: | :--- | :--- |
