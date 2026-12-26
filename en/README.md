@@ -132,9 +132,9 @@ Revision 9 validates both saved summaries before combined analysis and checks ho
 
 | Revision | English | Korean | Status |
 | :---: | :---: | :--- | :--- |
-| **Round13** | [Five levels](docs/round13.md) | [Detailed revision](../13차/docs/차수설명.md) | 214 checks; real training stopped; evidence gaps remain |
+| **Round 13** | [Five levels](docs/round13.md) | [Detailed revision](../13차/docs/차수설명.md) | 214 checks; real training stopped; evidence gaps remain |
 
-Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
+Round 13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
 
 Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
 

@@ -89,7 +89,7 @@ Build Rust, run the regression suite, then use `research_readiness --audit --out
 | Area | Condition or behavior | Boundary |
 | :--- | :--- | :--- |
 | **Repeated full audit** | 48 months and 4,845,086 rows | 2,857,449 eligible and31 unknown clusters preserved |
-| **Readiness report** | Exit2 when evidence gaps remain | Not training approval |
+| **Readiness report** | Exit code 2 when evidence gaps remain | Not training approval |
 | **Regression suite** | 214 tests in 23.453 seconds (exit 0) | Synthetic/controlled checks, not real performance |
 
 [Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level3.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-3) · [Previous round](round12.md#user-content-reading-level-3)
@@ -128,7 +128,7 @@ Expanded comparisons condition comparator algorithms on the full-model selection
 | :--- | :--- | :--- |
 | **Snapshot evaluation** | Historical label vintages unproven; test aggregates already inspected | No blind preregistration or live forecasting claim |
 | **Cluster uncertainty** | Three jeonse and one monthly test cluster IDs unknown | No complete full-test cluster CI approval |
-| **Related work and stability** | Four primary abstract pages;50 plot renders in5 processes | No novelty certification, native root-cause repair or full-load guarantee |
+| **Related work and stability** | Four primary-source abstracts and 50 plot renders in five isolated processes | No novelty certification, native root-cause repair or full-load guarantee |
 
 [Common evidence and limits](../../13차/docs/13차_연구준비.md) · [English project guide](levels/level5.md) · [한국어 같은 수준](../../13차/docs/차수설명.md#user-content-reading-level-5) · [Previous round](round12.md#user-content-reading-level-5)
 
@@ -154,6 +154,6 @@ Distinct gradients, labels and units are applied to progress, model-error and sp
 
 Light/dark, single-column small-screen CSS and reduced motion are retained.
 
-Twenty-two separate controlled JavaScript checks passed; desktop rendering, round13 identity, 48/48 collection, 0/2 evaluated targets, stopped status, four distinct gradients, no horizontal overflow, theme/navigation and no app warnings/errors were observed.
+Twenty-two separate controlled JavaScript checks passed; desktop rendering, Round 13 identity, 48/48 collection, 0/2 evaluated targets, stopped status, four distinct gradients, no horizontal overflow, theme/navigation and no app warnings/errors were observed.
 
 Mobile viewport rendering was not tested. These checks are separate from the 214 Python tests.

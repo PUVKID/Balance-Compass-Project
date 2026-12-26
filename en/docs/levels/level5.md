@@ -140,7 +140,9 @@ It establishes no real predictive performance, historical availability, surveyed
 
 [Round 11 at this level](../round11.md#user-content-reading-level-5) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-5) · [Round 11 source](../../../11차/)
 
-## Round12 record
+<div id="round12-record"></div>
+
+## Round 12 record
 
 Strict parsing and code-file consistency do not establish empirical validity.
 
@@ -168,11 +170,11 @@ Expanded comparisons condition comparator algorithms on the full-model selection
 | :--- | :--- | :--- |
 | **Snapshot evaluation** | Historical label vintages unproven; test aggregates already inspected | No blind preregistration or live forecasting claim |
 | **Cluster uncertainty** | Three jeonse and one monthly test cluster IDs unknown | No complete full-test cluster CI approval |
-| **Related work and stability** | Four primary abstract pages;50 plot renders in5 processes | No novelty certification, native root-cause repair or full-load guarantee |
+| **Related work and stability** | Four primary-source abstracts and 50 plot renders in five isolated processes | No novelty certification, native root-cause repair or full-load guarantee |
 
 [Round 13 at this level](../round13.md#user-content-reading-level-5) · [한국어 같은 수준](../../../13차/docs/차수설명.md#user-content-reading-level-5) · [Round 13 source](../../../13차/)
 
-Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
+Round 13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
 
 Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
 

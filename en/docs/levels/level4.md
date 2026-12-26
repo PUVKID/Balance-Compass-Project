@@ -136,7 +136,9 @@ Before writing output, join_features checks all three generated column names for
 
 [Round 11 at this level](../round11.md#user-content-reading-level-4) · [한국어 같은 수준](../../../11차/docs/차수설명.md#user-content-reading-level-4) · [Round 11 source](../../../11차/)
 
-## Round12 record
+<div id="round12-record"></div>
+
+## Round 12 record
 
 `read_manifest` reuses `input_contracts.strict_csv`. The engine and runner share `runtime.research_code_snapshot`, avoiding a guard that only checks engine.py while other research modules change.
 
@@ -164,7 +166,7 @@ The expansion path now shares `research_code_snapshot` at entry and before publi
 
 [Round 13 at this level](../round13.md#user-content-reading-level-4) · [한국어 같은 수준](../../../13차/docs/차수설명.md#user-content-reading-level-4) · [Round 13 source](../../../13차/)
 
-Round13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
+Round 13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
 
 Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
 
