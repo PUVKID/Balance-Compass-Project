@@ -20,7 +20,9 @@
 
 <div id="reading-level-1"></div>
 
-## LEVEL 1 Beginner
+<div id="level-1-beginner"></div>
+
+## 레벨 1 · 입문
 
 [같은 수준 영어로 읽기](../en/docs/balance16.md#user-content-reading-level-1) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-1)
 
@@ -37,7 +39,9 @@
 
 <div id="reading-level-2"></div>
 
-## LEVEL 2 Explorer
+<div id="level-2-explorer"></div>
+
+## 레벨 2 · 초급
 
 [같은 수준 영어로 읽기](../en/docs/balance16.md#user-content-reading-level-2) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-2)
 
@@ -54,7 +58,9 @@
 
 <div id="reading-level-3"></div>
 
-## LEVEL 3 Practitioner
+<div id="level-3-practitioner"></div>
+
+## 레벨 3 · 중급
 
 [같은 수준 영어로 읽기](../en/docs/balance16.md#user-content-reading-level-3) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-3)
 
@@ -73,7 +79,9 @@
 
 <div id="reading-level-4"></div>
 
-## LEVEL 4 Advanced
+<div id="level-4-advanced"></div>
+
+## 레벨 4 · 고급
 
 [같은 수준 영어로 읽기](../en/docs/balance16.md#user-content-reading-level-4) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-4)
 
@@ -92,7 +100,9 @@
 
 <div id="reading-level-5"></div>
 
-## LEVEL 5 Expert
+<div id="level-5-expert"></div>
+
+## 레벨 5 · 전문가
 
 [같은 수준 영어로 읽기](../en/docs/balance16.md#user-content-reading-level-5) · [이전: 15차](../15차/docs/차수설명.md#user-content-reading-level-5)
 
