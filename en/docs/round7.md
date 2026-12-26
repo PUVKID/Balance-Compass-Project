@@ -162,7 +162,7 @@ Independent physical facility identities, historical operation/publication recor
 
 [Same-level guide](levels/level5.md) · [Round 6](round6.md#user-content-reading-level-5)
 
-<a id="shared-contract"></a>
+<div id="shared-contract"></div>
 
 ## Feature Domains and Shared Evidence
 

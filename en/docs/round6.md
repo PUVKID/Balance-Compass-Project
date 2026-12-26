@@ -178,7 +178,7 @@ Final feature/comparison freeze, independent linkage truth labels, physical faci
 
 [Same-level guide](levels/level5.md) · [Round 5](round5.md#user-content-reading-level-5)
 
-<a id="facility-observations"></a>
+<div id="facility-observations"></div>
 
 ## Facility Observations · Shared Audit Reference
 
