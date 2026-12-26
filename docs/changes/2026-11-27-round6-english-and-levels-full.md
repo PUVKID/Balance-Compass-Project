@@ -1492,7 +1492,7 @@ index 0000000..27397fc
 +Prepare Python 3.12, the fixed `requirements.txt` and `requirements_acquire.txt` environment, and the Rust amount parser. Run from `6차/`. With the existing local sources available, the following commands create eight facility reports and a manifest in a **new output directory** and run controlled implementation tests. They do not resume training or acquire new data. The example project path must match the actual local source layout.
 +
 +```powershell
-+python -B -X utf8 scripts/audit_facility_eligibility.py --project "E:/2026/Balance Compass Project" --output "검증 근거/시설자격_실측" --as-of 2026-11-27 --reference-start 2026-01-01
++python -B -X utf8 scripts/audit_facility_eligibility.py --project "." --output "검증 근거/시설자격_실측" --as-of 2026-11-27 --reference-start 2026-01-01
 +$env:OMP_NUM_THREADS='2'
 +$env:OPENBLAS_NUM_THREADS='2'
 +$env:MKL_NUM_THREADS='2'
