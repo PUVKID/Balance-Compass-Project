@@ -18,7 +18,7 @@
 | **External tables** | 14 CSVs and 427,418 rows, with the previous nine-field projection preserved | Not all raw responses or historical vintages |
 | **Expansion** | Shared code snapshot guard before final publication | Two RED failures repaired |
 | **Preparation** | Aggregate consistency and split-level feature missingness | No evidence or training approval |
-| **Technical checks** | 214 tests in 23.453 seconds (exit 0) and 50 plots in five isolated processes | No real model fitting or performance |
+| **Technical checks** | All 214 Python regression tests passed in 23.453 seconds (exit code 0). Five isolated processes each produced 10 PNGs in memory, for 50 successful renders. | Real-data model fitting and predictive performance were outside these checks. |
 
 The eight prespecified hypotheses, 15 evaluations, formulas, scientific thresholds and splits remained in place. Primary narrative H1/H3/H5 does not reduce multiplicity.
 
@@ -134,7 +134,7 @@ Expanded comparisons condition comparator algorithms on the full-model selection
 
 Two additional join regressions reproduced internal TypeError/AttributeError for complex rent and mixed-timezone dates.
 
-Explicit real-value and datetime validation now rejects them as ValueError. Preparation/join tests total12 plus2 expansion guards, giving214 total regression tests.
+Inputs outside the supported real-number and datetime types now raise ValueError. The 214-test suite includes 12 preparation and join tests plus two expansion safeguards.
 
 ### Additional boundary and dashboard checks
 
@@ -156,4 +156,4 @@ Light/dark, single-column small-screen CSS and reduced motion are retained.
 
 Twenty-two separate controlled JavaScript checks passed; desktop rendering, Round 13 identity, 48/48 collection, 0/2 evaluated targets, stopped status, four distinct gradients, no horizontal overflow, theme/navigation and no app warnings/errors were observed.
 
-Mobile viewport rendering was not tested. These checks are separate from the 214 Python tests.
+Rendering in a browser at small-screen sizes was untested. The 22 JavaScript checks and desktop observation were separate from the 214 Python regression tests.

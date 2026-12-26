@@ -132,10 +132,10 @@ Revision 9 validates both saved summaries before combined analysis and checks ho
 
 | Revision | English | Korean | Status |
 | :---: | :---: | :--- | :--- |
-| **Round 13** | [Five levels](docs/round13.md) | [Detailed revision](../13차/docs/차수설명.md) | 214 checks; real training stopped; evidence gaps remain |
+| **Round 13** | [Five levels](docs/round13.md) | [Detailed revision](../13차/docs/차수설명.md) | 214 Python regression tests passed. Real-data training remained stopped. |
 
-Round 13 adds 1-second status checks and distinct-gradient bars based on actual completed/total units.
+The Round 13 dashboard checks status every second and shows completed and total units. It labels unknown totals and shows when training has stopped.
 
-Unknown progress and the training stop remain explicit. Separate UI logic checks:22 passed; desktop observed; mobile viewport not tested.
+Separately, all 22 JavaScript dashboard tests passed, and the display was checked in a desktop browser. Rendering in a browser at small-screen sizes was untested.
 
 </details>
