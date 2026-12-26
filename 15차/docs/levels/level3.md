@@ -3,7 +3,9 @@
 <p><a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A81.md">LEVEL 1</a> &nbsp;·&nbsp; <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A82.md">LEVEL 2</a> &nbsp;·&nbsp; <strong><a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A83.md">LEVEL 3</a></strong> &nbsp;·&nbsp; <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A84.md">LEVEL 4</a> &nbsp;·&nbsp; <a href="../../../docs/%EC%9D%BD%EA%B8%B0%EC%95%88%EB%82%B4/%EB%A0%88%EB%B2%A85.md">LEVEL 5</a></p>
 <!-- ky-reader:end -->
 
-# LEVEL 3 - Practitioner · 거래비용·예측 불확실성을 고려한 금융 배분
+<div id="level-3---practitioner--거래비용예측-불확실성을-고려한-금융-배분"></div>
+
+# 레벨 3 · 중급 · 거래비용·예측 불확실성을 고려한 금융 배분
 
 [차수 홈](../../README.md) · [English](../../en/round15-level3.md)
 
