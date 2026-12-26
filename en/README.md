@@ -98,7 +98,7 @@ Deposits and monthly rent are separate targets; a monthly-rent prediction is con
 | 10 | Preserve spatial values under duplicate row labels; reject mixed identifier types and generated-column collisions | [Round 10 · English](docs/round10.md) | [9 → 10 · Korean](../10차/docs/차수비교.md) |
 | 11 | Performance calculation boundaries | [Round 11 · English](docs/round11.md) · [Korean](../11차/docs/차수설명.md) | [10→11 · Korean](../11차/docs/차수비교.md) |
 | 12 | Strict raw inputs and shared research-code guards | [Round 12 · English](docs/round12.md) · [Korean](../12차/docs/차수설명.md) | [11→12 · Korean](../12차/docs/차수비교.md) |
-| 13 | Read-only research preparation and full re-audit | [Round13 · English](docs/round13.md) · [Korean](../13차/docs/차수설명.md) | [12→13 · Korean](../13차/docs/차수비교.md) |
+| 13 | Read-only research preparation and full re-audit | [Round 13 · English](docs/round13.md) · [Korean](../13차/docs/차수설명.md) | [12→13 · Korean](../13차/docs/차수비교.md) |
 
 Rounds 1–3 remain in Korean and are explicitly labeled. Rounds 4–13 and the five current reading guides have English explanations.
 
