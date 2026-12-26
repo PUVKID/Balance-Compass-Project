@@ -37,7 +37,7 @@
 
 과거 클라우드 V10과 로컬 새 연구의 번호는 별개다. 과거 파일·데이터 실물 없이 3~10차를 새로 만들지 않는다. 현재 공개 소스는 새 연구 1차에서 확인한 설계와 Rust 원본을 보존하며 2차 실행 경로를 사용한다.
 
-<details><summary>LEVEL 1 - Beginner · 연구와 결과 읽기</summary>
+<details><summary>레벨 1 · 입문 · 연구와 결과 읽기</summary>
 <a id="reading-level-1"></a>
 
 [같은 수준의 1차](history/1차/차수설명.md#user-content-reading-level-1) · [2차 전체 안내](docs/읽기안내/레벨1.md)
@@ -57,7 +57,7 @@
 
 </details>
 
-<details><summary>LEVEL 2 - Explorer · 자료와 실행 흐름</summary>
+<details><summary>레벨 2 · 초급 · 자료와 실행 흐름</summary>
 <a id="reading-level-2"></a>
 
 [같은 수준의 1차](history/1차/차수설명.md#user-content-reading-level-2) · [2차 전체 안내](docs/읽기안내/레벨2.md)
@@ -78,7 +78,7 @@
 
 </details>
 
-<details><summary>LEVEL 3 - Practitioner · 실행과 오류 처리</summary>
+<details><summary>레벨 3 · 중급 · 실행과 오류 처리</summary>
 <a id="reading-level-3"></a>
 
 [같은 수준의 1차](history/1차/차수설명.md#user-content-reading-level-3) · [2차 전체 안내](docs/읽기안내/레벨3.md)
@@ -99,7 +99,7 @@ Python 3.12와 의존성, Rust MSVC 빌드 환경을 준비한다. 먼저 Rust �
 
 </details>
 
-<details><summary>LEVEL 4 - Advanced · 분할과 모델 검토</summary>
+<details><summary>레벨 4 · 고급 · 분할과 모델 검토</summary>
 <a id="reading-level-4"></a>
 
 [같은 수준의 1차](history/1차/차수설명.md#user-content-reading-level-4) · [2차 전체 안내](docs/읽기안내/레벨4.md)
@@ -120,7 +120,7 @@ Python 3.12와 의존성, Rust MSVC 빌드 환경을 준비한다. 먼저 Rust �
 
 </details>
 
-<details><summary>LEVEL 5 - Expert · 재현과 통계 가정</summary>
+<details><summary>레벨 5 · 전문가 · 재현과 통계 가정</summary>
 <a id="reading-level-5"></a>
 
 [같은 수준의 1차](history/1차/차수설명.md#user-content-reading-level-5) · [2차 전체 안내](docs/읽기안내/레벨5.md)
