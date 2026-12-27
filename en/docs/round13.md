@@ -120,7 +120,7 @@ The expansion path now shares `research_code_snapshot` at entry and before publi
 
 ### Separate empirical validity from technical checks
 
-The narrative centers H1/H3/H5 while retaining the full15-evaluation family.
+The narrative centers H1/H3/H5 while retaining the full 15-evaluation family.
 
 Expanded comparisons condition comparator algorithms on the full-model selection and remain exploratory.
 

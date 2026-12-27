@@ -162,7 +162,7 @@ A finite Decimal can overflow the float range. Rejecting that boundary does not 
 
 ## Round 13 · Research preparation
 
-The narrative centers H1/H3/H5 while retaining the full15-evaluation family.
+The narrative centers H1/H3/H5 while retaining the full 15-evaluation family.
 
 Expanded comparisons condition comparator algorithms on the full-model selection and remain exploratory.
 
