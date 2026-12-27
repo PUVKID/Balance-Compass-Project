@@ -42,7 +42,7 @@ The manuscript is completed and awaiting publication; acceptance is not confirme
 
 ## Round 16 · comprehensive comparison
 
-**Completed study: 514 fits, 42 forecast contexts and 5,670 reported rows.** The three primary conditions were not met. Manuscripts are complete but unpublished and remain private. This archive does not restart research.
+**Round 16 completed 514 external model fits and compared 42 forecast contexts.** Its 5,670 reported rows use 4,380 unique accounting paths. The three primary conditions were not met. Manuscripts are complete but unpublished and remain private. This archive does not restart research.
 
 | Round | Files | Details | Comparison |
 | :---: | :---: | :---: | :---: |
@@ -61,7 +61,7 @@ Balance Compass studies **apartment lease deposits, monthly rent, and prediction
 
 Deposits and monthly rent are separate targets; a monthly-rent prediction is conditional on the observed deposit, not an estimate of the causal effect of changing it.
 
-**Real-data training is stopped. No completed measured model performance is available.** The collected 48 monthly source files for 2022–2025 contain 4,845,086 rows. Collection counts are not training-sample counts. Synthetic checks establish technical behavior, not support for research hypotheses. There is no completed manuscript or publication claim.
+**Status through Round 13.** The 48 monthly source files collected for 2022–2025 contained 4,845,086 rows. This is the source collection count. Real-data training was paused at that point. Synthetic checks confirmed technical behavior, and measured model performance and a completed manuscript were still pending.
 
 | Reading level | Start here |
 | :--- | :---: |

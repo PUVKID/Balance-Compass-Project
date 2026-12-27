@@ -38,7 +38,7 @@ The program must still establish which facility observation belongs to each cont
 | Question | Plain-language answer | What to check |
 | :--- | :--- | :--- |
 | **What enters the study?** | Lease-contract rows and separately sourced facility records | Original source, row count and file fingerprint |
-| **What would come out?** | Separate deposit/rent predictions and ranges | Real training is stopped, so these are intended outputs, not measured results |
+| **What would come out?** | Separate deposit/rent predictions and ranges | At Round 4, real-data training was paused and no measured results were available |
 | **How is accuracy read?** | MAE is the average absolute difference between predicted and actual amounts | A small average does not make every individual prediction correct |
 | **Why show a range?** | An interval expresses uncertainty around the prediction | Read inclusion rate together with interval width |
 
