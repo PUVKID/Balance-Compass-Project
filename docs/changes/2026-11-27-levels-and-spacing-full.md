@@ -23,7 +23,7 @@ index a4b0584..4c5528d 100644
 @@ -1,5 +1,7 @@
  # LEVEL 1 - Beginner
  
-+**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round5.md#user-content-reading-level-1)
++**한국어** · [English · same level](../../../en/docs/round5.md#user-content-reading-level-1)
 +
  [프로젝트 첫 화면](../../README.md) · [같은 수준 프로필](https://github.com/PUVKID/PUVKID/blob/main/docs/읽기안내/레벨1.md)
  
@@ -35,7 +35,7 @@ index 114b645..6285593 100644
 @@ -1,5 +1,7 @@
  # LEVEL 2 - Explorer
  
-+**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round5.md#user-content-reading-level-2)
++**한국어** · [English · same level](../../../en/docs/round5.md#user-content-reading-level-2)
 +
  [프로젝트 첫 화면](../../README.md) · [같은 수준 프로필](https://github.com/PUVKID/PUVKID/blob/main/docs/읽기안내/레벨2.md)
  
@@ -47,7 +47,7 @@ index 20b2805..6884a5e 100644
 @@ -1,5 +1,7 @@
  # LEVEL 3 - Practitioner
  
-+**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round5.md#user-content-reading-level-3)
++**한국어** · [English · same level](../../../en/docs/round5.md#user-content-reading-level-3)
 +
  [프로젝트 첫 화면](../../README.md) · [같은 수준 프로필](https://github.com/PUVKID/PUVKID/blob/main/docs/읽기안내/레벨3.md)
  
@@ -77,7 +77,7 @@ index 7ac9945..a842a96 100644
 @@ -1,5 +1,7 @@
  # LEVEL 4 - Advanced
  
-+**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round5.md#user-content-reading-level-4)
++**한국어** · [English · same level](../../../en/docs/round5.md#user-content-reading-level-4)
 +
  [프로젝트 첫 화면](../../README.md) · [같은 수준 프로필](https://github.com/PUVKID/PUVKID/blob/main/docs/읽기안내/레벨4.md)
  
@@ -130,7 +130,7 @@ index 125002b..9025b2b 100644
 @@ -1,23 +1,25 @@
  # LEVEL 5 - Expert
  
-+**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round5.md#user-content-reading-level-5)
++**한국어** · [English · same level](../../../en/docs/round5.md#user-content-reading-level-5)
 +
  [프로젝트 첫 화면](../../README.md) · [같은 수준 프로필](https://github.com/PUVKID/PUVKID/blob/main/docs/읽기안내/레벨5.md)
  
