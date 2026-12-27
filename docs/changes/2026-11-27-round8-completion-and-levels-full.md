@@ -351,7 +351,7 @@ index 9425447..9234872 100644
 -[8차 같은 수준 상세](../차수설명.md#user-content-reading-level-1) · [검증 전체](../8차_전수검증.md) · [프로젝트 같은 수준](../../../docs/읽기안내/레벨1.md)
 +# LEVEL 1 - Beginner
 +
-+**한국어** · [English · same level](../../../en/docs/round8.md#user-content-reading-level-1)
++**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round8.md#user-content-reading-level-1)
 +
 +[LEVEL 1](레벨1.md) · [LEVEL 2](레벨2.md) · [LEVEL 3](레벨3.md) · [LEVEL 4](레벨4.md) · [LEVEL 5](레벨5.md)
 +
@@ -404,7 +404,7 @@ index 1c7673c..3661f23 100644
 -[8차 같은 수준 상세](../차수설명.md#user-content-reading-level-2) · [검증 전체](../8차_전수검증.md) · [프로젝트 같은 수준](../../../docs/읽기안내/레벨2.md)
 +# LEVEL 2 - Explorer
 +
-+**한국어** · [English · same level](../../../en/docs/round8.md#user-content-reading-level-2)
++**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round8.md#user-content-reading-level-2)
 +
 +[LEVEL 1](레벨1.md) · [LEVEL 2](레벨2.md) · [LEVEL 3](레벨3.md) · [LEVEL 4](레벨4.md) · [LEVEL 5](레벨5.md)
 +
@@ -457,7 +457,7 @@ index 40a53fb..245e2cc 100644
 -[8차 같은 수준 상세](../차수설명.md#user-content-reading-level-3) · [검증 전체](../8차_전수검증.md) · [프로젝트 같은 수준](../../../docs/읽기안내/레벨3.md)
 +# LEVEL 3 - Practitioner
 +
-+**한국어** · [English · same level](../../../en/docs/round8.md#user-content-reading-level-3)
++**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round8.md#user-content-reading-level-3)
 +
 +[LEVEL 1](레벨1.md) · [LEVEL 2](레벨2.md) · [LEVEL 3](레벨3.md) · [LEVEL 4](레벨4.md) · [LEVEL 5](레벨5.md)
 +
@@ -510,7 +510,7 @@ index 3925141..2a1c0dd 100644
 -[8차 같은 수준 상세](../차수설명.md#user-content-reading-level-4) · [검증 전체](../8차_전수검증.md) · [프로젝트 같은 수준](../../../docs/읽기안내/레벨4.md)
 +# LEVEL 4 - Advanced
 +
-+**한국어** · [English · same level](../../../en/docs/round8.md#user-content-reading-level-4)
++**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round8.md#user-content-reading-level-4)
 +
 +[LEVEL 1](레벨1.md) · [LEVEL 2](레벨2.md) · [LEVEL 3](레벨3.md) · [LEVEL 4](레벨4.md) · [LEVEL 5](레벨5.md)
 +
@@ -563,7 +563,7 @@ index 766e6d7..1de36bb 100644
 -[8차 같은 수준 상세](../차수설명.md#user-content-reading-level-5) · [검증 전체](../8차_전수검증.md) · [프로젝트 같은 수준](../../../docs/읽기안내/레벨5.md)
 +# LEVEL 5 - Expert
 +
-+**한국어** · [English · same level](../../../en/docs/round8.md#user-content-reading-level-5)
++**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round8.md#user-content-reading-level-5)
 +
 +[LEVEL 1](레벨1.md) · [LEVEL 2](레벨2.md) · [LEVEL 3](레벨3.md) · [LEVEL 4](레벨4.md) · [LEVEL 5](레벨5.md)
 +

@@ -25,7 +25,7 @@ index 34a4d6b..b2e38fc 100644
 -다른 수준: [LEVEL 2](레벨2.md) · [LEVEL 3](레벨3.md) · [LEVEL 4](레벨4.md) · [LEVEL 5](레벨5.md)
 -
 -## 무엇을 연구하는가
-+**한국어** · [English · same level](../../../en/docs/round6.md#user-content-reading-level-1)
++**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round6.md#user-content-reading-level-1)
  
 -같은 넓이의 아파트라도 지역, 건물 상태, 금리, 주변 시설에 따라 임대료가 다를 수 있다. 연구는 이런 정보를 함께 알 때 미래 계약의 전세 보증금이나 월세를 얼마나 잘 예측하는지 확인하려는 것이다. 예측 금액뿐 아니라 실제 금액을 포함하는 예측 범위도 평가한다.
 +[LEVEL 1](레벨1.md) · [LEVEL 2](레벨2.md) · [LEVEL 3](레벨3.md) · [LEVEL 4](레벨4.md) · [LEVEL 5](레벨5.md)
@@ -133,7 +133,7 @@ index 4fe4ca5..ae19576 100644
 -원문 신규 계약은 2,880,280행이다. 갱신·구분 미상 등을 포함한 전체 4,845,086행이나 최종 정제 표본과 분모가 다르다. 기존 계약기간·갱신·종전 금액 같은 항목은 원문 보존 대상이며 주된 사전 예측 변수로 자동 허용하지 않는다.
 -
 -## 원문에서 후보 변수까지
-+**한국어** · [English · same level](../../../en/docs/round6.md#user-content-reading-level-2)
++**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round6.md#user-content-reading-level-2)
  
 -| 입력 | 검증 | 출력 | 아직 하지 않은 일 |
 -|---|---|---|---|
@@ -220,7 +220,7 @@ index 7f479e0..3ee99f4 100644
 -```
 -
 -Rust 빌드 스크립트는 PowerShell에서 실행한다.
-+**한국어** · [English · same level](../../../en/docs/round6.md#user-content-reading-level-3)
++**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round6.md#user-content-reading-level-3)
  
 -```powershell
 -./scripts/build_rust.ps1
@@ -331,7 +331,7 @@ index 589e6a2..6bc8c21 100644
 -| `complex_linkage` | 계약 주소·단지 후보→상태와 원단지 행 | 이름/지번/도로명 불일치·모호 상태를 유지 |
 -| `kapt_coordinates` | 지도 JSON 영수증·공식 JS→코드별 좌표 상태 | 원문/방법 SHA·지역 범위·검색월·투영 매개변수 검증 |
 -| 감사 스크립트 두 개 | 계약 manifest·정규화 원천→연도/시도 연결 집계 | 원본 SHA·행수·처리 중 변경 확인 |
-+**한국어** · [English · same level](../../../en/docs/round6.md#user-content-reading-level-4)
++**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round6.md#user-content-reading-level-4)
  
 -수집기는 임시 폴더에 원응답·CSV·manifest를 완성한 뒤 새 폴더로 바꾼다. 실패한 취득을 정상 데이터 폴더로 남기지 않는다. 원본 XLSX를 재작성하지 않고 연락처·사업자번호 같은 불필요한 열은 연구용 CSV에 분리하지 않는다. 원본은 로컬에 보존한다.
 +[LEVEL 1](레벨1.md) · [LEVEL 2](레벨2.md) · [LEVEL 3](레벨3.md) · [LEVEL 4](레벨4.md) · [LEVEL 5](레벨5.md)
@@ -437,7 +437,7 @@ index a8e4ace..53f0c1a 100644
 -| K-apt 기본정보 | 21,805개 고유 단지 코드 | 2026-11-20 추출본. 원본 XLSX 보존, 연구용 30열과 원본 행 번호만 CSV 분리 |
 -| K-apt 공개 지도 | 16개 화면상 시도 경계, 24,588원행·22,641코드 | 검색 인자 202609. 응답은 현재 스냅샷이며 해당 월의 역사 위치 증명 아님 |
 -| 학교·공원·철도역 | 12,004·18,376·898행 | 4차 취득본. 공원 좌표 이상 1행과 역의 물리적 동일성 검증은 별도 |
-+**한국어** · [English · same level](../../../en/docs/round6.md#user-content-reading-level-5)
++**한국어** · [같은 수준 영어로 읽기](../../../en/docs/round6.md#user-content-reading-level-5)
  
 -출처: [행정안전부 주민등록 인구통계](https://jumin.mois.go.kr/statMonth.do), [한국은행 기준금리](https://www.bok.or.kr/portal/singl/baseRate/list.do?dataSecd=00001&menuNo=200643), [K-apt 공개 기본정보 자료실](https://www.k-apt.go.kr/web/board/goKaptBasicExcelDownload.do), [K-apt](https://www.k-apt.go.kr/).
 +[LEVEL 1](레벨1.md) · [LEVEL 2](레벨2.md) · [LEVEL 3](레벨3.md) · [LEVEL 4](레벨4.md) · [LEVEL 5](레벨5.md)
