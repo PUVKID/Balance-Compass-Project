@@ -68,7 +68,7 @@ Full execution requires the original data conditions and approved code, environm
 
 Downloading this review copy does not start an experiment.
 
-**Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
+**Manuscript:** The repository keeps manuscript files private. Acceptance and publication are unconfirmed.
 
 <a id="reading-level-2"></a>
 
@@ -126,7 +126,7 @@ Full execution requires the original data conditions and approved code, environm
 
 Downloading this review copy does not start an experiment.
 
-**Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
+**Manuscript:** The repository keeps manuscript files private. Acceptance and publication are unconfirmed.
 
 <a id="reading-level-3"></a>
 
@@ -186,7 +186,7 @@ Full execution requires the original data conditions and approved code, environm
 
 Downloading this review copy does not start an experiment.
 
-**Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
+**Manuscript:** The repository keeps manuscript files private. Acceptance and publication are unconfirmed.
 
 <a id="reading-level-4"></a>
 
@@ -246,7 +246,7 @@ Full execution requires the original data conditions and approved code, environm
 
 Downloading this review copy does not start an experiment.
 
-**Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
+**Manuscript:** The repository keeps manuscript files private. Acceptance and publication are unconfirmed.
 
 <a id="reading-level-5"></a>
 
@@ -308,4 +308,4 @@ Full execution requires the original data conditions and approved code, environm
 
 Downloading this review copy does not start an experiment.
 
-**Manuscript:** completed and awaiting publication. Acceptance and publication are not confirmed; unpublished manuscript files are not distributed.
+**Manuscript:** The repository keeps manuscript files private. Acceptance and publication are unconfirmed.

@@ -28,7 +28,7 @@
 | **[15](docs/round15.md)** | Financial allocation | 188 new fits, 260 independent comparisons; H2 superiority unsupported, H3/H4 conditional on fixed paths |
 | **[16](docs/balance16.md)** | Comprehensive financial comparison | Seven model families across 42 forecast contexts; the three prespecified primary conditions were not met |
 
-The manuscript is completed and awaiting publication; acceptance is not confirmed. Unpublished manuscripts are not distributed.
+Round 16 completed the Korean and English manuscripts. The round 16 record confirms that no journal submission was made. The manuscripts remain private.
 
 | Reading level | Round 14 | Round 15 |
 | :---: | :---: | :---: |
