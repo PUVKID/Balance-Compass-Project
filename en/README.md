@@ -38,7 +38,7 @@ Round 16 completed the Korean and English manuscripts. The round 16 record confi
 | **LEVEL 4** | [Read](../14차/en/round14-level4.md) | [Read](../15차/en/round15-level4.md) |
 | **LEVEL 5** | [Read](../14차/en/round14-level5.md) | [Read](../15차/en/round15-level5.md) |
 
-[All revisions](../docs/REVISION_INDEX.md)
+[All revisions](../docs/REVISION_INDEX.md) · [English revision index](docs/REVISION_INDEX.md)
 
 ## Round 16 · comprehensive comparison
 

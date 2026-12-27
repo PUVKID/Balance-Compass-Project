@@ -58,7 +58,7 @@
 | **새 연구 14차** | [14차](14차/) | [상세](14차/docs/차수설명.md) | [13→14](14차/docs/차수비교.md) |
 | **새 연구 15차** | [15차](15차/) | [상세](15차/docs/차수설명.md) | [14→15](15차/docs/차수비교.md) |
 
-[전체 차수 목차](docs/REVISION_INDEX.md) · [14·15차 전체 변경](docs/changes/balance14-15-full.md)
+[전체 차수 목차](docs/REVISION_INDEX.md) · [English revision index](en/docs/REVISION_INDEX.md) · [14·15차 전체 변경](docs/changes/balance14-15-full.md)
 
 ## 16차 · 예측·비용 후 포트폴리오 종합 비교
 
